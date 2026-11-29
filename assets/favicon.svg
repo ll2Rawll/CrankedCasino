@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="g" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffe7a6"/><stop offset=".55" stop-color="#d1921f"/><stop offset="1" stop-color="#8a5206"/></radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <circle cx="32" cy="32" r="31" fill="#7a0f26"/>
+  <g fill="#f7ead0">
+    <rect x="28.5" y="1" width="7" height="9" rx="1.5"/><rect x="28.5" y="54" width="7" height="9" rx="1.5"/>
+    <rect x="1" y="28.5" width="9" height="7" rx="1.5"/><rect x="54" y="28.5" width="9" height="7" rx="1.5"/>
+    <rect x="28.5" y="1" width="7" height="9" rx="1.5" transform="rotate(45 32 32)"/><rect x="28.5" y="54" width="7" height="9" rx="1.5" transform="rotate(45 32 32)"/>
+    <rect x="1" y="28.5" width="9" height="7" rx="1.5" transform="rotate(45 32 32)"/><rect x="54" y="28.5" width="9" height="7" rx="1.5" transform="rotate(45 32 32)"/>
+  </g>
+  <circle cx="32" cy="32" r="19" fill="url(#g)"/>
+  <circle cx="32" cy="32" r="15" fill="#1a060b"/>
+  <path d="M38.6 25.6a9 9 0 1 0 0 12.8" fill="none" stroke="#4dffc3" stroke-width="3.4" stroke-linecap="round" filter="url(#glow)"/>
+</svg>
