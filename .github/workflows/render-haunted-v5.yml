@@ -1,0 +1,82 @@
+name: Render HAUNTED v5 at 4K 60fps
+
+on:
+  push:
+    branches: [codex/haunted-v5-4k-render]
+    paths: [.github/workflows/render-haunted-v5.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: haunted-v5-4k-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+
+      - name: Fetch and verify the original v5 video
+        run: |
+          curl --fail --location --retry 2 'https://raw.githubusercontent.com/ll2Rawll/CrankedCasino/claude/trippy-tiktok-edit-cg1j2c/tiktok-edit/HAUNTED_v5_60fps_1080p.mp4' -o original.mp4
+          echo '1a4b1f997d2782f8dd4d0b953a1cc2d5ba5f56d13b2dcbf09a1b67119f987474  original.mp4' | sha256sum --check
+          ffprobe -v error -show_streams -show_format -of json original.mp4 > source.json
+
+      - name: Render faithful 2160 x 3840 video at original 60 fps
+        run: |
+          ffmpeg -y -hide_banner -nostats -loglevel warning -stats_period 10 -progress pipe:1 \
+            -i original.mp4 \
+            -map 0:v:0 -map 0:a:0 \
+            -vf 'scale=2160:3840:flags=lanczos+accurate_rnd+full_chroma_int' \
+            -c:v libx264 -preset medium -crf 10 -pix_fmt yuv420p \
+            -c:a copy -movflags +faststart \
+            -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
+            HAUNTED_v5_4K_60fps_HQ.mp4
+
+      - name: Verify frame count, resolution, and original audio
+        run: |
+          ffprobe -v error -show_streams -show_format -of json HAUNTED_v5_4K_60fps_HQ.mp4 > render.json
+          ffmpeg -v error -i original.mp4 -map 0:a:0 -c copy -f hash -hash sha256 source_audio.sha256
+          ffmpeg -v error -i HAUNTED_v5_4K_60fps_HQ.mp4 -map 0:a:0 -c copy -f hash -hash sha256 rendered_audio.sha256
+          cmp source_audio.sha256 rendered_audio.sha256
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          src=json.loads(Path('source.json').read_text())
+          out=json.loads(Path('render.json').read_text())
+          sv=next(s for s in src['streams'] if s['codec_type']=='video')
+          ov=next(s for s in out['streams'] if s['codec_type']=='video')
+          assert (ov['width'],ov['height'])==(2160,3840)
+          assert ov['nb_frames']==sv['nb_frames']=='3606'
+          assert ov['avg_frame_rate']==sv['avg_frame_rate']=='60/1'
+          assert abs(float(ov['duration'])-float(sv['duration']))<.02
+          print(json.dumps({'width':ov['width'],'height':ov['height'],'fps':ov['avg_frame_rate'],'frames':ov['nb_frames'],'bytes':out['format']['size'],'original_audio_preserved':True},indent=2))
+          PY
+          sha256sum HAUNTED_v5_4K_60fps_HQ.mp4 > SHA256SUMS.txt
+
+      - name: Publish the completed video for direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > release-notes.txt <<'EOF'
+          Faithful 4K upscale of the original HAUNTED v5 video.
+
+          - 2160 x 3840 portrait, 60 fps, all 3,606 original frames.
+          - High-quality Lanczos resampling, H.264 CRF 10, with no bitrate cap.
+          - Original AAC audio copied bit-for-bit.
+          - Original visuals preserved. No Y2K overlays or restyling added.
+
+          This is a conventional upscale of the supplied 1080p render, not a native 4K render or AI reconstruction. It cannot restore source detail that was already lost.
+          EOF
+          gh release create haunted-v5-4k-hq-20261129 \
+            HAUNTED_v5_4K_60fps_HQ.mp4 SHA256SUMS.txt render.json \
+            --target "$GITHUB_SHA" --latest=false \
+            --title 'HAUNTED v5 — 4K 60 fps high-quality upscale' \
+            --notes-file release-notes.txt
