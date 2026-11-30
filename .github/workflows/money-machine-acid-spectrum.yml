@@ -1,0 +1,76 @@
+name: Money Machine Acid Spectrum
+on:
+  push:
+    branches: [codex/acid-spectrum]
+    paths: [.github/workflows/money-machine-acid-spectrum.yml]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        start: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: music-video/acid-spectrum
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install software graphics renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
+          python -m pip install moderngl glcontext numpy scipy pillow
+      - name: Render original psychedelic frames at 4K60
+        working-directory: music-video/acid-spectrum
+        env:
+          LP_NUM_THREADS: 3
+          LIBGL_ALWAYS_SOFTWARE: 1
+        run: |
+          python render.py --width 2160 --fps 60 --start ${{ matrix.start }} --duration 5 --silent --output part-${{ matrix.start }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spectrum-${{ matrix.start }}
+          path: music-video/acid-spectrum/part-*.mp4
+          compression-level: 0
+          retention-days: 1
+  master:
+    needs: render
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: music-video/acid-spectrum
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: spectrum-*
+          path: parts
+          merge-multiple: true
+      - name: Assemble and verify the two downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          for n in 0 5 10 15 20 25 30 35 40 45 50 55; do echo "file 'parts/part-${n}.mp4'"; done > sequence.txt
+          audio=music-video/acid-spectrum/soundtrack.m4a
+          ffmpeg -v error -f concat -safe 0 -i sequence.txt -i "$audio" -map 0:v -map 1:a -c copy -movflags +faststart MONEY_MACHINE_ACID_SPECTRUM_4K60.mp4
+          ffprobe -v error -show_streams -of json MONEY_MACHINE_ACID_SPECTRUM_4K60.mp4 > master.json
+          python - <<'PY'
+          import json
+          v,a=json.load(open('master.json'))['streams']
+          assert (v['width'],v['height'],v['avg_frame_rate'],v['nb_frames'])==(2160,3840,'60/1','3600')
+          assert abs(float(v['duration'])-60)<.01 and abs(float(a['duration'])-60)<.05
+          assert v['color_space']==v['color_transfer']==v['color_primaries']=='bt709'
+          PY
+          ffmpeg -v error -i "$audio" -map 0:a -c copy -f hash source.sha
+          ffmpeg -v error -i MONEY_MACHINE_ACID_SPECTRUM_4K60.mp4 -map 0:a -c copy -f hash output.sha
+          cmp source.sha output.sha
+          ffmpeg -v error -xerror -i MONEY_MACHINE_ACID_SPECTRUM_4K60.mp4 -vf 'scale=720:1280:flags=lanczos,fps=30,setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709' -c:v libx264 -preset veryfast -b:v 5000k -maxrate 5500k -bufsize 11000k -c:a copy -threads 4 -movflags +faststart MONEY_MACHINE_ACID_SPECTRUM_720p.mp4
+          sha256sum MONEY_MACHINE_ACID_SPECTRUM_4K60.mp4 MONEY_MACHINE_ACID_SPECTRUM_720p.mp4 > SHA256SUMS.txt
+          gh release create money-machine-acid-spectrum-4k60-01 MONEY_MACHINE_ACID_SPECTRUM_4K60.mp4 MONEY_MACHINE_ACID_SPECTRUM_720p.mp4 SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Money Machine | Acid Spectrum' --notes 'Selective violet, cyan and acid-green color throughout a newly expanded psychedelic lyric film. Fourteen animated systems, including intertwined lyric strands, repeating lens cells, word-built infinity loops and folding typographic stars. The complete lyrics form the moving surfaces. Reviewed through motion and framing revisions. 60 seconds, portrait 2160 x 3840 at 60 fps, BT.709 color, original stereo soundtrack unchanged. Contains intense flashing imagery.'

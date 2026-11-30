@@ -1,0 +1,31 @@
+{
+  "references": [
+    {
+      "title": "Max Cooper / Kevin McGloughlin \u2014 Repetition",
+      "url": "https://www.yearningfortheinfinite.net/",
+      "principle": "Continuous repetition and parallax become spatial structure."
+    },
+    {
+      "title": "Rone / Dimitri Stankowicz \u2014 Bye Bye Macadam",
+      "url": "https://directorsnotes.com/2013/05/27/rone-bye-bye-macadam/",
+      "principle": "Black-and-white looping abstract forms and transformation."
+    },
+    {
+      "title": "SFMOMA \u2014 Contemporary Rock Poster Art",
+      "url": "https://www.sfmoma.org/press/release/sfmoma-showcases-contemporary-rock-poster-art/",
+      "principle": "Letterforms bend, slide and fuse into the composition."
+    },
+    {
+      "title": "Bridget Riley \u2014 Movement in Squares",
+      "url": "https://bridget-riley.publications.britishart.yale.edu/catalogue/1/",
+      "principle": "Optical motion from controlled geometric compression and contrast."
+    }
+  ],
+  "implementation": "Original procedural animation generated from signed distance fields of all 54 supplied lyric phrases. Fourteen motion systems, including new double helixes, repeating lens cells, Cassini infinity loops and five-fold typographic origami. Selective violet, cyan and lime pigments follow the surfaces and letter contours, retaining black-and-white regions. A traveling lens bends the field across scenes. No independent caption layer.",
+  "revisions": [
+    "Reviewed initial selective-color treatment and four new geometry systems",
+    "Refined folding-star word proportions and made palette evolution continuous",
+    "Verified full-length motion draft, native 4K sample, and explicit BT.709 output tags"
+  ],
+  "phrases": 54
+}
