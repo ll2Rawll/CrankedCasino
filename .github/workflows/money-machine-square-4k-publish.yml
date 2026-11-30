@@ -1,0 +1,44 @@
+name: Publish True Square 4K Alpha
+on:
+  push:
+    branches: [codex/acid-square-4k]
+    paths: [.github/workflows/money-machine-square-4k-publish.yml]
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: music-video/acid-square-4k
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46506773965
+          pattern: alpha-square-*
+          path: music-video/acid-square-4k/parts
+          merge-multiple: true
+      - name: Assemble and verify both complete files
+        working-directory: music-video/acid-square-4k
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python assemble.py --width 4096 --parts 24
+          python assemble.py --width 512 --parts 1
+          sha256sum MONEY_MACHINE_SQUARE_WORDS_*_ALPHA.webm > SHA256SUMS.txt
+          python - <<'PY'
+          from pathlib import Path
+          for p in Path('.').glob('MONEY_MACHINE_SQUARE_WORDS_*_ALPHA.webm'):
+              assert p.stat().st_size<2147483648, f'{p.name} exceeds the release asset limit: {p.stat().st_size}'
+          PY
+      - name: Publish verified downloads
+        working-directory: music-video/acid-square-4k
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create money-machine-true-square-4k-alpha-01 MONEY_MACHINE_SQUARE_WORDS_4096x4096_60fps_ALPHA.webm MONEY_MACHINE_SQUARE_WORDS_512x512_60fps_ALPHA.webm VERIFICATION_4096.json VERIFICATION_512.json SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Acid Spectrum | True Square | 4K transparent words' --notes 'Rebuilt as a true 1:1 composition with no portrait side padding. Enlarged and redistributed lyric patterns for the square. Native 4096×4096 master and 512×512 version, both 60 seconds at 60 fps. Animated words only; all non-letter imagery is transparent. Every section was decoded and its alpha checked against the native render; final assembly retains those verified colour and alpha packets unchanged. Original supplied music in Opus for WebM compatibility. Use an alpha-capable player or editor.'
