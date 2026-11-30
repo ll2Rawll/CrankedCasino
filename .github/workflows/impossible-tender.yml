@@ -21,7 +21,7 @@ jobs:
       - name: Install renderer
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg fonts-urw-base35 fonts-dejavu-core
+          sudo apt-get install -y ffmpeg libegl1 libgl1 libopengl0 libfontconfig1 fonts-urw-base35 fonts-dejavu-core
           python -m pip install 'skia-python==144.1' 'numpy<3' pillow
       - name: Rasterize and encode original 4K frames
         working-directory: music-video/impossible-tender
@@ -66,4 +66,4 @@ jobs:
           ffmpeg -v error -i "$soundtrack" -map 0:a -c copy -f hash original.hash
           ffmpeg -v error -i Impossible_Tender_4K60.mp4 -map 0:a -c copy -f hash master.hash
           cmp original.hash master.hash
-          gh release create impossible-tender-4k60-01 Impossible_Tender_4K60.mp4 --target "$GITHUB_SHA" --latest=false --title 'Impossible Tender | Money Machine' --notes 'An original 60-second animated lyric film. Native 2160 × 3840 at 60 fps, with the supplied stereo soundtrack.'
+          gh release create impossible-tender-4k60-01 Impossible_Tender_4K60.mp4 music-video/impossible-tender/Impossible_Tender_Production_Plan.pdf --target "$GITHUB_SHA" --latest=false --title 'Impossible Tender | Money Machine' --notes 'An original 60-second animated lyric film. Native 2160 × 3840 at 60 fps, with the supplied stereo soundtrack.'
