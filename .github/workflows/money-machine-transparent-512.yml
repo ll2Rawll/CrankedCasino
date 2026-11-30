@@ -1,0 +1,58 @@
+name: Acid Spectrum Transparent Words 512
+on:
+  push:
+    branches: [codex/acid-spectrum-alpha]
+    paths: [.github/workflows/money-machine-transparent-512.yml]
+permissions:
+  contents: write
+jobs:
+  render-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: music-video/acid-spectrum-alpha
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install graphics and media dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
+          python -m pip install moderngl glcontext numpy scipy pillow
+      - name: Render exact letter shapes with alpha
+        working-directory: music-video/acid-spectrum-alpha
+        env:
+          LP_NUM_THREADS: 3
+          LIBGL_ALWAYS_SOFTWARE: 1
+        run: python render.py --width 512 --fps 60 --duration 60
+      - name: Encode colour, lossless alpha and editor MOV
+        working-directory: music-video/acid-spectrum-alpha
+        run: |
+          ffmpeg -y -v error -i MONEY_MACHINE_WORDS_512_RGBA.mkv -i soundtrack.m4a -map 0:v:0 -map 1:a:0 -c:v libvpx-vp9 -pix_fmt yuva420p -crf 22 -b:v 0 -deadline good -cpu-used 4 -row-mt 1 -tile-columns 1 -threads 2 -auto-alt-ref 0 -c:a libopus -b:a 192k COLOR_ENCODE.webm &
+          color_job=$!
+          ffmpeg -y -v error -i MONEY_MACHINE_WORDS_512_RGBA.mkv -an -vf 'alphaextract,scale=in_range=pc:out_range=pc,format=yuv420p' -c:v libvpx-vp9 -lossless 1 -b:v 0 -deadline good -cpu-used 2 -threads 2 -row-mt 1 -lag-in-frames 0 -g 128 -force_key_frames 'expr:eq(mod(n,128),0)' -auto-alt-ref 0 -color_range pc ALPHA_PLANE_LOSSLESS.webm &
+          alpha_job=$!
+          ffmpeg -y -v error -i MONEY_MACHINE_WORDS_512_RGBA.mkv -i soundtrack.m4a -map 0:v:0 -map 1:a:0 -c:v prores_ks -profile:v 4 -pix_fmt yuva444p10le -alpha_bits 16 -qscale:v 5 -threads 2 -c:a copy -movflags +faststart MONEY_MACHINE_WORDS_ONLY_512_ALPHA.mov &
+          mov_job=$!
+          wait "$color_job"
+          wait "$alpha_job"
+          wait "$mov_job"
+          python replace_alpha.py COLOR_ENCODE.webm ALPHA_PLANE_LOSSLESS.webm combined-unindexed.webm
+          ffmpeg -y -v error -i combined-unindexed.webm -map 0 -c copy MONEY_MACHINE_WORDS_ONLY_512.webm
+      - name: Verify every frame and preserved MOV soundtrack
+        working-directory: music-video/acid-spectrum-alpha
+        run: |
+          python verify_alpha.py
+          ffmpeg -v error -i soundtrack.m4a -map 0:a -c copy -f hash source-audio.sha
+          ffmpeg -v error -i MONEY_MACHINE_WORDS_ONLY_512_ALPHA.mov -map 0:a -c copy -f hash mov-audio.sha
+          cmp source-audio.sha mov-audio.sha
+          sha256sum MONEY_MACHINE_WORDS_ONLY_512.webm MONEY_MACHINE_WORDS_ONLY_512_ALPHA.mov > SHA256SUMS.txt
+      - name: Publish verified transparent files
+        working-directory: music-video/acid-spectrum-alpha
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload money-machine-words-only-512-alpha-01 MONEY_MACHINE_WORDS_ONLY_512.webm MONEY_MACHINE_WORDS_ONLY_512_ALPHA.mov SHA256SUMS.txt alpha-verification.json --clobber
+          gh release edit money-machine-words-only-512-alpha-01 --draft=false --latest=false --target "$GITHUB_SHA"

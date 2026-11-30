@@ -1,0 +1,31 @@
+{
+  "frames": 3600,
+  "duration_seconds": 60.0,
+  "webm_alpha_exact_match": true,
+  "all_background_pixels_transparent_in_both_deliverables": true,
+  "portrait_fit_width": 288,
+  "transparent_side_margin_each": 112,
+  "transparent_fraction_range": [
+    0.5801620483398438,
+    0.9499473571777344
+  ],
+  "mov_alpha_max_edge_rounding_difference_8bit": 1,
+  "streams": {
+    "MONEY_MACHINE_WORDS_ONLY_512.webm": {
+      "codec": "vp9",
+      "width": 512,
+      "height": 512,
+      "fps": "60/1",
+      "alpha_mode": "1",
+      "pix_fmt": "yuv420p"
+    },
+    "MONEY_MACHINE_WORDS_ONLY_512_ALPHA.mov": {
+      "codec": "prores",
+      "width": 512,
+      "height": 512,
+      "fps": "60/1",
+      "alpha_mode": null,
+      "pix_fmt": "yuva444p12le"
+    }
+  }
+}
