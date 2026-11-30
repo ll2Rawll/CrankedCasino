@@ -1,0 +1,116 @@
+name: Acid Spectrum True Square 4K Alpha
+on:
+  push:
+    branches: [codex/acid-square-4k]
+    paths: [.github/workflows/money-machine-square-4k-alpha.yml]
+permissions:
+  contents: read
+jobs:
+  master-parts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: music-video/acid-square-4k
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install render dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
+          python -m pip install moderngl glcontext numpy scipy pillow
+      - name: Render native 4096 square words and hash every alpha frame
+        working-directory: music-video/acid-square-4k
+        env:
+          LP_NUM_THREADS: 3
+          LIBGL_ALWAYS_SOFTWARE: 1
+          CHUNK_INDEX: ${{ matrix.part }}
+        run: |
+          python - <<'PY'
+          import os,subprocess
+          i=int(os.environ['CHUNK_INDEX'])
+          subprocess.run(['python','render.py','--width','4096','--fps','60','--start',str(i*2.5),'--duration','2.5','--silent','--hashes','reference.json','--output','render.mkv'],check=True)
+          PY
+      - name: Encode and verify exact transparency
+        working-directory: music-video/acid-square-4k
+        run: python encode_part.py --width 4096 --index ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alpha-square-4k-${{ matrix.part }}
+          path: |
+            music-video/acid-square-4k/part-4096-*.webm
+            music-video/acid-square-4k/reference-4096-*.json
+          compression-level: 0
+          retention-days: 1
+  square-512:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: music-video/acid-square-4k
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install render dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
+          python -m pip install moderngl glcontext numpy scipy pillow
+      - name: Render and verify the complete 512 square version
+        working-directory: music-video/acid-square-4k
+        env:
+          LP_NUM_THREADS: 3
+          LIBGL_ALWAYS_SOFTWARE: 1
+        run: |
+          python render.py --width 512 --fps 60 --duration 60 --silent --hashes reference.json --output render.mkv
+          python encode_part.py --width 512 --index 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alpha-square-512
+          path: |
+            music-video/acid-square-4k/part-512-*.webm
+            music-video/acid-square-4k/reference-512-*.json
+          compression-level: 0
+          retention-days: 1
+  publish:
+    needs: [master-parts, square-512]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: music-video/acid-square-4k
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: alpha-square-*
+          path: music-video/acid-square-4k/parts
+          merge-multiple: true
+      - name: Assemble and verify both complete files
+        working-directory: music-video/acid-square-4k
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python assemble.py --width 4096 --parts 24
+          python assemble.py --width 512 --parts 1
+          sha256sum MONEY_MACHINE_SQUARE_WORDS_*_ALPHA.webm > SHA256SUMS.txt
+          python - <<'PY'
+          from pathlib import Path
+          for p in Path('.').glob('MONEY_MACHINE_SQUARE_WORDS_*_ALPHA.webm'):
+              assert p.stat().st_size<2147483648, f'{p.name} exceeds the release asset limit: {p.stat().st_size}'
+          PY
+      - name: Publish verified downloads
+        working-directory: music-video/acid-square-4k
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create money-machine-true-square-4k-alpha-01 MONEY_MACHINE_SQUARE_WORDS_4096x4096_60fps_ALPHA.webm MONEY_MACHINE_SQUARE_WORDS_512x512_60fps_ALPHA.webm VERIFICATION_4096.json VERIFICATION_512.json SHA256SUMS.txt --target "$GITHUB_SHA" --latest=false --title 'Acid Spectrum | True Square | 4K transparent words' --notes 'Rebuilt as a true 1:1 composition with no portrait side padding. Enlarged and redistributed lyric patterns for the square. Native 4096×4096 master and 512×512 version, both 60 seconds at 60 fps. Animated words only; all non-letter imagery is transparent. Every section was decoded and its alpha checked against the native render; final assembly retains those verified colour and alpha packets unchanged. Original supplied music in Opus for WebM compatibility. Use an alpha-capable player or editor.'
