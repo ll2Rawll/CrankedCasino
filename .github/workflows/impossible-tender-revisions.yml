@@ -1,0 +1,76 @@
+name: Impossible Tender revision masters
+on:
+  push:
+    branches: [codex/impossible-tender-revisions]
+    paths: [.github/workflows/impossible-tender-revisions.yml]
+permissions:
+  contents: read
+jobs:
+  reel:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        revision: [2, 3]
+        start: [0, 10, 20, 30, 40, 50]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: music-video/impossible-tender
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg libegl1 libgl1 libopengl0 libfontconfig1 fonts-urw-base35 fonts-dejavu-core
+          python -m pip install 'skia-python==144.1' 'numpy<3' pillow
+      - name: Rasterize and encode original 4K frames
+        working-directory: music-video/impossible-tender
+        run: |
+          python film_r${{ matrix.revision }}.py --width 2160 --fps 60 --silent --start ${{ matrix.start }} --seconds 10 --out reel-r${{ matrix.revision }}-${{ matrix.start }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel-r${{ matrix.revision }}-${{ matrix.start }}
+          path: music-video/impossible-tender/reel-*.mp4
+          compression-level: 0
+          retention-days: 1
+  master:
+    needs: reel
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: music-video/impossible-tender
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reel-*
+          path: reels
+          merge-multiple: true
+      - name: Assemble, verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          soundtrack=music-video/impossible-tender/MONEY_MACHINE_portable.mp4
+          ffmpeg -v error -i "$soundtrack" -map 0:a -c copy -f hash reference.hash
+          for revision in 2 3; do
+            file="Impossible_Tender_R${revision}_4K60.mp4"
+            for n in 0 10 20 30 40 50; do echo "file 'reels/reel-r${revision}-${n}.mp4'"; done > sequence.txt
+            ffmpeg -v error -f concat -safe 0 -i sequence.txt -i "$soundtrack" -map 0:v:0 -map 1:a:0 -c copy -movflags +faststart "$file"
+            ffprobe -v error -show_streams -of json "$file" > "r${revision}.json"
+            ffmpeg -v error -i "$file" -map 0:a -c copy -f hash "r${revision}.hash"
+            cmp reference.hash "r${revision}.hash"
+            ffmpeg -v error -xerror -threads 3 -i "$file" -map 0:v -f null -
+          done
+          python - <<'PY'
+          import json
+          for revision in (2,3):
+              with open(f'r{revision}.json') as f:
+                  v,a = json.load(f)['streams']
+              assert (v['width'],v['height'],v['avg_frame_rate'],v['nb_frames'])==(2160,3840,'60/1','3600')
+              assert abs(float(v['duration'])-60)<.01 and abs(float(a['duration'])-60)<.05
+          PY
+          gh release create impossible-tender-revisions-02-03 Impossible_Tender_R2_4K60.mp4 Impossible_Tender_R3_4K60.mp4 --target "$GITHUB_SHA" --latest=false --title 'Impossible Tender | Revisions 2 and 3' --notes 'Two full-length native 4K60 cuts of the 100 gecs lyric film. R2 develops the transformations and scene-specific typography. R3 refines vocal accents, the bill-to-moth transition, the verse and the final impression.'
