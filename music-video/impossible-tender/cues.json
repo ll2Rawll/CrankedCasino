@@ -1,0 +1,380 @@
+[
+ {
+  "bar": 0,
+  "phrase": 0,
+  "text": "With the / BIG BOYS",
+  "start": 0,
+  "end": 1.552
+ },
+ {
+  "bar": 0,
+  "phrase": 1,
+  "text": "coming with the / BIG STUFF",
+  "start": 1.552,
+  "end": 2.094
+ },
+ {
+  "bar": 1,
+  "phrase": 0,
+  "text": "I feel so / CLEAN",
+  "start": 2.094,
+  "end": 2.846
+ },
+ {
+  "bar": 1,
+  "phrase": 1,
+  "text": "like a / MONEY MACHINE",
+  "start": 2.846,
+  "end": 3.767
+ },
+ {
+  "bar": 1,
+  "phrase": 2,
+  "text": "oh / YEAH",
+  "start": 3.767,
+  "end": 4.518
+ },
+ {
+  "bar": 2,
+  "phrase": 0,
+  "text": "BIG BOYS / coming",
+  "start": 4.518,
+  "end": 6.01
+ },
+ {
+  "bar": 2,
+  "phrase": 1,
+  "text": "with the / BIG TRUCKS",
+  "start": 6.01,
+  "end": 6.943
+ },
+ {
+  "bar": 3,
+  "phrase": 0,
+  "text": "Feel so / CLEAN",
+  "start": 6.943,
+  "end": 7.87
+ },
+ {
+  "bar": 3,
+  "phrase": 1,
+  "text": "like a / MONEY MACHINE",
+  "start": 7.87,
+  "end": 9.19
+ },
+ {
+  "bar": 3,
+  "phrase": 2,
+  "text": "oh / YEAH",
+  "start": 9.19,
+  "end": 9.367
+ },
+ {
+  "bar": 4,
+  "phrase": 0,
+  "text": "BIG BOYS / coming",
+  "start": 9.367,
+  "end": 10.918
+ },
+ {
+  "bar": 4,
+  "phrase": 1,
+  "text": "with the / BIG TRUCKS",
+  "start": 10.918,
+  "end": 11.791
+ },
+ {
+  "bar": 5,
+  "phrase": 0,
+  "text": "Feel so / CLEAN",
+  "start": 11.791,
+  "end": 12.543
+ },
+ {
+  "bar": 5,
+  "phrase": 1,
+  "text": "like a / MONEY MACHINE",
+  "start": 12.543,
+  "end": 13.77
+ },
+ {
+  "bar": 5,
+  "phrase": 2,
+  "text": "oh / YEAH",
+  "start": 13.77,
+  "end": 14.215
+ },
+ {
+  "bar": 6,
+  "phrase": 0,
+  "text": "BIG BOYS / coming",
+  "start": 14.215,
+  "end": 15.767
+ },
+ {
+  "bar": 6,
+  "phrase": 1,
+  "text": "with the / PICTURE",
+  "start": 15.767,
+  "end": 16.64
+ },
+ {
+  "bar": 7,
+  "phrase": 0,
+  "text": "Feel so / CLEAN",
+  "start": 16.64,
+  "end": 17.391
+ },
+ {
+  "bar": 7,
+  "phrase": 1,
+  "text": "like a / MONEY MACHINE",
+  "start": 17.391,
+  "end": 18.71
+ },
+ {
+  "bar": 7,
+  "phrase": 2,
+  "text": "oh yeah / OH YEAH",
+  "start": 18.71,
+  "end": 19.064
+ },
+ {
+  "bar": 8,
+  "phrase": 0,
+  "text": "Feel so / CLEAN",
+  "start": 19.064,
+  "end": 20.15
+ },
+ {
+  "bar": 8,
+  "phrase": 1,
+  "text": "like a / MONEY MACHINE",
+  "start": 20.15,
+  "end": 21.488
+ },
+ {
+  "bar": 9,
+  "phrase": 0,
+  "text": "Feel so / CLEAN",
+  "start": 21.488,
+  "end": 22.53
+ },
+ {
+  "bar": 9,
+  "phrase": 1,
+  "text": "like a / MONEY MACHINE",
+  "start": 22.53,
+  "end": 23.912
+ },
+ {
+  "bar": 10,
+  "phrase": 0,
+  "text": "Feel so / CLEAN",
+  "start": 23.912,
+  "end": 25.15
+ },
+ {
+  "bar": 10,
+  "phrase": 1,
+  "text": "like a / MONEY MACHINE",
+  "start": 25.15,
+  "end": 26.337
+ },
+ {
+  "bar": 11,
+  "phrase": 0,
+  "text": "Feel so / CLEAN",
+  "start": 26.337,
+  "end": 27.35
+ },
+ {
+  "bar": 11,
+  "phrase": 1,
+  "text": "like a / MONEY MACHINE",
+  "start": 27.35,
+  "end": 28.761
+ },
+ {
+  "bar": 12,
+  "phrase": 0,
+  "text": "Tell me / WHAT\u2019S THE DEAL",
+  "start": 28.761,
+  "end": 29.91
+ },
+ {
+  "bar": 12,
+  "phrase": 1,
+  "text": "I\u2019ve been tryin\u2019 / TO GO TO BED",
+  "start": 29.91,
+  "end": 31.185
+ },
+ {
+  "bar": 13,
+  "phrase": 0,
+  "text": "I\u2019ve been / UP FOR DAYS",
+  "start": 31.185,
+  "end": 32.15
+ },
+ {
+  "bar": 13,
+  "phrase": 1,
+  "text": "I\u2019ve been tryna / GET AHEAD",
+  "start": 32.15,
+  "end": 33.609
+ },
+ {
+  "bar": 14,
+  "phrase": 0,
+  "text": "Said it all / BEFORE",
+  "start": 33.609,
+  "end": 34.73
+ },
+ {
+  "bar": 14,
+  "phrase": 1,
+  "text": "and I\u2019ll say it / ONCE AGAIN",
+  "start": 34.73,
+  "end": 36.034
+ },
+ {
+  "bar": 15,
+  "phrase": 0,
+  "text": "I\u2019m better off / ALONE",
+  "start": 36.034,
+  "end": 38.408
+ },
+ {
+  "bar": 16,
+  "phrase": 0,
+  "text": "Tell me / WHAT\u2019S THE DEAL",
+  "start": 38.458,
+  "end": 39.43
+ },
+ {
+  "bar": 16,
+  "phrase": 1,
+  "text": "I\u2019ve been trying / TO GO TO BED",
+  "start": 39.43,
+  "end": 40.882
+ },
+ {
+  "bar": 17,
+  "phrase": 0,
+  "text": "I\u2019ve been / UP FOR DAYS",
+  "start": 40.882,
+  "end": 41.89
+ },
+ {
+  "bar": 17,
+  "phrase": 1,
+  "text": "I\u2019ve been tryna / GET AHEAD",
+  "start": 41.89,
+  "end": 43.306
+ },
+ {
+  "bar": 18,
+  "phrase": 0,
+  "text": "Said it all / BEFORE",
+  "start": 43.306,
+  "end": 44.33
+ },
+ {
+  "bar": 18,
+  "phrase": 1,
+  "text": "and I\u2019ll say it / ONCE AGAIN",
+  "start": 44.33,
+  "end": 45.731
+ },
+ {
+  "bar": 19,
+  "phrase": 0,
+  "text": "I\u2019m better off / ALONE",
+  "start": 45.731,
+  "end": 48.105
+ },
+ {
+  "bar": 20,
+  "phrase": 0,
+  "text": "With the / BIG BOYS",
+  "start": 48.155,
+  "end": 49.19
+ },
+ {
+  "bar": 20,
+  "phrase": 1,
+  "text": "coming with the / BIG STUFF",
+  "start": 49.19,
+  "end": 50.579
+ },
+ {
+  "bar": 21,
+  "phrase": 0,
+  "text": "I feel so / CLEAN",
+  "start": 50.579,
+  "end": 51.331
+ },
+ {
+  "bar": 21,
+  "phrase": 1,
+  "text": "like a / MONEY MACHINE",
+  "start": 51.331,
+  "end": 52.59
+ },
+ {
+  "bar": 21,
+  "phrase": 2,
+  "text": "oh / YEAH",
+  "start": 52.59,
+  "end": 53.003
+ },
+ {
+  "bar": 22,
+  "phrase": 0,
+  "text": "BIG BOYS / coming",
+  "start": 53.003,
+  "end": 54.555
+ },
+ {
+  "bar": 22,
+  "phrase": 1,
+  "text": "with the / BIG TRUCKS",
+  "start": 54.555,
+  "end": 55.428
+ },
+ {
+  "bar": 23,
+  "phrase": 0,
+  "text": "Feel so / CLEAN",
+  "start": 55.428,
+  "end": 56.179
+ },
+ {
+  "bar": 23,
+  "phrase": 1,
+  "text": "like a / MONEY MACHINE",
+  "start": 56.179,
+  "end": 57.33
+ },
+ {
+  "bar": 23,
+  "phrase": 2,
+  "text": "oh / YEAH",
+  "start": 57.33,
+  "end": 57.852
+ },
+ {
+  "bar": 24,
+  "phrase": 0,
+  "text": "BIG BOYS / coming",
+  "start": 57.852,
+  "end": 59.39
+ },
+ {
+  "bar": 24,
+  "phrase": 1,
+  "text": "with the / BIG",
+  "start": 59.39,
+  "end": 60
+ }
+]

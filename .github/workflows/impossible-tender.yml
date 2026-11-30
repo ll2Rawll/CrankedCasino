@@ -1,0 +1,69 @@
+name: Impossible Tender 4K master
+on:
+  push:
+    branches: [codex/impossible-tender-4k]
+    paths: [.github/workflows/impossible-tender.yml]
+permissions:
+  contents: read
+jobs:
+  reel:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        start: [0, 10, 20, 30, 40, 50]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: music-video/impossible-tender
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-urw-base35 fonts-dejavu-core
+          python -m pip install 'skia-python==144.1' 'numpy<3' pillow
+      - name: Rasterize and encode original 4K frames
+        working-directory: music-video/impossible-tender
+        run: |
+          python film.py --width 2160 --fps 60 --silent --start ${{ matrix.start }} --seconds 10 --out reel-${{ matrix.start }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ matrix.start }}
+          path: music-video/impossible-tender/reel-*.mp4
+          compression-level: 0
+          retention-days: 1
+  master:
+    needs: reel
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: music-video/impossible-tender
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reel-*
+          path: reels
+          merge-multiple: true
+      - name: Assemble, verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          for n in 0 10 20 30 40 50; do echo "file 'reels/reel-${n}.mp4'" >> sequence.txt; done
+          soundtrack=music-video/impossible-tender/MONEY_MACHINE_portable.mp4
+          ffmpeg -v error -f concat -safe 0 -i sequence.txt -i "$soundtrack" -map 0:v:0 -map 1:a:0 -c copy -movflags +faststart Impossible_Tender_4K60.mp4
+          ffprobe -v error -show_streams -of json Impossible_Tender_4K60.mp4 > master.json
+          python - <<'PY'
+          import json
+          v,a = json.load(open('master.json'))['streams']
+          assert (v['width'],v['height'],v['avg_frame_rate'],v['nb_frames'])==(2160,3840,'60/1','3600')
+          assert abs(float(v['duration'])-60)<.01 and abs(float(a['duration'])-60)<.05
+          PY
+          ffmpeg -v error -i "$soundtrack" -map 0:a -c copy -f hash original.hash
+          ffmpeg -v error -i Impossible_Tender_4K60.mp4 -map 0:a -c copy -f hash master.hash
+          cmp original.hash master.hash
+          gh release create impossible-tender-4k60-01 Impossible_Tender_4K60.mp4 --target "$GITHUB_SHA" --latest=false --title 'Impossible Tender | Money Machine' --notes 'An original 60-second animated lyric film. Native 2160 × 3840 at 60 fps, with the supplied stereo soundtrack.'
