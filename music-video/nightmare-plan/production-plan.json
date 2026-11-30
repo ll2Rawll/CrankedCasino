@@ -1,0 +1,821 @@
+{
+  "title": "MONEY MACHINE \u2014 THE MACHINE DREAMS",
+  "status": "Production treatment and concept storyboard. No new video has been rendered for this planning pass.",
+  "direction": "A deliberate mix of surreal nightmare and optical overload. A continuous living machine built from the supplied lyrics.",
+  "duration_seconds": 60,
+  "output": {
+    "width": 2160,
+    "height": 3840,
+    "fps": 60,
+    "color": "BT.709; black, white and silver with selective violet, cyan and acid-green accents",
+    "audio": "Original supplied stereo track unchanged",
+    "delivery": [
+      "High-quality MP4 master",
+      "Smaller playback copy",
+      "Direct GitHub download links"
+    ]
+  },
+  "chapters": [
+    {
+      "start": 0.0,
+      "end": 4.518,
+      "name": "01 / THE MACHINE WAKES",
+      "board": 1,
+      "intensity": "7 to 9",
+      "event": "BIG BOYS arrives as an articulated chrome jaw. Individual letter pieces lock together, then split into hinged teeth. CLEAN peels the solid skin into glass ribbons; MONEY MACHINE reveals the engine behind it.",
+      "camera": "Begin close enough to feel the size of the metal. Pull back to reveal the jaw, then accelerate through a letter counter into the machine.",
+      "detail": "Counter-rotating iris rings; crawling engraved circuits; fine tension cables; interior swarms; foreground shards passing the lens.",
+      "transition": "The circular opening inside the lettering becomes the entrance of the next room."
+    },
+    {
+      "start": 4.518,
+      "end": 9.367,
+      "name": "02 / THE IMPOSSIBLE CONVOY",
+      "board": 2,
+      "intensity": "8 to 10",
+      "event": "The BIG TRUCKS phrase becomes the tread and chassis of enormous moving word-structures. Their surfaces unfold into liquid glass. CLEAN exposes smaller machines inside the large letters.",
+      "camera": "Travel low beside the moving structures, then roll ninety degrees as floor and ceiling exchange roles.",
+      "detail": "Independent tread motion; reflected miniature rooms; fragments dragged by the wake; liquid filaments; chromatic refraction at glass edges.",
+      "transition": "A glass letter stretches into a lens; the camera passes through it to reveal a living iris."
+    },
+    {
+      "start": 9.367,
+      "end": 14.215,
+      "name": "03 / THE LIVING CATHEDRAL",
+      "board": 3,
+      "intensity": "8 to 10",
+      "event": "A mechanical flower unfolds into a cathedral. The current phrase forms its load-bearing ribs and arches. Each vocal accent causes a different mechanical response: a hinge opens, a petal divides, or a ring sheds smaller structures.",
+      "camera": "Orbit the opening flower, then climb through the architecture toward its central pupil.",
+      "detail": "Nested moving mechanisms; capillary-like luminous veins; parasitic letter growth; suspended dust; independently turning rings.",
+      "transition": "The iris becomes a rectangular aperture. Its edges extend into a frame built from PICTURE."
+    },
+    {
+      "start": 14.215,
+      "end": 19.064,
+      "name": "04 / THE PICTURE TRAP",
+      "board": 4,
+      "intensity": "9 to 10",
+      "event": "PICTURE forms a physical frame containing the room we are already inside. Each nested copy runs with different gravity and time. On CLEAN, the reflected room liquefies; the remaining letters become the first tendrils of the storm.",
+      "camera": "Push through the frame, reverse through a miniature version, then emerge behind the original structure.",
+      "detail": "Offset reflections; delayed copies of moving objects; cracked mirror flakes; tiny rooms inside shards; moving text engraved on frame edges.",
+      "transition": "The final frame explodes, but its fragments remain visible and assemble into the following optical structure."
+    },
+    {
+      "start": 19.064,
+      "end": 28.761,
+      "name": "05 / FOUR STAGES OF OVERLOAD",
+      "board": 5,
+      "intensity": "8 / 9 / 10 / 10",
+      "event": "The four repeated CLEAN / MONEY MACHINE cycles evolve one object: liquid organism, branching mechanical creature, three-dimensional fractal cathedral, then total collapse. Each recurrence changes material, scale, silhouette and camera behavior.",
+      "camera": "Pass from macro surface detail to an immense structure, cross its interior, then fall through the collapsing core.",
+      "detail": "Letter swarms; branching growth; feedback cavities; checker ribbons in depth; spiraling fragments; prismatic edges; controlled exposure pulses.",
+      "transition": "The collapse contracts into a small dark point. The point becomes the light fixture above an impossible bed."
+    },
+    {
+      "start": 28.761,
+      "end": 38.458,
+      "name": "06 / INSOMNIA ROOM",
+      "board": 6,
+      "intensity": "6 to 8, then 3",
+      "event": "TO GO TO BED constructs an impossible bedframe. UP FOR DAYS creates clock-like structures that disagree about time. GET AHEAD pulls the next words physically ahead of the room. ONCE AGAIN visibly reverses the room's last action. At ALONE, the entire environment falls away.",
+      "camera": "A slow, uneasy room traversal with pronounced parallax. Small perspective changes reveal huge spatial contradictions. Pull back sharply when the room disappears.",
+      "detail": "Ceiling-floor swaps; delayed shadows; looping stairs; drifting clock layers; breathing walls; fine threads connecting words to the room.",
+      "transition": "Keep ALONE as a real isolated sculpture; one surviving thread pulls it into the repeated verse."
+    },
+    {
+      "start": 38.458,
+      "end": 48.155,
+      "name": "07 / THE ROOM REMEMBERS",
+      "board": 7,
+      "intensity": "7 to 9, then 2 to 10",
+      "event": "The repeated verse revisits the same space in a changed state. Gravity is reversed, echoes arrive early, and smaller copies grow inside the furniture. The second ALONE collapses every copy into one fractured porcelain word before that word cracks open.",
+      "camera": "Retrace the earlier path from the opposite side, then move through the crack in ALONE into the final chorus.",
+      "detail": "Time-offset geometry; suspended particles moving backward; reversed fracture trails; tiny rooms hanging from strands; progressive material decay.",
+      "transition": "The fracture opens into the original machine, now vastly larger and more unstable."
+    },
+    {
+      "start": 48.155,
+      "end": 60.0,
+      "name": "08 / THE MACHINE EATS ITSELF",
+      "board": 8,
+      "intensity": "10, with short impact resets",
+      "event": "Earlier motifs return as interacting parts of one enormous organism. Jaws swallow rooms; rooms unfold into flowers; words fracture into creatures and reassemble. The final BIG becomes a colossal B whose counter contains the entire machine.",
+      "camera": "Rapid but connected scale changes. Dive through letter openings, whip past foreground debris, then enter the final B counter.",
+      "detail": "All established mechanisms now interact; fresh fractures propagate; microtext swarms reveal earlier shapes; prisms split highlights; fragments stream into the final opening.",
+      "transition": "End at the supplied 60-second audio cut. Match the final visual opening to the first shot's void where practical; do not alter or extend the music."
+    }
+  ],
+  "lyric_cues": [
+    {
+      "index": 1,
+      "start": 0,
+      "end": 1.615,
+      "text": "With the BIG BOYS",
+      "accents": [
+        1.355,
+        1.475
+      ],
+      "chapter": 1,
+      "action": "Grow the full phrase into a hinged chrome jaw.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 2,
+      "start": 1.615,
+      "end": 2.094,
+      "text": "coming with the BIG STUFF",
+      "accents": [
+        1.935,
+        1.995
+      ],
+      "chapter": 1,
+      "action": "Compress the surrounding fragments into oversized articulated letters, then pull the pieces apart to expose the machinery between them.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 3,
+      "start": 2.094,
+      "end": 2.675,
+      "text": "I feel so CLEAN",
+      "accents": [
+        2.515
+      ],
+      "chapter": 1,
+      "action": "Peel the jaw's metal skin into curling glass ribbons.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 4,
+      "start": 2.675,
+      "end": 3.567,
+      "text": "like a MONEY MACHINE",
+      "accents": [
+        2.955,
+        3.195
+      ],
+      "chapter": 1,
+      "action": "Assemble the engine from the actual phrase; its counter becomes a doorway.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 5,
+      "start": 3.567,
+      "end": 4.518,
+      "text": "oh YEAH",
+      "accents": [
+        4.015
+      ],
+      "chapter": 1,
+      "action": "Let the complete sung phrase become a short radial mouth or iris contraction, then use that opening to enter the next structure.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 6,
+      "start": 4.518,
+      "end": 6.015,
+      "text": "BIG BOYS coming",
+      "accents": [
+        4.755
+      ],
+      "chapter": 2,
+      "action": "Raise the complete phrase into a moving procession of mechanical word-structures.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 7,
+      "start": 6.015,
+      "end": 6.943,
+      "text": "with the BIG TRUCKS",
+      "accents": [
+        6.515,
+        6.755
+      ],
+      "chapter": 2,
+      "action": "Turn the phrase into tread belts and an abstract chassis; move it past the lens with strong parallax.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 8,
+      "start": 6.943,
+      "end": 7.875,
+      "text": "Feel so CLEAN",
+      "accents": [
+        7.555
+      ],
+      "chapter": 2,
+      "action": "Strip the moving chassis down to a smaller living engine.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 9,
+      "start": 7.875,
+      "end": 9.017,
+      "text": "like a MONEY MACHINE",
+      "accents": [
+        8.335,
+        8.615
+      ],
+      "chapter": 2,
+      "action": "Roll the complete phrase around the moving engine as structural belts.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 10,
+      "start": 9.017,
+      "end": 9.367,
+      "text": "oh YEAH",
+      "accents": [
+        9.275
+      ],
+      "chapter": 2,
+      "action": "Let the complete sung phrase become a short radial mouth or iris contraction, then use that opening to enter the next structure.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 11,
+      "start": 9.367,
+      "end": 10.975,
+      "text": "BIG BOYS coming",
+      "accents": [
+        10.395
+      ],
+      "chapter": 3,
+      "action": "Unfold the words into the ribs of a living mechanical flower.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 12,
+      "start": 10.975,
+      "end": 11.791,
+      "text": "with the BIG TRUCKS",
+      "accents": [
+        11.475,
+        11.615
+      ],
+      "chapter": 3,
+      "action": "Unfold the chassis into petal-like mechanical ribs while the complete phrase remains on its surface.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 13,
+      "start": 11.791,
+      "end": 12.343,
+      "text": "Feel so CLEAN",
+      "accents": [
+        11.915
+      ],
+      "chapter": 3,
+      "action": "Clear the outer iris and reveal another room inside it.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 14,
+      "start": 12.343,
+      "end": 13.775,
+      "text": "like a MONEY MACHINE",
+      "accents": [
+        12.368,
+        13.395
+      ],
+      "chapter": 3,
+      "action": "Raise the phrase into load-bearing cathedral arches.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 15,
+      "start": 13.775,
+      "end": 14.215,
+      "text": "oh YEAH",
+      "accents": [
+        13.855
+      ],
+      "chapter": 3,
+      "action": "Let the complete sung phrase become a short radial mouth or iris contraction, then use that opening to enter the next structure.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 16,
+      "start": 14.215,
+      "end": 15.872,
+      "text": "BIG BOYS coming",
+      "accents": [
+        15.395
+      ],
+      "chapter": 4,
+      "action": "Build the words into the room that will become its own picture.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 17,
+      "start": 15.872,
+      "end": 16.64,
+      "text": "with the PICTURE",
+      "accents": [
+        16.315
+      ],
+      "chapter": 4,
+      "action": "Make the phrase itself the physical picture frame; the same room recurs inside it with reversed gravity.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 18,
+      "start": 16.64,
+      "end": 17.215,
+      "text": "Feel so CLEAN",
+      "accents": [
+        17.115
+      ],
+      "chapter": 4,
+      "action": "Wash the mirrored room into liquid geometry.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 19,
+      "start": 17.215,
+      "end": 18.714,
+      "text": "like a MONEY MACHINE",
+      "accents": [
+        17.575,
+        18.475
+      ],
+      "chapter": 4,
+      "action": "Reassemble the broken frame fragments into the complete phrase.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 20,
+      "start": 18.714,
+      "end": 19.064,
+      "text": "oh yeah OH YEAH",
+      "accents": [
+        18.935,
+        18.975
+      ],
+      "chapter": 4,
+      "action": "Let the complete sung phrase become a short radial mouth or iris contraction, then use that opening to enter the next structure.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 21,
+      "start": 19.064,
+      "end": 20.155,
+      "text": "Feel so CLEAN",
+      "accents": [
+        19.815
+      ],
+      "chapter": 5,
+      "action": "Extrude the word from a living membrane; the membrane buds smaller letter forms.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 22,
+      "start": 20.155,
+      "end": 21.488,
+      "text": "like a MONEY MACHINE",
+      "accents": [
+        20.435,
+        20.755
+      ],
+      "chapter": 5,
+      "action": "Let a liquid word-organism divide into independently moving limbs.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 23,
+      "start": 21.488,
+      "end": 22.535,
+      "text": "Feel so CLEAN",
+      "accents": [
+        22.195
+      ],
+      "chapter": 5,
+      "action": "Split the membrane into articulated branches.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 24,
+      "start": 22.535,
+      "end": 23.912,
+      "text": "like a MONEY MACHINE",
+      "accents": [
+        22.875,
+        23.195
+      ],
+      "chapter": 5,
+      "action": "Branch the phrase into a creature made of articulated letters.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 25,
+      "start": 23.912,
+      "end": 25.155,
+      "text": "Feel so CLEAN",
+      "accents": [
+        24.695
+      ],
+      "chapter": 5,
+      "action": "Crystallize the branches into a towering word-cathedral.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 26,
+      "start": 25.155,
+      "end": 26.337,
+      "text": "like a MONEY MACHINE",
+      "accents": [
+        25.315,
+        25.615
+      ],
+      "chapter": 5,
+      "action": "Build the phrase into a three-dimensional cathedral that the camera can enter.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 27,
+      "start": 26.337,
+      "end": 27.355,
+      "text": "Feel so CLEAN",
+      "accents": [
+        26.895
+      ],
+      "chapter": 5,
+      "action": "Collapse the crystal skin inward to expose a dark central chamber.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 28,
+      "start": 27.355,
+      "end": 28.761,
+      "text": "like a MONEY MACHINE",
+      "accents": [
+        27.735,
+        28.055
+      ],
+      "chapter": 5,
+      "action": "Fold the whole cathedral into its smallest letter opening.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 29,
+      "start": 28.761,
+      "end": 29.915,
+      "text": "Tell me WHAT\u2019S THE DEAL",
+      "accents": [
+        29.195,
+        29.395,
+        29.535
+      ],
+      "chapter": 6,
+      "action": "Form the complete question from the room's moving wall ribs; the room subtly changes scale around it.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 30,
+      "start": 29.915,
+      "end": 31.185,
+      "text": "I\u2019ve been tryin\u2019 TO GO TO BED",
+      "accents": [
+        30.595,
+        30.715,
+        30.975,
+        31.095
+      ],
+      "chapter": 6,
+      "action": "Grow all the sung words into a bedframe and connected support structure; fold the frame up into the ceiling.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 31,
+      "start": 31.185,
+      "end": 32.155,
+      "text": "I\u2019ve been UP FOR DAYS",
+      "accents": [
+        31.695,
+        31.775,
+        31.935
+      ],
+      "chapter": 6,
+      "action": "Wrap the full phrase around interlocking clock-like structures whose layers turn at conflicting rates.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 32,
+      "start": 32.155,
+      "end": 33.609,
+      "text": "I\u2019ve been tryna GET AHEAD",
+      "accents": [
+        32.895,
+        33.095
+      ],
+      "chapter": 6,
+      "action": "Pull the leading letters out of the room; the remaining words stretch into tendons, then catch up and reconnect.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 33,
+      "start": 33.609,
+      "end": 34.735,
+      "text": "Said it all BEFORE",
+      "accents": [
+        34.275
+      ],
+      "chapter": 6,
+      "action": "Reveal the complete phrase within miniature earlier rooms suspended inside a fractured mirror.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 34,
+      "start": 34.735,
+      "end": 36.034,
+      "text": "and I\u2019ll say it ONCE AGAIN",
+      "accents": [
+        35.295,
+        35.515
+      ],
+      "chapter": 6,
+      "action": "Reverse the previous physical transformation, then interrupt the replay with a new spatial orientation.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 35,
+      "start": 36.034,
+      "end": 38.458,
+      "text": "I\u2019m better off ALONE",
+      "accents": [
+        37.755
+      ],
+      "chapter": 6,
+      "action": "Remove the room around the complete phrase. Leave one isolated fractured word connected to the vanished space by thinning threads.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 36,
+      "start": 38.458,
+      "end": 39.435,
+      "text": "Tell me WHAT\u2019S THE DEAL",
+      "accents": [
+        38.815,
+        39.055,
+        39.215
+      ],
+      "chapter": 7,
+      "action": "Form the complete question from the room's moving wall ribs; the room subtly changes scale around it. On this second verse, reverse gravity or offset the echoes so the action develops rather than repeats.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 37,
+      "start": 39.435,
+      "end": 40.882,
+      "text": "I\u2019ve been trying TO GO TO BED",
+      "accents": [
+        40.315,
+        40.435,
+        40.595,
+        40.775
+      ],
+      "chapter": 7,
+      "action": "Grow all the sung words into a bedframe and connected support structure; fold the frame up into the ceiling. On this second verse, reverse gravity or offset the echoes so the action develops rather than repeats.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 38,
+      "start": 40.882,
+      "end": 41.895,
+      "text": "I\u2019ve been UP FOR DAYS",
+      "accents": [
+        41.355,
+        41.495,
+        41.655
+      ],
+      "chapter": 7,
+      "action": "Wrap the full phrase around interlocking clock-like structures whose layers turn at conflicting rates. On this second verse, reverse gravity or offset the echoes so the action develops rather than repeats.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 39,
+      "start": 41.895,
+      "end": 43.306,
+      "text": "I\u2019ve been tryna GET AHEAD",
+      "accents": [
+        42.715,
+        42.935
+      ],
+      "chapter": 7,
+      "action": "Pull the leading letters out of the room; the remaining words stretch into tendons, then catch up and reconnect. On this second verse, reverse gravity or offset the echoes so the action develops rather than repeats.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 40,
+      "start": 43.306,
+      "end": 44.335,
+      "text": "Said it all BEFORE",
+      "accents": [
+        43.995
+      ],
+      "chapter": 7,
+      "action": "Reveal the complete phrase within miniature earlier rooms suspended inside a fractured mirror. On this second verse, reverse gravity or offset the echoes so the action develops rather than repeats.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 41,
+      "start": 44.335,
+      "end": 45.731,
+      "text": "and I\u2019ll say it ONCE AGAIN",
+      "accents": [
+        45.015,
+        45.195
+      ],
+      "chapter": 7,
+      "action": "Reverse the previous physical transformation, then interrupt the replay with a new spatial orientation. On this second verse, reverse gravity or offset the echoes so the action develops rather than repeats.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 42,
+      "start": 45.731,
+      "end": 48.155,
+      "text": "I\u2019m better off ALONE",
+      "accents": [
+        46.715
+      ],
+      "chapter": 7,
+      "action": "Remove the room around the complete phrase. Leave one isolated fractured word connected to the vanished space by thinning threads. On this second verse, reverse gravity or offset the echoes so the action develops rather than repeats.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 43,
+      "start": 48.155,
+      "end": 49.195,
+      "text": "With the BIG BOYS",
+      "accents": [
+        48.615,
+        48.895
+      ],
+      "chapter": 8,
+      "action": "Return the jaw at colossal scale; smaller rooms are trapped in the lettering.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 44,
+      "start": 49.195,
+      "end": 50.579,
+      "text": "coming with the BIG STUFF",
+      "accents": [
+        49.815,
+        50.055
+      ],
+      "chapter": 8,
+      "action": "Compress the surrounding fragments into oversized articulated letters, then pull the pieces apart to expose the machinery between them.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 45,
+      "start": 50.579,
+      "end": 51.131,
+      "text": "I feel so CLEAN",
+      "accents": [
+        50.915
+      ],
+      "chapter": 8,
+      "action": "Peel the returned machine open, revealing earlier worlds inside its ribs.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 46,
+      "start": 51.131,
+      "end": 52.595,
+      "text": "like a MONEY MACHINE",
+      "accents": [
+        51.615,
+        51.795
+      ],
+      "chapter": 8,
+      "action": "Force the earlier engine to grow through and swallow its surrounding rooms.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 47,
+      "start": 52.595,
+      "end": 53.003,
+      "text": "oh YEAH",
+      "accents": [
+        52.695
+      ],
+      "chapter": 8,
+      "action": "Let the complete sung phrase become a short radial mouth or iris contraction, then use that opening to enter the next structure.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 48,
+      "start": 53.003,
+      "end": 54.595,
+      "text": "BIG BOYS coming",
+      "accents": [
+        54.375
+      ],
+      "chapter": 8,
+      "action": "Drive the rebuilt procession through the collapsing machine.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 49,
+      "start": 54.595,
+      "end": 55.428,
+      "text": "with the BIG TRUCKS",
+      "accents": [
+        54.975,
+        55.255
+      ],
+      "chapter": 8,
+      "action": "Send the word-structures through the final machine; their wake tears its surfaces into ribbons.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 50,
+      "start": 55.428,
+      "end": 55.979,
+      "text": "Feel so CLEAN",
+      "accents": [
+        55.815
+      ],
+      "chapter": 8,
+      "action": "Turn the exposed surface into a prismatic fracture wave.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 51,
+      "start": 55.979,
+      "end": 57.335,
+      "text": "like a MONEY MACHINE",
+      "accents": [
+        56.675,
+        56.835
+      ],
+      "chapter": 8,
+      "action": "Explode the machine into legible fragments that assemble into the final word.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 52,
+      "start": 57.335,
+      "end": 57.852,
+      "text": "oh YEAH",
+      "accents": [
+        57.435
+      ],
+      "chapter": 8,
+      "action": "Let the complete sung phrase become a short radial mouth or iris contraction, then use that opening to enter the next structure.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 53,
+      "start": 57.852,
+      "end": 59.395,
+      "text": "BIG BOYS coming",
+      "accents": [
+        59.215
+      ],
+      "chapter": 8,
+      "action": "Gather surviving fragments into the last monumental phrase.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    },
+    {
+      "index": 54,
+      "start": 59.395,
+      "end": 60,
+      "text": "with the BIG",
+      "accents": [
+        59.575
+      ],
+      "chapter": 8,
+      "action": "Assemble the final complete phrase, then enlarge the B into an immense architectural opening that swallows the camera at the track boundary.",
+      "readability": "Bring the complete phrase into a readable view near its vocal accent; then let that same geometry transform. Preserve connecting words and sung order."
+    }
+  ],
+  "references": [
+    {
+      "title": "Max Cooper / Ksawery Komputery \u2014 Symphony in Acid",
+      "url": "https://maxcooper.net/symphony-in-acid",
+      "principle": "Map specific musical events to specific typographic behaviors. Use this as a method, not as a visual template."
+    },
+    {
+      "title": "Ksawery Komputery \u2014 project account",
+      "url": "https://ksawerykomputery.com/motion-design/max-cooper-symphony-in-acid",
+      "principle": "Let letters develop into larger structures while retaining linguistic meaning."
+    },
+    {
+      "title": "Max Cooper / Maxime Causeret \u2014 Order from Chaos",
+      "url": "https://maxcooper.net/order-from-chaos",
+      "principle": "Build complexity through growth, swarming and differentiation of forms."
+    },
+    {
+      "title": "Panoply \u2014 Derealisation",
+      "url": "https://panoply.co.uk/cases/derealisation",
+      "principle": "Use changes in scale, timing and physical behavior to make an environment unsettling."
+    },
+    {
+      "title": "Andy Thomas \u2014 Visual Sounds",
+      "url": "https://andythomas.com.au/",
+      "principle": "Treat different sound components as distinct moving forms with layered detail."
+    }
+  ]
+}
