@@ -1,6 +1,6 @@
 // Presentation follows the next physics pose without changing any replay input/state.
 import assert from 'node:assert/strict';
-import { pulsePose, outCubic, outBack } from '../js/games/pulse-motion.js';
+import { pulsePose, outCubic, outBack, spring, bladeWidth } from '../js/games/pulse-motion.js';
 import { pulseCourse } from '../supabase/functions/pulse-score/rules.js';
 let poses = 0;
 for (const seed of [1, 42, 891, 2147483645]) {
@@ -29,3 +29,12 @@ assert.equal(outBack(1), 1);
 console.log(
   `${poses} render poses match the next simulation tick; held targets, easing and immutable replay state passed.`,
 );
+
+assert.equal(spring(0), 0);
+assert.equal(spring(1), 1);
+assert.equal(spring(-2), 0);
+assert.equal(spring(4), 1);
+assert(spring(0.3) > 1 && spring(0.6) < 1, 'damped spring overshoots and settles');
+assert(bladeWidth(2, 0) > bladeWidth(0.2, 0), 'fast strokes have stronger cores');
+assert.equal(bladeWidth(2, 1), 0, 'afterimages taper to zero');
+assert.equal(bladeWidth(200, 0), bladeWidth(2.8, 0), 'swipe width stays bounded');

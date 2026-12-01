@@ -83,7 +83,12 @@ def studio(yaw):
                                  ((-2,3,4),2.4,950,(.77,.89,1),2.4),((4,-2,-1),1.1,38,(1,.8,.7),3.4)]:
         bpy.ops.object.light_add(type='AREA',location=loc); l=bpy.context.object; aim(l)
         l.data.shape='RECTANGLE';l.data.size=sz;l.data.size_y=szy;l.data.energy=energy;l.data.color=col
-    scene.world.color=(.26,.27,.31)
+    scene.world.color=(.13,.17,.24)
+    # Narrow neon softboxes reflect in the clear coat without flattening the metal.
+    for loc, color in [((-4,1,1),(.1,.85,1)),((3,1,2),(1,.08,.45))]:
+        bpy.ops.object.light_add(type='AREA',location=loc); light=bpy.context.object;aim(light)
+        light.data.energy=190;light.data.shape='RECTANGLE';light.data.size=.45;light.data.size_y=4
+        light.data.color=color
 
 def side_screen(chrome, glass, ink, warm):
     # Narrow vertical screen centered on the left edge of the Pulse shell.
@@ -105,8 +110,8 @@ def print_star(x,y,z,r,material):
 
 def target(i):
     col=finishes[i]; gold=i==8
-    shell=mat('Pearlescent shell',col,.75 if gold else .18,.22,coat=.5)
-    surface(shell,.22)
+    shell=mat('Anodized alloy beneath clear lacquer',col,.82 if gold else .64,.25,coat=.72)
+    surface(shell,.25,.045)
     ink=mat('Pearl white',(.9,.97,1),.24,.22,.25)
     dark=mat('Polished graphite',(.008,.012,.018),.36,.19,coat=.7)
     chrome=mat('Machined trim',(.70,.76,.78),.92,.18)
@@ -115,11 +120,17 @@ def target(i):
     cyan=mat('Ice diode',(.12,.93,1),.1,.24,.65)
     if i<4:
         rounded('Pulse housing',(0,0,-.16),(1.32,.78,2.10),.245,shell)
+        rounded('Bottom machined rail',(0,0,-1.14),(1.18,.66,.095),.04,chrome)
+        # Thin smoked cover catches light above the anodized body.
+        resin=mat('Translucent tinted polymer',tuple(.14+.42*x for x in col),.06,.14,coat=.85)
+        resin.node_tree.nodes.get('Principled BSDF').inputs['Transmission Weight'].default_value=.74
+        rounded('Glossy shell window',(.28,-.39,-.19),(.22,.024,1.36),.011,resin)
         side_screen(chrome,dark,ink,amber)
         text_at('GEEK BAR',(.03,-.396,-.04),.19,ink)
         print_star(.09,-.398,.17,.105,ink);print_star(-.17,-.398,.30,.048,ink);print_star(.16,-.398,-.32,.13,ink)
         text_at('P U L S E',(.04,-.397,-.85),.084,ink)
         mouth=mat('Tinted cap',tuple(max(.002,x*.74) for x in col),.08,.13,coat=.8)
+        mouth.node_tree.nodes.get('Principled BSDF').inputs['Transmission Weight'].default_value=.46
         rounded('Mouth seal',(.13,0,.89),(.60,.48,.09),.045,mouth)
         rounded('Molded mouthpiece',(.13,0,1.04),(.51,.40,.34),.13,mouth)
         rounded('Mouth opening',(.13,.015,1.208),(.29,.18,.022),.01,dark)
@@ -136,6 +147,9 @@ def target(i):
         links.new(sep.outputs['X'],ramp.inputs[0]);links.new(ramp.outputs[0],nodes.get('Principled BSDF').inputs['Base Color'])
         rounded('Pulse X shell',(0,0,-.16),(1.44,.84,2.06),.24,body)
         rounded('Upper gasket',(0,0,.821),(1.25,.69,.12),.06,dark)
+        rounded('Brushed bottom trim',(0,0,-1.133),(1.26,.69,.092),.04,chrome)
+        rail=mat('Anodized side rail',col,.72,.24,coat=.6);surface(rail,.24,.03)
+        rounded('Fluted color rail',(-.624,0,-.16),(.12,.70,1.78),.055,rail)
         tx=text_at('GEEK BAR',(-.47,-.417,-.18),.123,ink);tx.rotation_euler[1]=-math.pi/2
         coords=[(-.17,.37),(.02,.29),(.13,.34),(.04,.12),(.24,.03),(.09,-.12),(.21,-.26),(.37,-.39)]
         line([(x,-.428,z) for x,z in coords],amber,.006)
@@ -177,6 +191,7 @@ for i in range(10):
     scene.render.resolution_x=480;scene.render.resolution_y=600;scene.render.resolution_percentage=100
     scene.render.film_transparent=True;scene.render.image_settings.file_format='PNG'
     scene.view_settings.view_transform='AgX'
+    scene.view_settings.look='AgX - Medium High Contrast'
     if i<9:target(i)
     else:bomb()
     scene.render.filepath=str(out/f'target-{i}.png')

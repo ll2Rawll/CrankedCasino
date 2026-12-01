@@ -1,4 +1,4 @@
-import { H } from './pulse-course.js?v=941694560c8f';
+import { H } from './pulse-course.js?v=62c5a341c120';
 
 export const clamp01 = (n) => Math.max(0, Math.min(1, n));
 export const outCubic = (n) => 1 - (1 - clamp01(n)) ** 3;
@@ -6,6 +6,17 @@ export const outBack = (n) => {
   const t = clamp01(n) - 1;
   return 1 + 2.70158 * t ** 3 + 1.70158 * t ** 2;
 };
+
+// Unit step response of a damped spring, normalized to settle exactly at the end.
+export function spring(n) {
+  const t = clamp01(n);
+  if (t === 0 || t === 1) return t;
+  return 1 - Math.exp(-8 * t) * (Math.cos(12 * t) + (8 / 12) * Math.sin(12 * t));
+}
+
+export function bladeWidth(speed, age) {
+  return (0.7 + Math.min(2.8, Math.max(0, speed)) * 0.9) * Math.max(0, 1 - age) ** 1.5;
+}
 
 // Render between fixed simulation ticks. Keep the replay/collision state untouched,
 // and never add a frame of input delay by interpolating from an older position.

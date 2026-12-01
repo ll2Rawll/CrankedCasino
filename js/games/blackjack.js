@@ -5,17 +5,17 @@
 // The server holds the shoe and the dealer's hole card and plays the dealer's hand;
 // this page deals out the events it sends back, card by card.
 
-import { h, fmt, round2, sleep, reducedMotion, esc, storage } from '../util.js?v=941694560c8f';
-import { icon } from '../icons.js?v=941694560c8f';
-import { store, BetError } from '../store.js?v=941694560c8f';
-import { engine, errorText } from '../engine.js?v=941694560c8f';
-import { needAccount } from '../account.js?v=941694560c8f';
-import { parseCard } from '../math.js?v=941694560c8f';
-import { sfx, haptic } from '../sound.js?v=941694560c8f';
-import { burstAt, coinRain, PALETTES, shake } from '../fx.js?v=941694560c8f';
-import { gameFrame, betInput, toast, betError, serverRefused, chipClass, chipLabel } from '../ui.js?v=941694560c8f';
-import { cardEl, reveal, setFace, handValue, isBlackjack } from './cards.js?v=941694560c8f';
-import { blackjackTable } from './blackjack-table.js?v=941694560c8f';
+import { h, fmt, round2, sleep, reducedMotion, esc, storage } from '../util.js?v=62c5a341c120';
+import { icon } from '../icons.js?v=62c5a341c120';
+import { store, BetError } from '../store.js?v=62c5a341c120';
+import { engine, errorText } from '../engine.js?v=62c5a341c120';
+import { needAccount } from '../account.js?v=62c5a341c120';
+import { parseCard } from '../math.js?v=62c5a341c120';
+import { sfx, haptic } from '../sound.js?v=62c5a341c120';
+import { burstAt, coinRain, PALETTES, shake } from '../fx.js?v=62c5a341c120';
+import { gameFrame, betInput, toast, betError, serverRefused, chipClass, chipLabel } from '../ui.js?v=62c5a341c120';
+import { cardEl, reveal, setFace, handValue, isBlackjack } from './cards.js?v=62c5a341c120';
+import { blackjackTable } from './blackjack-table.js?v=62c5a341c120';
 
 const HIDDEN = { r: 'A', s: 'spade' }; // placeholder face for the dealer's hole card (never shown)
 

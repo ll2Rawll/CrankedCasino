@@ -1,20 +1,16 @@
-import { W, H } from './pulse-course.js?v=941694560c8f';
-import { clamp01, outCubic, outBack, pulsePose } from './pulse-motion.js?v=941694560c8f';
+import { W, H } from './pulse-course.js?v=62c5a341c120';
+import { clamp01, outCubic, spring, bladeWidth, pulsePose } from './pulse-motion.js?v=62c5a341c120';
 
-const colors = [
-  '#ff7fb9',
-  '#ffa753',
-  '#73f2cc',
-  '#c19aff',
-  '#63dfff',
-  '#ff89c9',
-  '#88ffae',
-  '#ff787e',
-  '#ffd982',
-  '#ff8954',
-];
+import {
+  PULSE_COLORS as colors,
+  DEVICE_W as width,
+  DEVICE_H as height,
+  pulseMaterials,
+  cutInterior,
+} from './pulse-materials.js?v=62c5a341c120';
+
 const names = ['', '', '', 'TRIPLE', 'QUAD', 'QUINT'];
-const asset = new URL('../../assets/pulse/targets.webp?v=d37b18d784af', import.meta.url);
+const asset = new URL('../../assets/pulse/targets.webp?v=eb994532877b', import.meta.url);
 let pendingArt;
 export function loadPulseArt() {
   if (!pendingArt)
@@ -45,18 +41,22 @@ function tile(w, h, paint) {
   paint(el.getContext('2d'));
   return el;
 }
-const width = (128 * 48) / 112,
-  height = (160 * 48) / 112;
 
 export function pulseRenderer(canvas, atlas, quiet, arena = null) {
   const c = canvas.getContext('2d');
+  const materials = pulseMaterials(atlas);
+  // Soft vapor uses a half-world-resolution accumulation pass; devices and UI stay at full DPR.
+  const vaporLayer = tile(W / 2, H / 2, () => {}),
+    vaporContext = vaporLayer.getContext('2d');
   const piecePool = [];
   const pieces = [],
     sparks = [],
     rings = [],
     labels = [],
     trail = [],
-    flashes = [];
+    flashes = [],
+    vapor = [],
+    arcs = [];
   const glows = colors.map((color) =>
     tile(96, 96, (ctx) => {
       const g = ctx.createRadialGradient(48, 48, 1, 48, 48, 48);
@@ -141,7 +141,10 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
     launchAt = -Infinity,
     cameraX = 0,
     cameraY = 0;
-  let brokenBomb = null;
+  let brokenBomb = null,
+    pulseUntil = -Infinity,
+    pulseStarted = -Infinity;
+  canvas.dataset.pulse = 'false';
   let scaleX = 1,
     scaleY = 1,
     paintedRush = null;
@@ -149,11 +152,12 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
   canvas.style.backgroundSize = '100% 100%';
   canvas.style.backgroundRepeat = 'no-repeat';
   canvas.style.willChange = 'transform';
-  function paintRoom(rushing) {
-    if (!arena || paintedRush === rushing) return;
-    paintedRush = rushing;
-    const tint = rushing ? '#dfad4820' : '#41e5d918';
-    canvas.style.backgroundImage = `url("${roomLight}"), radial-gradient(ellipse at 18% 10%, ${tint}, transparent 60%), url("${arena.src}")`;
+  function paintRoom(mode) {
+    if (!arena || paintedRush === mode) return;
+    paintedRush = mode;
+    const tint = mode === 'pulse' ? '#e628e34a' : mode ? '#dfad4820' : '#41e5d918';
+    const opposite = mode === 'pulse' ? '#1d91ff35' : '#1118340a';
+    canvas.style.backgroundImage = `url("${roomLight}"), radial-gradient(ellipse at 0% 25%, ${tint}, transparent 65%), radial-gradient(ellipse at 100% 70%, ${opposite}, transparent 60%), url("${arena.src}")`;
   }
   paintRoom(false);
   let frozenAt = null,
@@ -169,9 +173,19 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
   }
   function reset() {
     for (const p of pieces) if (piecePool.length < 40) piecePool.push(p.image);
-    pieces.length = sparks.length = rings.length = labels.length = trail.length = flashes.length = 0;
+    pieces.length =
+      sparks.length =
+      rings.length =
+      labels.length =
+      trail.length =
+      flashes.length =
+      vapor.length =
+      arcs.length =
+        0;
     timeGlint = announcement = bonus = impact = null;
     brokenBomb = null;
+    pulseUntil = pulseStarted = -Infinity;
+    canvas.dataset.pulse = 'false';
     frozenAt = null;
     frozenTotal = 0;
     launchAt = performance.now();
@@ -210,17 +224,27 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
   }
   function addTrail(x, y, starts = false) {
     if (starts) serial++;
-    capPush(trail, { x, y, stroke: serial, time: clock(performance.now()) }, 64);
+    const time = clock(performance.now()),
+      prev = trail.at(-1);
+    const speed =
+      !prev || starts ? 0.5 : Math.min(4, Math.hypot(x - prev.x, y - prev.y) / Math.max(4, time - prev.time));
+    capPush(trail, { x, y, stroke: serial, time, speed }, 64);
   }
   function label(text, x, y, color, now, perfect = false, key = null) {
     const index = key === null ? -1 : labels.findIndex((p) => p.key === key);
     if (index >= 0) labels.splice(index, 1);
     capPush(labels, { text, x, y, color, time: now, perfect, key }, 10);
   }
-  function kick(power, now) {
+  function kick(power, now, nx = 0.6, ny = -0.8) {
     if (quiet) return;
     // Accumulation is bounded even when one stroke cuts an entire formation.
-    impact = { power: Math.min(7, Math.max(power, impact && now - impact.time < 90 ? impact.power : 0)), time: now };
+    const length = Math.hypot(nx, ny) || 1;
+    impact = {
+      power: Math.min(6, Math.max(power, impact && now - impact.time < 90 ? impact.power : 0)),
+      time: now,
+      nx: nx / length,
+      ny: ny / length,
+    };
   }
   function event(e) {
     const now = clock(performance.now());
@@ -242,6 +266,15 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
         time: now,
         color: e.kind === 'combo' ? '#ffc1ef' : '#ffe1a1',
       };
+      if (e.kind === 'combo' && e.count >= 4) {
+        if (now >= pulseUntil) {
+          pulseStarted = now;
+          announcement.text = 'PULSE MODE';
+          announcement.sub = e.count + ' CUTS · +' + e.bonus + ' COMBO BONUS';
+          announcement.color = '#a5fff4';
+        }
+        pulseUntil = now + 4800;
+      }
       kick(e.kind === 'combo' ? 2.6 : 3.2, now);
       if (e.kind !== 'rush') return;
     }
@@ -258,7 +291,7 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
       { x: e.x, y: e.y, skin: a.skin, angle: Math.atan2(normalY, normalX) + Math.PI / 2, time: now, blast, perfect },
       12,
     );
-    kick(blast ? 7 : perfect ? 1.5 : 0.65, now);
+    kick(blast ? 6 : perfect ? 2.1 : 1.05, now, normalX, normalY);
     if (e.kind === 'gold' && e.count === 1)
       announcement = { text: 'STAR PULSE', sub: 'CROSS IT AGAIN TO CHARGE', time: now, color: '#ffe09c' };
     if (e.kind === 'gold') label('★ ×' + e.count, e.x, e.y - 31, color, now, true, a.id);
@@ -277,13 +310,13 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
           angle: a.angle,
           skin: a.skin,
           start: now,
-          // A 32 ms impact hold applies only to severed shells, never live targets or inputs.
-          hold: quiet ? 0 : perfect ? 0.032 : 0.018,
+          // Crisp local hit-stop: freeze severed hardware, never the simulation or input.
+          hold: quiet ? 0 : perfect ? 0.038 : 0.026,
           vx: (a.peakX - a.startX) * 0.85 + sign * normalX * (blast ? 165 : 92),
           vy:
             (a.holdAt >= 0 ? 0 : (2 * (H + 32 - a.peakY) * ((a.age || 0) / 62 - 1) * 60) / 62) +
             sign * normalY * (blast ? 130 : 74),
-          spin: sign * (blast ? 4 : 1.9) + a.spin,
+          spin: sign * (blast ? 4 : 2.7) + a.spin,
           lx,
           ly,
           nx,
@@ -302,6 +335,44 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
         );
     }
     if (quiet) return;
+    if (e.kind === 'slice' || e.kind === 'rush' || blast) {
+      for (let i = 0; i < (blast ? 2 : 1); i++) {
+        const sign = i % 2 ? 1 : -1,
+          spread = (i - 2) * 0.55;
+        capPush(
+          vapor,
+          {
+            x: e.x,
+            y: e.y,
+            start: now,
+            skin: a.skin,
+            variant: (a.id + i) % 3,
+            vx: normalX * sign * (30 + i * 9) + normalY * spread * 20,
+            vy: normalY * sign * (22 + i * 6) - normalX * spread * 20 - 25,
+            size: (blast ? 92 : perfect ? 68 : 58) + i * 8,
+            angle: a.angle + i * 1.63,
+            spin: sign * (0.5 + i * 0.12),
+            life: 0.78 + (i % 3) * 0.17,
+          },
+          36,
+        );
+      }
+      // Branch geometry is generated at impact; no random flicker in the game loop.
+      for (let i = 0; i < (blast ? 6 : perfect ? 4 : 3); i++) {
+        const angle = Math.atan2(normalY, normalX) + i * Math.PI * 0.72;
+        const length = (blast ? 56 : 26) + Math.random() * 24;
+        const points = [[0, 0]];
+        for (let j = 1; j <= 5; j++) {
+          const along = (j / 5) * length,
+            across = j === 5 ? 0 : (Math.random() - 0.5) * 11;
+          points.push([
+            Math.cos(angle) * along - Math.sin(angle) * across,
+            Math.sin(angle) * along + Math.cos(angle) * across,
+          ]);
+        }
+        capPush(arcs, { x: e.x, y: e.y, points, skin: a.skin, time: now }, 40);
+      }
+    }
     const count = blast ? 32 : e.kind === 'rush' ? 24 : perfect ? 14 : 9;
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2,
@@ -325,11 +396,14 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
       );
     }
   }
-  function ambience(now, rushing) {
+  function ambience(now, rushing, overdrive) {
     c.globalAlpha = 1;
     // The room and its broad lighting stay in a composited background layer.
     // Only small, moving light accents and motes need painting every frame.
-    paintRoom(rushing);
+    paintRoom(overdrive ? 'pulse' : rushing);
+    const pulseState = String(overdrive);
+    if (canvas.dataset.pulse !== pulseState) canvas.dataset.pulse = pulseState;
+    if (overdrive) drawOverdrive(now);
     if (rushing) {
       c.globalAlpha = quiet ? 0.3 : 0.3 + Math.sin(now / 1200) * 0.06;
       c.drawImage(glows[8], -40, H - 100, 140, 140);
@@ -345,14 +419,116 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
       }
     c.globalAlpha = 1;
   }
+  function drawVapor(now) {
+    const ctx = vaporContext;
+    ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    let left = W,
+      top = H,
+      right = 0,
+      bottom = 0;
+    let visible = false;
+    for (const p of vapor) {
+      const t = Math.max(0, (now - p.start - 26) / 1000),
+        u = t / p.life;
+      if (u >= 1) continue;
+      visible = true;
+      const expansion = 0.52 + outCubic(u) * 1.8,
+        size = p.size * expansion;
+      const curl = Math.sin(u * Math.PI * 1.7) * 9;
+      ctx.save();
+      const x = p.x + p.vx * t + Math.cos(p.angle) * curl,
+        y = p.y + p.vy * t - 17 * t * t + Math.sin(p.angle) * curl;
+      left = Math.min(left, x - size * 0.72);
+      right = Math.max(right, x + size * 0.72);
+      top = Math.min(top, y - size * 0.72);
+      bottom = Math.max(bottom, y + size * 0.72);
+      ctx.translate(x, y);
+      ctx.rotate(p.angle + p.spin * t);
+      ctx.globalAlpha = Math.min(1, 0.38 + u * 8) * (1 - u) ** 1.5 * 0.95;
+      ctx.drawImage(materials.vapor[p.skin][p.variant], -size / 2, -size / 2, size, size);
+      ctx.restore();
+    }
+    if (visible) {
+      left = Math.max(0, Math.floor(left / 2) * 2);
+      top = Math.max(0, Math.floor(top / 2) * 2);
+      right = Math.min(W, Math.ceil(right / 2) * 2);
+      bottom = Math.min(H, Math.ceil(bottom / 2) * 2);
+      const w = right - left,
+        h = bottom - top;
+      if (w > 0 && h > 0) c.drawImage(vaporLayer, left / 2, top / 2, w / 2, h / 2, left, top, w, h);
+    }
+  }
+  function drawArcs(now) {
+    for (const p of arcs) {
+      const t = (now - p.time) / 220;
+      if (t < 0 || t >= 1) continue;
+      c.save();
+      c.translate(p.x, p.y);
+      c.globalAlpha = (1 - t) ** 2;
+      c.beginPath();
+      p.points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.strokeStyle = colors[p.skin] + '55';
+      c.lineWidth = 3.6;
+      c.stroke();
+      c.strokeStyle = '#d7fffc';
+      c.lineWidth = 0.7;
+      c.stroke();
+      c.restore();
+    }
+  }
+  function drawOverdrive(now) {
+    const intensity = Math.min(clamp01((now - pulseStarted) / 280), clamp01((pulseUntil - now) / 650));
+    const beat = quiet ? 0.5 : 0.5 + 0.5 * Math.sin(now / 240);
+    c.save();
+    c.globalAlpha = intensity * (0.35 + beat * 0.1);
+    c.drawImage(glows[5], -75, H * 0.34, 165, 300);
+    c.drawImage(glows[4], W - 90, H * 0.22, 165, 300);
+    // Equalizer lives on the perimeter, leaving the collision area calm and legible.
+    for (let i = 0; i < 24; i++) {
+      const wave = quiet ? 0.5 : 0.5 + 0.5 * Math.sin(now / 210 + i * 0.76) * Math.cos(now / 350 - i * 0.31);
+      const h = 3 + wave * 19,
+        x = 17 + (i * (W - 34)) / 24;
+      c.globalAlpha = intensity * 0.55;
+      c.fillStyle = i % 3 ? '#56ffea' : '#ff62d4';
+      c.fillRect(x, H - 17 - h, 2.5, h);
+      c.globalAlpha = intensity * 0.08;
+      c.fillRect(x - 2, H - 20 - h, 6.5, h + 4);
+    }
+    c.globalAlpha = intensity * 0.65;
+    c.strokeStyle = '#b476ff';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(5, H * 0.2);
+    c.lineTo(5, H * 0.79);
+    c.moveTo(W - 5, H * 0.17);
+    c.lineTo(W - 5, H * 0.77);
+    c.stroke();
+    c.globalAlpha = intensity;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = '800 8px system-ui';
+    c.fillStyle = '#b2fff3';
+    c.fillText('P U L S E   M O D E', W / 2, H - 52);
+    c.fillStyle = '#22324a';
+    c.fillRect(W / 2 - 32, H - 43, 64, 1.5);
+    c.fillStyle = '#7bffe5';
+    c.fillRect(W / 2 - 32, H - 43, 64 * clamp01((pulseUntil - now) / 4800), 1.5);
+    c.restore();
+  }
   function fragmentResolution() {
     return (canvas.width / W) * width > 128 ? 256 : 128;
   }
   function cutSprite(p) {
     const image = piecePool.pop() || document.createElement('canvas');
-    image.width = fragmentResolution();
-    image.height = image.width * 1.25;
+    const resolution = fragmentResolution();
+    if (image.width !== resolution || image.height !== resolution * 1.25) {
+      image.width = resolution;
+      image.height = resolution * 1.25;
+    }
     const ctx = image.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, image.width, image.height);
     ctx.setTransform(image.width / width, 0, 0, image.height / height, image.width / 2, image.height / 2);
     ctx.save();
     ctx.translate(p.lx, p.ly);
@@ -373,26 +549,9 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
       width,
       height,
     );
+    materials.screen(ctx, p.skin, p.start, 0);
     ctx.restore();
-    ctx.beginPath();
-    ctx.ellipse(0, 2, p.skin === 9 ? 21 : 13, p.skin === 9 ? 21 : 20, 0, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.translate(p.lx, p.ly);
-    ctx.rotate(Math.atan2(p.ny, p.nx));
-    const faceWidth = p.skin === 8 ? 5 : p.skin < 4 ? 3 : 4.2;
-    const face = ctx.createLinearGradient(-faceWidth / 2, 0, faceWidth / 2, 0);
-    face.addColorStop(0, colors[p.skin]);
-    face.addColorStop(0.32, '#e1fff4');
-    face.addColorStop(0.6, '#25494c');
-    face.addColorStop(1, '#07161e');
-    ctx.fillStyle = face;
-    ctx.fillRect(-faceWidth / 2, -35, faceWidth, 70);
-    ctx.fillStyle = '#fff5d8';
-    ctx.fillRect(-0.3, -35, 0.6, 70);
-    for (let j = -18; j <= 18; j += 4) {
-      ctx.fillStyle = j % 8 ? '#c8fffa' : colors[p.skin];
-      ctx.fillRect(-1.4, j, 2.8, 0.7);
-    }
+    cutInterior(ctx, p);
     return image;
   }
   function addPiece(p) {
@@ -413,6 +572,7 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
     c.globalAlpha = clamp01((0.86 - age) * 3.4);
     c.translate(p.x + p.vx * t, p.y + p.vy * t + 250 * t * t);
     c.rotate(p.angle + p.spin * t);
+    c.scale(0.88 + 0.12 * Math.cos(t * 7), 1);
     c.drawImage(p.image, -width / 2, -height / 2, width, height);
     c.restore();
   }
@@ -439,6 +599,8 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
     c.globalAlpha = 1;
     c.rotate(p.angle);
     sprite(a.skin);
+    materials.screen(c, a.skin, quiet ? 0 : now, a.id);
+    materials.sheen(c, a.skin, p.angle);
     if (a.skin === 9 && !quiet) {
       // Small incandescent fuse, safely distinct from the colored target trails.
       c.globalCompositeOperation = 'screen';
@@ -484,24 +646,27 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
       c.moveTo(prev === a ? a.x : (prev.x + a.x) / 2, prev === a ? a.y : (prev.y + a.y) / 2);
       c.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2);
       if (next === b) c.lineTo(b.x, b.y);
-      const fade = (1 - age) ** 1.4;
+      const fade = (1 - age) ** 1.4,
+        core = bladeWidth(b.speed, age);
       c.globalAlpha = fade * 0.22;
-      c.strokeStyle = '#43e7ff';
-      c.lineWidth = 9 * fade + 1;
+      c.strokeStyle = now < pulseUntil ? '#b95cff' : '#43e7ff';
+      c.lineWidth = core * 5 + 0.6;
       c.stroke();
       c.globalAlpha = fade * 0.7;
-      c.lineWidth = 3.2 * fade + 0.4;
+      c.strokeStyle = '#65fff1';
+      c.lineWidth = core * 1.8 + 0.4;
       c.stroke();
       c.globalAlpha = fade;
       c.strokeStyle = '#edfffd';
-      c.lineWidth = 1.2 * fade + 0.3;
+      c.lineWidth = core * 0.6 + 0.2;
       c.stroke();
     }
     c.globalAlpha = 1;
   }
   function draw(s, wallNow, fraction = 0) {
     const now = clock(wallNow),
-      rushing = s.rushUntil > s.tick && !s.end;
+      rushing = s.rushUntil > s.tick && !s.end,
+      overdrive = now < pulseUntil && !s.end;
     const f = s.end || frozenAt !== null ? 0 : clamp01(fraction);
     c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     c.clearRect(0, 0, W, H);
@@ -510,8 +675,10 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
       const t = (now - impact.time) / 300;
       if (t >= 0 && t < 1) {
         const amplitude = impact.power * (1 - t) ** 3;
-        cameraX = Math.sin(t * 31) * amplitude;
-        cameraY = Math.cos(t * 39) * amplitude * 0.65;
+        const along = Math.sin(t * 31) * amplitude,
+          across = Math.cos(t * 39) * amplitude * 0.25;
+        cameraX = along * impact.nx - across * impact.ny;
+        cameraY = along * impact.ny + across * impact.nx;
       }
     }
     // Keep the composited room on physical pixels. Fractional camera offsets would
@@ -523,7 +690,7 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
     canvas.style.transform =
       cameraX || cameraY ? `translate3d(${cameraX * scaleX}px, ${cameraY * scaleY}px, 0)` : 'none';
     c.save();
-    ambience(now, rushing);
+    ambience(now, rushing, overdrive);
     if (rushing) {
       c.globalAlpha = quiet ? 0.5 : 0.6 + 0.15 * Math.sin(now / 330);
       c.strokeStyle = '#edc784';
@@ -539,6 +706,7 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
         }
       c.globalAlpha = 1;
     }
+    if (!quiet) drawVapor(now);
     for (const p of pieces) drawPiece(p, now);
     for (const a of s.targets) if (a.born <= s.tick && a.id !== brokenBomb) drawTarget(a, s.tick, f, now);
     for (const p of sparks) {
@@ -563,6 +731,7 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
         c.stroke();
       }
     }
+    if (!quiet) drawArcs(now);
     for (const p of rings) {
       const t = (now - p.time) / 530;
       if (t < 0 || t > 1) continue;
@@ -597,10 +766,13 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
     for (const p of labels) {
       const t = (now - p.time) / 800;
       if (t < 0 || t > 1) continue;
+      const y = p.y - (quiet ? 0 : 26 * outCubic(t));
+      // A combo headline takes priority over per-item grades in its own text band.
+      if (announcement && now - announcement.time < 1250 && y > 124 && y < 206) continue;
       c.save();
       c.globalAlpha = clamp01((1 - t) * 3);
-      c.translate(Math.max(62, Math.min(W - 62, p.x)), p.y - (quiet ? 0 : 26 * outCubic(t)));
-      const scale = quiet ? 1 : 0.75 + 0.25 * outBack(t / 0.22);
+      c.translate(Math.max(62, Math.min(W - 62, p.x)), y);
+      const scale = quiet ? 1 : 0.75 + 0.25 * spring(t / 0.44);
       c.scale(scale, scale);
       c.font = 'italic 850 ' + (p.perfect ? 13 : 11) + 'px system-ui';
       c.strokeStyle = '#05111be6';
@@ -621,7 +793,7 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
         c.save();
         c.globalAlpha = clamp01(t * 14) * clamp01((1 - t) * 5);
         c.translate(W / 2, 163 + (quiet ? 0 : 10 * (1 - outCubic(t / 0.18))));
-        const scale = quiet ? 1 : 0.86 + 0.14 * outBack(t / 0.2);
+        const scale = quiet ? 1 : 0.86 + 0.14 * spring(t / 0.4);
         c.scale(scale, scale);
         c.drawImage(banner, -128, -30, 256, 67);
         c.fillStyle = announcement.color;
@@ -671,6 +843,8 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
         [flashes, 'time', 420],
         [labels, 'time', 800],
         [trail, 'time', 155],
+        [vapor, 'start', 1120],
+        [arcs, 'time', 220],
       ])
         while (arr.length && now - arr[0][field] > ttl) {
           const expired = arr.shift();
@@ -689,8 +863,19 @@ export function pulseRenderer(canvas, atlas, quiet, arena = null) {
       impact = null;
       cameraX = cameraY = 0;
       canvas.style.transform = 'none';
-      sparks.length = flashes.length = 0;
+      sparks.length = flashes.length = vapor.length = arcs.length = 0;
     }
   }
-  return { draw, event, resize, addTrail, reset, setPaused, inputPoint, setReducedMotion };
+  return {
+    draw,
+    event,
+    resize,
+    addTrail,
+    reset,
+    setPaused,
+    inputPoint,
+    setReducedMotion,
+    ready: materials.ready,
+    destroy: materials.dispose,
+  };
 }

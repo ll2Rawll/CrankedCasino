@@ -1,15 +1,15 @@
 // App shell: header, cashier, drawer, theme, footer and the hash router.
 
-import { $, $$, esc, fmt, signed, storage } from './util.js?v=941694560c8f';
-import { icon } from './icons.js?v=941694560c8f';
-import { store, on } from './store.js?v=941694560c8f';
-import { engine, MODE } from './engine.js?v=941694560c8f';
-import { CONFIG } from './config.js?v=941694560c8f';
-import { sfx, unlockAudio, setSound, soundOn, music, musicOn, setMusic } from './sound.js?v=941694560c8f';
-import { countTo, floatFrom } from './fx.js?v=941694560c8f';
-import { toast, confirmDialog, promoTicket } from './ui.js?v=941694560c8f';
-import { openAccount, signOut } from './account.js?v=941694560c8f';
-import { adButton } from './ads.js?v=941694560c8f';
+import { $, $$, esc, fmt, signed, storage } from './util.js?v=62c5a341c120';
+import { icon } from './icons.js?v=62c5a341c120';
+import { store, on } from './store.js?v=62c5a341c120';
+import { engine, MODE } from './engine.js?v=62c5a341c120';
+import { CONFIG } from './config.js?v=62c5a341c120';
+import { sfx, unlockAudio, setSound, soundOn, music, musicOn, setMusic } from './sound.js?v=62c5a341c120';
+import { countTo, floatFrom } from './fx.js?v=62c5a341c120';
+import { toast, confirmDialog, promoTicket } from './ui.js?v=62c5a341c120';
+import { openAccount, signOut } from './account.js?v=62c5a341c120';
+import { adButton } from './ads.js?v=62c5a341c120';
 
 const app = $('#app');
 const root = document.documentElement;
@@ -339,21 +339,21 @@ $('#siteFoot').innerHTML = `
 
 // ---------------------------------------------------------------- router
 const routes = {
-  '': () => import('./pages/lobby.js?v=941694560c8f'),
-  blackjack: () => import('./games/blackjack.js?v=941694560c8f'),
-  roulette: () => import('./games/roulette.js?v=941694560c8f'),
-  mines: () => import('./games/mines.js?v=941694560c8f'),
-  plinko: () => import('./games/plinko.js?v=941694560c8f'),
-  slots: () => import('./games/slots.js?v=941694560c8f'),
-  crash: () => import('./games/crash.js?v=941694560c8f'),
-  rooster: () => import('./games/rooster.js?v=941694560c8f'),
-  flight: () => import('./games/flight.js?v=941694560c8f'),
-  beat: () => import('./games/beat-v2.js?v=941694560c8f'),
-  pulse: () => import('./games/pulse.js?v=941694560c8f'),
-  hoop: () => import('./games/hoop.js?v=941694560c8f'),
-  cases: () => import('./games/cases.js?v=941694560c8f'),
-  leaderboard: () => import('./pages/leaderboard.js?v=941694560c8f'),
-  profile: () => import('./pages/profile.js?v=941694560c8f'),
+  '': () => import('./pages/lobby.js?v=62c5a341c120'),
+  blackjack: () => import('./games/blackjack.js?v=62c5a341c120'),
+  roulette: () => import('./games/roulette.js?v=62c5a341c120'),
+  mines: () => import('./games/mines.js?v=62c5a341c120'),
+  plinko: () => import('./games/plinko.js?v=62c5a341c120'),
+  slots: () => import('./games/slots.js?v=62c5a341c120'),
+  crash: () => import('./games/crash.js?v=62c5a341c120'),
+  rooster: () => import('./games/rooster.js?v=62c5a341c120'),
+  flight: () => import('./games/flight.js?v=62c5a341c120'),
+  beat: () => import('./games/beat-v2.js?v=62c5a341c120'),
+  pulse: () => import('./games/pulse.js?v=62c5a341c120'),
+  hoop: () => import('./games/hoop.js?v=62c5a341c120'),
+  cases: () => import('./games/cases.js?v=62c5a341c120'),
+  leaderboard: () => import('./pages/leaderboard.js?v=62c5a341c120'),
+  profile: () => import('./pages/profile.js?v=62c5a341c120'),
 };
 // Background music: a mood per game, quiet in the lobby and on the other pages.
 const MOODS = { blackjack: 'lounge', roulette: 'lounge', mines: 'lounge', plinko: 'lounge', slots: 'lounge', crash: 'lounge', rooster: 'rooster', flight: 'night' };

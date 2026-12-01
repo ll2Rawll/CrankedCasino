@@ -1,13 +1,14 @@
-import { soloModes } from './solo-modes.js?v=941694560c8f';
-import { pulseCourse, W, H, HZ } from './pulse-course.js?v=941694560c8f';
-import { loadPulseArt, pulseRenderer } from './pulse-renderer.js?v=941694560c8f';
-import { createPulseAudio } from './pulse-audio.js?v=941694560c8f';
-import { unlockAudio, soundOn, setSound, musicOn, setMusic } from '../sound.js?v=941694560c8f';
-import { store, on } from '../store.js?v=941694560c8f';
-import { engine, MODE } from '../engine.js?v=941694560c8f';
-import { storage, reducedMotion } from '../util.js?v=941694560c8f';
-import { betInput } from '../ui.js?v=941694560c8f';
-import { duelPanel, duelOutcome } from './duels.js?v=941694560c8f';
+import { soloModes } from './solo-modes.js?v=62c5a341c120';
+import { pulseCourse, W, H, HZ } from './pulse-course.js?v=62c5a341c120';
+import { loadPulseArt, pulseRenderer } from './pulse-renderer.js?v=62c5a341c120';
+import { spring } from './pulse-motion.js?v=62c5a341c120';
+import { createPulseAudio } from './pulse-audio.js?v=62c5a341c120';
+import { unlockAudio, soundOn, setSound, musicOn, setMusic } from '../sound.js?v=62c5a341c120';
+import { store, on } from '../store.js?v=62c5a341c120';
+import { engine, MODE } from '../engine.js?v=62c5a341c120';
+import { storage, reducedMotion } from '../util.js?v=62c5a341c120';
+import { betInput } from '../ui.js?v=62c5a341c120';
+import { duelPanel, duelOutcome } from './duels.js?v=62c5a341c120';
 
 // Keep a pending result recoverable on the same page when browser storage is full.
 const pendingMemory = new Map();
@@ -36,11 +37,11 @@ export default {
       <span class="pc-instruct" hidden>Swipe through the targets</span>
     </div>
     <aside class="pc-side"><b>PULSE <i>CUT</i></b><p>Hold and drag to slice. Aim through the center to earn time.</p><dl><dt>Pause practice</dt><dd>Esc</dd><dt>Sound</dt><dd>M</dd><dt>Fullscreen</dt><dd>F</dd></dl></aside>
-    <section class="pc-panel" aria-label="Game menu"><div class="pc-intro"><p class="pc-kicker">Precision arcade</p><h1>Pulse <em>Cut</em></h1>
-      <div class="pc-keyart" aria-hidden="true"><span>ONE SWIPE. MAKE IT COUNT.</span></div><div class="pc-tags"><span>45 SECOND RUN</span><span>PRECISION + COMBOS</span></div><p>Slice the targets. Chain a single swipe through a formation for bonus points. Touch a bomb and the run ends.</p>
+    <section class="pc-panel" aria-label="Game menu"><div class="pc-intro"><p class="pc-kicker">High-voltage arcade</p><h1>Pulse <em>Cut</em></h1>
+      <div class="pc-keyart" aria-hidden="true"><span>CHARGE THE BLADE. CUT THE CURRENT.</span></div><div class="pc-tags"><span>45 SECOND RUN</span><span>4-CUT PULSE MODE</span></div><p>Slice the targets. Chain a single swipe through a formation for bonus points. Touch a bomb and the run ends.</p>
       <div class="pc-record"><span>Personal best</span><strong data-best>0</strong></div>
       <button class="pc-primary" data-act="play" disabled>Preparing arena…</button><button data-act="online" disabled>Online 1v1</button><button class="pc-link" data-act="help">How to play</button></div>
-      <div class="pc-help" hidden><h2>How to play</h2><p>Swipe on the arena, or hold the left mouse button and drag. Slice through the center for a Perfect and half a second. A continuous stroke through three or more targets earns a combo.</p><p>Six consecutive cuts earn streak time. Cut the gold Pulse X for five seconds, then cross it six more times to start Rush. Let bombs fall untouched.</p><button data-act="menu">Back to game</button></div>
+      <div class="pc-help" hidden><h2>How to play</h2><p>Swipe on the arena, or hold the left mouse button and drag. Slice through the center for a Perfect and half a second. A continuous stroke through three or more targets earns a combo.</p><p>Six consecutive cuts earn streak time. A four-target combo ignites Pulse Mode: neon lighting and electric equalizers for 4.8 seconds. Further four-target combos refresh it. This visual overdrive adds no multiplier. Cut the gold Pulse X for five seconds, then cross it six more times to start Rush. Let bombs fall untouched.</p><button data-act="menu">Back to game</button></div>
       <div class="pc-online" hidden><h2>Online 1v1</h2><p>Play the same course as your opponent. The higher score wins. Leaving a challenge submits your current score.</p><div data-bet></div><p data-service role="status"></p><div data-duels></div><button data-act="menu">Back</button></div>
       <div class="pc-break" hidden><h2>Paused</h2><button class="pc-primary" data-act="resume">Resume practice</button><button data-act="quit">End run</button></div>
       <div class="pc-result" hidden><p class="pc-kicker" data-reason></p><h2 data-total></h2><p>Final score</p><div class="pc-stats"><div><b data-hits></b>Cuts</div><div><b data-perfect></b>Perfect</div><div><b data-chain></b>Best chain</div></div><p data-status role="status"></p><button data-act="retry" hidden>Retry saving result</button><button class="pc-primary" data-act="again">Play again</button><button data-act="menu">Back to menu</button></div>
@@ -167,7 +168,10 @@ export default {
         const [[atlas, arena], decoded] = await Promise.all([loadPulseArt(), audio.prepare()]);
         if (disposed || id !== bootId) return;
         audioReady = decoded;
+        renderer?.destroy();
         renderer = pulseRenderer(canvas, atlas, reducedMotion(), arena);
+        await renderer.ready;
+        if (disposed || id !== bootId) return;
         resize();
         ready = true;
         $('[data-act=play]').disabled = false;
@@ -186,10 +190,18 @@ export default {
       renderer?.resize();
       if (phase === 'pause') renderer?.draw(game.s, performance.now());
     }
-    function feedback(node, keyframes, duration = 230) {
+    function feedback(node, keyframes, duration = 420) {
       uiAnimations.get(node)?.cancel();
       if (reducedMotion() || !node.animate) return;
-      const animation = node.animate(keyframes, { duration, easing: 'cubic-bezier(.16,1,.3,1)' });
+      const from = Number(keyframes[0].transform.match(/scale\(([.\d]+)\)/)?.[1] || 1);
+      const to = Number(keyframes.at(-1).transform.match(/scale\(([.\d]+)\)/)?.[1] || 1);
+      const frames = Array.from({ length: 25 }, (_, i) => ({
+        transform: `scale(${from + (to - from) * spring(i / 24)})`,
+        offset: i / 24,
+      }));
+      if (keyframes[0].color) frames[0].color = keyframes[0].color;
+      if (keyframes.at(-1).color) frames.at(-1).color = keyframes.at(-1).color;
+      const animation = node.animate(frames, { duration, easing: 'linear' });
       uiAnimations.set(node, animation);
       animation.onfinish = () => {
         if (uiAnimations.get(node) === animation) uiAnimations.delete(node);
@@ -523,6 +535,7 @@ export default {
     listen(root, 'click', (e) => {
       const b = e.target.closest('[data-act]');
       if (b && !b.disabled) {
+        feedback(b, [{ transform: 'scale(0.94)' }, { transform: 'scale(1)' }]);
         unlockAudio();
         action(b.dataset.act);
       }
@@ -599,6 +612,7 @@ export default {
       for (const animation of uiAnimations.values()) animation.cancel();
       uiAnimations.clear();
       audio.dispose();
+      renderer?.destroy();
       resetPointer();
       if (active) {
         persistRun();

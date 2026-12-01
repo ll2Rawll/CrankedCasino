@@ -7,7 +7,7 @@
 //
 // Calls run one at a time, in order, so balance updates always arrive in sequence.
 
-import { CONFIG } from './config.js?v=941694560c8f';
+import { CONFIG } from './config.js?v=62c5a341c120';
 
 const url = String(CONFIG.supabaseUrl || '')
   .trim()
@@ -39,7 +39,7 @@ const emit = (type, data) => listeners.forEach((fn) => fn(type, data));
 let localApi = null;
 async function rpc(fn, args) {
   if (MODE === 'device') {
-    localApi ||= await import('./engine-local.js?v=941694560c8f');
+    localApi ||= await import('./engine-local.js?v=62c5a341c120');
     return localApi.call(fn, args);
   }
   const headers = { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' };

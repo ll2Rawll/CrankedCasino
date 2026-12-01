@@ -101,6 +101,10 @@ async function client(label) {
   });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(e.message));
+  // Payment/retry checks use a frozen simulation clock; keep CSS springs from
+  // stranding locator clicks halfway through a menu transition. Animated menus
+  // are covered separately by test-pulse-browser and test-pulse-visuals.
+  await p.emulateMedia({ reducedMotion: 'reduce' });
   await p.clock.install();
   await p.goto('https://pulse.test/#/pulse');
   await p.locator('.pc[data-phase="title"]').waitFor();

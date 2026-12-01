@@ -23,6 +23,7 @@ try {
     const { pulseCourse } = await import('/js/games/pulse-course.js');
     const [atlas, arena] = await loadPulseArt(),
       r = pulseRenderer(document.querySelector('canvas'), atlas, false, arena);
+    await r.ready;
     r.resize();
     const g = pulseCourse(891);
     g.s.rushUntil = 60000;

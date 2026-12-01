@@ -1,4 +1,4 @@
-import { chartFor, VERSION } from './charts.js?v=941694560c8f';
+import { chartFor, VERSION } from './charts.js?v=62c5a341c120';
 export const MAX_EVENTS = 6000;
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const values = [1, 0.7, 0.4];

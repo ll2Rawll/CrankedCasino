@@ -22,9 +22,9 @@ html.pulse-open body {
   overflow: hidden;
   z-index: 45;
   background:
-    radial-gradient(ellipse at 18% 22%, #19424b35, transparent 46%),
-    radial-gradient(ellipse at 85% 80%, #4b294229, transparent 40%),
-    linear-gradient(125deg, #070f18, #0e202d 58%, #030811);
+    radial-gradient(ellipse at 18% 22%, #252c7745, transparent 46%),
+    radial-gradient(ellipse at 85% 80%, #7b165636, transparent 40%),
+    linear-gradient(125deg, #080b18, #10162c 58%, #040610);
   color: #eff8fa;
   font-family: var(--font-body, system-ui);
 }
@@ -108,7 +108,7 @@ html.pulse-open body {
     inset 0 -1px 0 #0008,
     0 3px 8px #0003;
   transition:
-    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 320ms cubic-bezier(0.2, 1.6, 0.35, 1),
     border-color 180ms,
     box-shadow 180ms,
     background-color 180ms;
@@ -266,13 +266,14 @@ html.pulse-open body {
   border-radius: 24px;
   background:
     url('../assets/pulse/grain.webp?v=e65cfbca0c80') repeat,
-    radial-gradient(ellipse at 10% 0, #2b777650, transparent 55%),
-    linear-gradient(150deg, #152a38fa, #09131ffa 75%);
+    radial-gradient(ellipse at 5% 0, #194e675e, transparent 55%),
+    radial-gradient(ellipse at 100% 70%, #511a593d, transparent 65%),
+    linear-gradient(150deg, #151c33fc, #090f1dfc 75%);
   box-shadow:
     inset 0 1px 0 #d6fff135,
     inset 0 -1px 0 #000,
     0 24px 55px #0009;
-  animation: pc-panel-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pc-panel-in 540ms linear both;
 }
 .pc-panel > div::before {
   content: '';
@@ -282,7 +283,7 @@ html.pulse-open body {
   left: 17%;
   right: 17%;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, #95fff0aa, transparent);
+  background: linear-gradient(90deg, transparent, #76fff4cc, #c88affcc, transparent);
   box-shadow: 0 2px 16px #6dfce833;
 }
 .pc-panel h1,
@@ -343,7 +344,7 @@ html.pulse-open body {
   overflow: hidden;
   border: 1px solid #8cd1d82f;
   border-radius: 14px;
-  background: #08121c url('../assets/pulse/hero.webp?v=baa8915e100a') center/cover no-repeat;
+  background: #08121c url('../assets/pulse/hero.webp?v=cdb7fdca6d71') center/cover no-repeat;
   box-shadow:
     inset 0 0 32px #0005,
     0 7px 20px #0004;
@@ -426,7 +427,7 @@ html.pulse-open body {
 }
 .pc-panel .pc-primary {
   overflow: hidden;
-  background: linear-gradient(115deg, #dcfff0, #96f1de 52%, #67cfc1);
+  background: linear-gradient(115deg, #e2fff3, #8ffff1 45%, #67e0ed 78%, #c7bcff);
   color: #0b2930;
   border-color: #d6fff6;
   font-weight: 850;
@@ -490,11 +491,21 @@ html.pulse-open body {
   margin-top: 1rem;
 }
 @keyframes pc-panel-in {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(14px) scale(0.97);
+    transform: translateY(22px) scale(0.96);
   }
-  to {
+  24% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.008);
+  }
+  46% {
+    transform: translateY(2px) scale(0.997);
+  }
+  72% {
+    transform: translateY(-0.5px) scale(1.001);
+  }
+  100% {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
@@ -629,4 +640,61 @@ html[data-motion='reduced'] .pc button:active:not(:disabled),
 html[data-motion='reduced'] .pc-nav a:hover,
 html[data-motion='reduced'] .pc-nav a:active {
   transform: none;
+}
+
+.pc::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 28% 45%, #f423b826, transparent 56%),
+    radial-gradient(ellipse at 86% 50%, #16c8ff25, transparent 50%);
+  transition: opacity 450ms ease;
+}
+.pc:has(canvas[data-pulse='true'])::after {
+  opacity: 1;
+}
+.pc:has(canvas[data-pulse='true']) .pc-score small {
+  color: #bfa2ff;
+}
+.pc:has(canvas[data-pulse='true']) .pc-field {
+  box-shadow:
+    0 0 0 1px #8e7cff55,
+    -24px 0 100px #ff2cab12,
+    24px 0 100px #23d9ff15,
+    0 24px 100px #0009;
+}
+.pc[data-phase='ending'] .pc-hud {
+  opacity: 0.6;
+  transition: opacity 350ms;
+}
+.pc-tags span:last-child {
+  color: #e1c5ff;
+  border-color: #b582e840;
+  background: #b582e80d;
+}
+.pc-record strong {
+  box-shadow:
+    inset 0 1px #fff1,
+    0 3px 8px #0002;
+}
+.pc-keyart {
+  border-color: #82e8f054;
+}
+.pc-panel h1 em {
+  color: #a1ffef;
+}
+.pc-side i {
+  color: #a1ffef;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc::after {
+    transition: none;
+  }
+}
+html[data-motion='reduced'] .pc::after {
+  transition: none;
 }
