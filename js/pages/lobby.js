@@ -1,16 +1,17 @@
 // Lobby: neon marquee sign, searchlights, a hand of holographic game cards,
 // the cashier (stack, ad rewards, promo ticket), recent action, accounts, FAQ.
 
-import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=0b64dfbfd667';
-import { icon } from '../icons.js?v=0b64dfbfd667';
-import { store, on } from '../store.js?v=0b64dfbfd667';
-import { engine, MODE } from '../engine.js?v=0b64dfbfd667';
-import { sfx } from '../sound.js?v=0b64dfbfd667';
-import { promoTicket } from '../ui.js?v=0b64dfbfd667';
-import { openAccount } from '../account.js?v=0b64dfbfd667';
-import { adButton, banner } from '../ads.js?v=0b64dfbfd667';
+import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=a5daf6ddb987';
+import { icon } from '../icons.js?v=a5daf6ddb987';
+import { store, on } from '../store.js?v=a5daf6ddb987';
+import { engine, MODE } from '../engine.js?v=a5daf6ddb987';
+import { sfx } from '../sound.js?v=a5daf6ddb987';
+import { promoTicket } from '../ui.js?v=a5daf6ddb987';
+import { openAccount } from '../account.js?v=a5daf6ddb987';
+import { adButton, banner } from '../ads.js?v=a5daf6ddb987';
 
 const GAMES = [
+  { id: 'pulse', name: 'Pulse Cut', rank: 'A', suit: '♦', red: true, line: 'Cut the line. Dodge the bomb.', tags: ['Swipe to slice', 'Online 1v1'] },
   { id: 'hoop', name: 'Hoop Shoot', rank: 'A', suit: '♠', red: false, line: 'One ball. Own the night.', tags: ['Tap to shoot', 'Online 1v1'] },
   { id: 'cases', name: 'Case Battles', rank: 'A', suit: '♦', red: true, line: 'Open cases. Pull rare items. Take the pot.', tags: ['3 rounds', 'Custom bets'] },
   { id: 'blackjack', name: 'Blackjack', rank: 'A', suit: '♠', red: false, line: 'Beat the dealer to 21.', tags: ['Pays 3:2', 'Split · Double'] },
@@ -55,7 +56,7 @@ export default {
             <h1 class="sign-neon neon" aria-label="Cranked Casino">${letters.map((c, i) => `<span class="nl" style="--n:${i}" aria-hidden="true">${c}</span>`).join('')}</h1>
             <div class="sign-casino gold-text" aria-hidden="true">CASINO</div>
           </div>
-          <p class="hero-sub">Nine games. Fake chips. Real adrenaline.<br>One username, and your stack follows you to any browser.</p>
+          <p class="hero-sub">${GAMES.length} games. Fake chips. Real adrenaline.<br>One username, and your stack follows you to any browser.</p>
           <div class="hero-ctas">
             <button type="button" class="btn btn-primary btn-lg" data-cta="seat">${icon('cards')}<span>Take a seat</span></button>
             <button type="button" class="btn btn-ghost btn-lg" data-cta="promo">${icon('ticket')}<span>Redeem code</span></button>
@@ -330,7 +331,7 @@ export default {
         ? rows
             .map(
               (r) => `<li style="--c:var(--${esc(r.g)})">
-                <span class="rg"><i></i>${esc(r.g === 'cases' ? 'case battles' : r.g === 'rooster' ? 'road rooster' : r.g === 'flight' ? 'night flight' : r.g === 'hoop' ? 'hoop shoot' : r.g)}</span>
+                <span class="rg"><i></i>${esc(r.g === 'cases' ? 'case battles' : r.g === 'rooster' ? 'road rooster' : r.g === 'flight' ? 'night flight' : r.g === 'pulse' ? 'pulse cut' : r.g === 'hoop' ? 'hoop shoot' : r.g)}</span>
                 <span class="rm ${r.m >= 1 ? 'win-text' : 'dim'}">${fmtMult(r.m)}</span>
                 <span class="rp ${r.p > r.a ? 'win-text' : 'dim'}">${r.p > r.a ? signed(r.p - r.a) : r.p === r.a ? 'push' : '−' + fmt(r.a - r.p)}</span>
                 <span class="rt dim">${timeAgo(r.t)}</span>

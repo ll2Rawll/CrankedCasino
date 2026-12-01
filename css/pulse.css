@@ -1,0 +1,304 @@
+:root {
+  --pulse: #71f4ef;
+}
+html.pulse-open,
+html.pulse-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #07101c;
+}
+.pulse-open body > :is(.backdrop, .topbar, .site-foot, .drawer, .popover, #fx, .skip-link) {
+  display: none;
+}
+.pulse-open .view[data-route='pulse'] {
+  animation: none;
+  transform: none;
+}
+.pc {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  isolation: isolate;
+  overflow: hidden;
+  z-index: 45;
+  background: radial-gradient(ellipse at 53% 60%, #1b3447, #060c15 72%);
+  color: #eff8fa;
+  font-family: var(--font-body, system-ui);
+}
+.pc [hidden] {
+  display: none !important;
+}
+.pc-field {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(100vw, 50dvh);
+  aspect-ratio: 1 / 2;
+  max-height: 100%;
+  overflow: hidden;
+  background: #11202a url('../assets/pulse/arena.webp?v=5b23c45e35db') center/100% 100% no-repeat;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.pc canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.pc-nav,
+.pc-hud {
+  position: absolute;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  top: max(8px, env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 4;
+}
+.pc-nav > div {
+  display: flex;
+  gap: 5px;
+}
+.pc button,
+.pc-nav a {
+  font: inherit;
+  font-weight: 650;
+  color: inherit;
+  background: #101c28;
+  border: 1px solid #536775;
+  border-radius: 9px;
+  min-height: 44px;
+  padding: 0.52rem 0.8rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.pc button:hover,
+.pc-nav a:hover {
+  border-color: #81eee7;
+  background: #142d3b;
+}
+.pc button:focus-visible,
+.pc a:focus-visible {
+  outline: 3px solid #82fff3;
+  outline-offset: 2px;
+}
+.pc button:disabled {
+  opacity: 0.56;
+  cursor: wait;
+}
+.pc-nav a {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+.pc-nav button,
+.pc-nav a {
+  font-size: 0.82rem;
+  background: #091623ee;
+}
+.pc-hud {
+  top: max(56px, calc(env(safe-area-inset-top) + 48px));
+  left: 15px;
+  right: 15px;
+  height: 42px;
+}
+.pc-hud b {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font: italic 900 2.45rem/1 system-ui;
+  color: white;
+  text-shadow: 0 2px 8px #070c12;
+  font-variant-numeric: tabular-nums;
+}
+.pc-hud span {
+  margin-left: auto;
+  background: #081925;
+  border: 1px solid #648589;
+  color: #b9fffa;
+  border-radius: 12px;
+  font: 700 1.03rem/1.5 system-ui;
+  padding: 0 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.pc-hud button {
+  min-width: 44px;
+}
+.pc-instruct {
+  position: absolute;
+  bottom: 19%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #e7fffd;
+  text-shadow: 0 1px 5px #000;
+  pointer-events: none;
+}
+.pc-panel {
+  position: absolute;
+  left: 50%;
+  top: max(64px, calc(env(safe-area-inset-top) + 55px));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(92vw, 422px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  z-index: 3;
+}
+.pc-panel > div {
+  margin: auto 0;
+  padding: clamp(15px, 3.5vw, 25px);
+  border: 1px solid #63868d66;
+  border-radius: 20px;
+  background: linear-gradient(155deg, #142332f8, #0a1521fa 75%);
+  box-shadow: 0 20px 45px #0007;
+}
+.pc-panel h1,
+.pc-panel h2,
+.pc-side > b {
+  font-family: var(--font-display, system-ui);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  color: #f9fbff;
+  margin: 0.36rem 0 0.8rem;
+}
+.pc-panel h1 {
+  text-transform: uppercase;
+  font-style: italic;
+  font-size: clamp(2.8rem, 13vw, 4.1rem);
+}
+.pc-panel h1 em,
+.pc-side i {
+  color: #82f5ec;
+}
+.pc-panel h2 {
+  font-size: 2rem;
+}
+.pc-panel p,
+.pc-side p {
+  line-height: 1.42;
+  color: #c7d7dc;
+  margin: 0.7rem 0;
+}
+.pc-panel .pc-kicker {
+  font: 650 0.8rem/1.2 system-ui;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #a6e1e3;
+}
+.pc-keyart {
+  height: clamp(90px, 20dvh, 176px);
+  border-radius: 10px;
+  background: #08121c url('../assets/pulse/hero.webp?v=d88491573f4f') center/cover no-repeat;
+}
+.pc-record,
+.pc-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-block: 1px solid #425966;
+  padding: 0.7rem 0;
+  margin: 0.75rem 0;
+}
+.pc-record strong,
+.pc-stats b {
+  color: #a3f7ef;
+  font-variant-numeric: tabular-nums;
+}
+.pc-panel button {
+  width: 100%;
+  margin: 0.2rem 0;
+}
+.pc-panel .pc-primary {
+  background: #a4f8eb;
+  color: #0b2930;
+  border-color: #c7fff4;
+  font-weight: 800;
+  box-shadow: inset 0 -2px 0 #49a69d;
+}
+.pc-panel .pc-link {
+  border: 0;
+  background: transparent;
+  color: #b4d9dd;
+}
+.pc-stats > div {
+  display: grid;
+  text-align: center;
+  flex: 1;
+  font-size: 0.85rem;
+}
+.pc-stats b {
+  font-size: 1.5rem;
+}
+.pc-result {
+  text-align: center;
+}
+.pc-result h2 {
+  font: italic 900 4rem/1 system-ui;
+  margin: 0.6rem;
+}
+.pc-side {
+  display: none;
+}
+.pc-online .duels {
+  margin-top: 1rem;
+}
+@media (min-width: 940px) and (min-height: 580px) {
+  .pc-field {
+    left: 57%;
+  }
+  .pc-side {
+    display: block;
+    position: absolute;
+    right: calc(43% + 25dvh + 28px);
+    top: 34%;
+    width: min(23vw, 260px);
+  }
+  .pc-side > b {
+    font-size: 2.5rem;
+    font-style: italic;
+  }
+  .pc-side dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.7rem;
+    color: #a6c0cc;
+  }
+  .pc-side dd {
+    color: #91f6e8;
+  }
+  .pc-panel {
+    left: 57%;
+  }
+  .pc-hud {
+    top: 19px;
+  }
+}
+@media (max-height: 580px) {
+  .pc-keyart {
+    display: none;
+  }
+  .pc-panel > div {
+    padding: 0.8rem 1rem;
+  }
+  .pc-panel h1 {
+    font-size: 2rem;
+  }
+}
+.pc-hud button i {
+  display: inline-block;
+  width: 12px;
+  height: 14px;
+  border-inline: 4px solid currentColor;
+  vertical-align: middle;
+}

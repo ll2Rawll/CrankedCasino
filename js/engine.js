@@ -7,7 +7,7 @@
 //
 // Calls run one at a time, in order, so balance updates always arrive in sequence.
 
-import { CONFIG } from './config.js?v=0b64dfbfd667';
+import { CONFIG } from './config.js?v=a5daf6ddb987';
 
 const url = String(CONFIG.supabaseUrl || '').trim().replace(/\/+$/, '');
 const key = String(CONFIG.supabaseKey || '').trim();
@@ -37,7 +37,7 @@ const emit = (type, data) => listeners.forEach((fn) => fn(type, data));
 let localApi = null;
 async function rpc(fn, args) {
   if (MODE === 'device') {
-    localApi ||= await import('./engine-local.js?v=0b64dfbfd667');
+    localApi ||= await import('./engine-local.js?v=a5daf6ddb987');
     return localApi.call(fn, args);
   }
   const headers = { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' };
@@ -46,7 +46,9 @@ async function rpc(fn, args) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 15000);
   try {
-    const res = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: 'POST', headers, body: JSON.stringify(args), signal: ctrl.signal });
+    const pulseEndpoint = fn === 'pulseInfo' || fn === 'pulseFinish';
+    const endpoint = pulseEndpoint ? url + '/functions/v1/pulse-score' : `${url}/rest/v1/rpc/${fn}`;
+    const res = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(args), signal: ctrl.signal });
     const text = await res.text();
     let body = null;
     try {
@@ -160,6 +162,8 @@ export const engine = {
 
   // ---------------------------------------------------------------- multiplayer (server only)
   // 1v1 challenges for 'rooster' and 'flight'; a run is {moves, end_ms} or {start, flaps, frames}.
+  pulseInfo: () => call('pulseInfo', { action: 'info' }, { token: false, queue: false }),
+  pulseFinish: (id, run) => call('pulseFinish', { p_id: id, p_run: run }),
   hoopInfo: () => call('cc_hoop_info', {}, { token: false, queue: false }),
   duelList: (game) => call('cc_duel_list', { p_game: game }, { queue: false }),
   duelGet: (id) => call('cc_duel_get', { p_id: id }, { queue: false }),

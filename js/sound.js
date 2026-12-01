@@ -1,6 +1,6 @@
 // Shared Web Audio mixer for synthesized cues and game samples.
 
-import { storage } from './util.js?v=0b64dfbfd667';
+import { storage } from './util.js?v=a5daf6ddb987';
 
 let ctx = null;
 let master = null;
@@ -36,6 +36,8 @@ export function unlockAudio() {
   if (enabled) ac();
   if (musicMood && musicWanted && !musicTimer) startLoop();
 }
+// Share the gesture-unlocked hardware context with games that mix independent music stems.
+export const gameAudioContext = () => ac();
 export const soundOn = () => enabled;
 export function setSound(on) {
   enabled = !!on;

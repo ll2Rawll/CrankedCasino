@@ -1,14 +1,14 @@
-import { HS, hoopCourse } from './hoop-course.js?v=0b64dfbfd667';
-import { HoopRenderer, loadHoopArt } from './hoop-renderer.js?v=0b64dfbfd667';
-import { icon } from '../icons.js?v=0b64dfbfd667';
-import { engine, MODE } from '../engine.js?v=0b64dfbfd667';
-import { store, on } from '../store.js?v=0b64dfbfd667';
-import { betInput, modal, toast } from '../ui.js?v=0b64dfbfd667';
-import { storage, reducedMotion, fmt } from '../util.js?v=0b64dfbfd667';
-import { soundOn, setSound, unlockAudio } from '../sound.js?v=0b64dfbfd667';
-import { duelPanel, duelOutcome } from './duels.js?v=0b64dfbfd667';
+import { HS, hoopCourse } from './hoop-course.js?v=a5daf6ddb987';
+import { HoopRenderer, loadHoopArt } from './hoop-renderer.js?v=a5daf6ddb987';
+import { icon } from '../icons.js?v=a5daf6ddb987';
+import { engine, MODE } from '../engine.js?v=a5daf6ddb987';
+import { store, on } from '../store.js?v=a5daf6ddb987';
+import { betInput, modal, toast } from '../ui.js?v=a5daf6ddb987';
+import { storage, reducedMotion, fmt } from '../util.js?v=a5daf6ddb987';
+import { soundOn, setSound, unlockAudio } from '../sound.js?v=a5daf6ddb987';
+import { duelPanel, duelOutcome } from './duels.js?v=a5daf6ddb987';
 
-import { createHoopAudio } from './hoop-audio.js?v=0b64dfbfd667';
+import { createHoopAudio } from './hoop-audio.js?v=a5daf6ddb987';
 
 const STEP = 1000 / HS.FPS;
 const emptyRun = (version = 1) => ({ version, frames: 0, taps: [] });

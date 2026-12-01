@@ -111,7 +111,7 @@ $$;
 revoke all on function cc.hs_replay(bigint,jsonb,bigint) from public,anon,authenticated;
 
 alter table cc.duels drop constraint if exists duels_game_check;
-alter table cc.duels add constraint duels_game_check check (game in ('rooster','flight','hoop','hoop2'));
+alter table cc.duels add constraint duels_game_check check (game in ('rooster','flight','hoop','hoop2','pulse'));
 
 -- Public capability check is read-only and exposes no player data.
 create or replace function public.cc_hoop_info() returns jsonb
@@ -185,7 +185,7 @@ begin
   end if;
   select username into v_hn from cc.players where id = d.host_id;
   select username into v_gn from cc.players where id = d.guest_id;
-  v_unit := case d.game when 'rooster' then ' rows' when 'hoop' then ' points' when 'hoop2' then ' points' else ' gates' end;
+  v_unit := case d.game when 'rooster' then ' rows' when 'hoop' then ' points' when 'hoop2' then ' points' when 'pulse' then ' points' else ' gates' end;
   perform 1 from cc.players where id in (d.host_id, d.guest_id) order by id for update;
   perform cc.move(d.host_id, v_hp);
   v_he := cc.record(d.host_id, case when d.game='hoop2' then 'hoop' else d.game end, d.host_bet, v_hp, '1v1 vs ' || v_gn || ' · ' || d.host_score || ' to ' || d.guest_score || v_unit);
@@ -201,7 +201,7 @@ language plpgsql volatile security definer set search_path = '' as $$
 declare v_pid uuid := cc.auth(p_token); v_p cc.players; d cc.duels; v_n integer;
 begin
   if v_pid is null then return cc.err('auth'); end if;
-  if p_game is null or p_game not in ('rooster', 'flight', 'hoop', 'hoop2') then return cc.err('bad_game'); end if;
+  if p_game is null or (p_game not in ('rooster', 'flight', 'hoop', 'hoop2') and (p_game <> 'pulse' or to_regprocedure('public.cc_pulse_info()') is null)) then return cc.err('bad_game'); end if;
   if not cc.valid_bet(p_bet) then return cc.err('bad_bet'); end if;
   select * into v_p from cc.players where id = v_pid for update;
   select count(*) into v_n from cc.duels where host_id = v_pid and state in ('hosting', 'open');

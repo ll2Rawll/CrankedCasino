@@ -7,12 +7,12 @@
 //
 // duelPanel() is the list beside the game; the game asks it to start (post/accept) and hands it
 // the finished run. It never touches the game's canvas.
-import { engine, errorText, MODE } from '../engine.js?v=0b64dfbfd667';
-import { store } from '../store.js?v=0b64dfbfd667';
-import { tryBet, serverRefused, toast } from '../ui.js?v=0b64dfbfd667';
-import { needAccount } from '../account.js?v=0b64dfbfd667';
-import { esc, fmt } from '../util.js?v=0b64dfbfd667';
-import { sfx } from '../sound.js?v=0b64dfbfd667';
+import { engine, errorText, MODE } from '../engine.js?v=a5daf6ddb987';
+import { store } from '../store.js?v=a5daf6ddb987';
+import { tryBet, serverRefused, toast } from '../ui.js?v=a5daf6ddb987';
+import { needAccount } from '../account.js?v=a5daf6ddb987';
+import { esc, fmt } from '../util.js?v=a5daf6ddb987';
+import { sfx } from '../sound.js?v=a5daf6ddb987';
 
 const POLL_MS = 9000;
 const ago = (ms) => {
@@ -42,7 +42,7 @@ export function duelOutcome(d, unit) {
  * onStart({ duel, ticket, role }) begins the run on duel.seed (role 'host' or 'guest');
  * canStart() says whether the game is free to start one.
  */
-export function duelPanel({ game, roomGame = game, bet, unit, onStart, canStart = () => true, label = 'run' }) {
+export function duelPanel({ game, roomGame = game, bet, unit, onStart, onAbandon, canStart = () => true, label = 'run' }) {
   const el = document.createElement('section');
   el.className = 'duels';
   el.setAttribute('aria-label', '1v1 challenges');
@@ -160,6 +160,7 @@ export function duelPanel({ game, roomGame = game, bet, unit, onStart, canStart 
     render();
     if (destroyed) {
       // The page went away while the server answered: the run is given up (score 0).
+      if (onAbandon) { onAbandon({ duel:r.duel, ticket:t }); return; }
       finish({ duel: r.duel, ticket: t }, game === 'rooster' ? { moves: [], end_ms: 0 } : game === 'hoop' ? { version: r.duel.game === 'hoop2' ? 2 : 1, taps: [], frames: 0 } : { start: 0, flaps: [], frames: 0 });
       return;
     }
@@ -168,7 +169,7 @@ export function duelPanel({ game, roomGame = game, bet, unit, onStart, canStart 
 
   /** Send a finished run. Resolves to the challenge as the server now sees it (or null). */
   async function finish(active, run) {
-    const r = await engine.duelFinish(active.duel.id, run);
+    const r = await (game === 'pulse' ? engine.pulseFinish : engine.duelFinish)(active.duel.id, run);
     if (!r?.ok) {
       store.cancel(active.ticket);
       if (r?.error !== 'auth') toast(errorText(r), { type: 'loss' });

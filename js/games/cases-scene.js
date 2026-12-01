@@ -1,13 +1,13 @@
-import { caseVictory } from './cases-victory.js?v=0b64dfbfd667';
-import { CASE_ROUND_MS, caseById, drawCase, itemsForCase, caseItem, caseEntries } from './cases-data.js?v=0b64dfbfd667';
-import { random } from '../rng.js?v=0b64dfbfd667';
-import { esc, reducedMotion, fmt } from '../util.js?v=0b64dfbfd667';
-import { sfx, soundOn, setSound, haptic } from '../sound.js?v=0b64dfbfd667';
+import { caseVictory } from './cases-victory.js?v=a5daf6ddb987';
+import { CASE_ROUND_MS, caseById, drawCase, itemsForCase, caseItem, caseEntries } from './cases-data.js?v=a5daf6ddb987';
+import { random } from '../rng.js?v=a5daf6ddb987';
+import { esc, reducedMotion, fmt } from '../util.js?v=a5daf6ddb987';
+import { sfx, soundOn, setSound, haptic } from '../sound.js?v=a5daf6ddb987';
 
-import { caseCover, warmCasePreview, caseEffectMarkup } from './cases-showcase.js?v=0b64dfbfd667';
+import { caseCover, warmCasePreview, caseEffectMarkup } from './cases-showcase.js?v=a5daf6ddb987';
 
-import { caseOpeningSound, itemRevealSound, previewItemSound, caseCue } from './cases-audio.js?v=0b64dfbfd667';
-import { arenaFx, GOLD } from './cases-fx.js?v=0b64dfbfd667';
+import { caseOpeningSound, itemRevealSound, previewItemSound, caseCue } from './cases-audio.js?v=a5daf6ddb987';
+import { arenaFx, GOLD } from './cases-fx.js?v=a5daf6ddb987';
 
 const art = (name) => `assets/cases/${name}.webp?v=2`;
 const STOP = 25;

@@ -1,15 +1,15 @@
 // App shell: header, cashier, drawer, theme, footer and the hash router.
 
-import { $, $$, esc, fmt, signed, storage } from './util.js?v=0b64dfbfd667';
-import { icon } from './icons.js?v=0b64dfbfd667';
-import { store, on } from './store.js?v=0b64dfbfd667';
-import { engine, MODE } from './engine.js?v=0b64dfbfd667';
-import { CONFIG } from './config.js?v=0b64dfbfd667';
-import { sfx, unlockAudio, setSound, soundOn, music, musicOn, setMusic } from './sound.js?v=0b64dfbfd667';
-import { countTo, floatFrom } from './fx.js?v=0b64dfbfd667';
-import { toast, confirmDialog, promoTicket } from './ui.js?v=0b64dfbfd667';
-import { openAccount, signOut } from './account.js?v=0b64dfbfd667';
-import { adButton } from './ads.js?v=0b64dfbfd667';
+import { $, $$, esc, fmt, signed, storage } from './util.js?v=a5daf6ddb987';
+import { icon } from './icons.js?v=a5daf6ddb987';
+import { store, on } from './store.js?v=a5daf6ddb987';
+import { engine, MODE } from './engine.js?v=a5daf6ddb987';
+import { CONFIG } from './config.js?v=a5daf6ddb987';
+import { sfx, unlockAudio, setSound, soundOn, music, musicOn, setMusic } from './sound.js?v=a5daf6ddb987';
+import { countTo, floatFrom } from './fx.js?v=a5daf6ddb987';
+import { toast, confirmDialog, promoTicket } from './ui.js?v=a5daf6ddb987';
+import { openAccount, signOut } from './account.js?v=a5daf6ddb987';
+import { adButton } from './ads.js?v=a5daf6ddb987';
 
 const app = $('#app');
 const root = document.documentElement;
@@ -206,6 +206,7 @@ const NAV = [
   ['mines', 'Mines', '♠'],
   ['rooster', 'Road Rooster', '♥'],
   ['flight', 'Night Flight', '♣'],
+  ['pulse', 'Pulse Cut', '♦'],
   ['hoop', 'Hoop Shoot', '♠'],
   ['cases', 'Case Battles', '♦'],
   ['leaderboard', 'Leaderboard', '♛'],
@@ -328,7 +329,7 @@ $('#siteFoot').innerHTML = `
     <div class="foot-grid">
       <div class="foot-links">
         <a href="#/blackjack">Blackjack</a><a href="#/roulette">Roulette</a><a href="#/slots">Slots</a><a href="#/crash">Crash</a>
-        <a href="#/plinko">Plinko</a><a href="#/mines">Mines</a><a href="#/rooster">Road Rooster</a><a href="#/flight">Night Flight</a><a href="#/hoop">Hoop Shoot</a><a href="#/cases">Case Battles</a><a href="#/leaderboard">Leaderboard</a><a href="#/profile">Profile</a>
+        <a href="#/plinko">Plinko</a><a href="#/mines">Mines</a><a href="#/rooster">Road Rooster</a><a href="#/flight">Night Flight</a><a href="#/pulse">Pulse Cut</a><a href="#/hoop">Hoop Shoot</a><a href="#/cases">Case Battles</a><a href="#/leaderboard">Leaderboard</a><a href="#/profile">Profile</a>
         <a href="${esc(CONFIG.repoUrl)}" target="_blank" rel="noopener">GitHub</a>
       </div>
       <p class="foot-note">CrankedCasino is a free game that uses fake chips with no cash value. Nothing can be bought, won or withdrawn. If real-money gambling ever stops being fun, talk to someone. <a href="https://www.begambleaware.org/" target="_blank" rel="noopener">BeGambleAware</a> can help.</p>
@@ -337,19 +338,20 @@ $('#siteFoot').innerHTML = `
 
 // ---------------------------------------------------------------- router
 const routes = {
-  '': () => import('./pages/lobby.js?v=0b64dfbfd667'),
-  blackjack: () => import('./games/blackjack.js?v=0b64dfbfd667'),
-  roulette: () => import('./games/roulette.js?v=0b64dfbfd667'),
-  mines: () => import('./games/mines.js?v=0b64dfbfd667'),
-  plinko: () => import('./games/plinko.js?v=0b64dfbfd667'),
-  slots: () => import('./games/slots.js?v=0b64dfbfd667'),
-  crash: () => import('./games/crash.js?v=0b64dfbfd667'),
-  rooster: () => import('./games/rooster.js?v=0b64dfbfd667'),
-  flight: () => import('./games/flight.js?v=0b64dfbfd667'),
-  hoop: () => import('./games/hoop.js?v=0b64dfbfd667'),
-  cases: () => import('./games/cases.js?v=0b64dfbfd667'),
-  leaderboard: () => import('./pages/leaderboard.js?v=0b64dfbfd667'),
-  profile: () => import('./pages/profile.js?v=0b64dfbfd667'),
+  '': () => import('./pages/lobby.js?v=a5daf6ddb987'),
+  blackjack: () => import('./games/blackjack.js?v=a5daf6ddb987'),
+  roulette: () => import('./games/roulette.js?v=a5daf6ddb987'),
+  mines: () => import('./games/mines.js?v=a5daf6ddb987'),
+  plinko: () => import('./games/plinko.js?v=a5daf6ddb987'),
+  slots: () => import('./games/slots.js?v=a5daf6ddb987'),
+  crash: () => import('./games/crash.js?v=a5daf6ddb987'),
+  rooster: () => import('./games/rooster.js?v=a5daf6ddb987'),
+  flight: () => import('./games/flight.js?v=a5daf6ddb987'),
+  pulse: () => import('./games/pulse.js?v=a5daf6ddb987'),
+  hoop: () => import('./games/hoop.js?v=a5daf6ddb987'),
+  cases: () => import('./games/cases.js?v=a5daf6ddb987'),
+  leaderboard: () => import('./pages/leaderboard.js?v=a5daf6ddb987'),
+  profile: () => import('./pages/profile.js?v=a5daf6ddb987'),
 };
 // Background music: a mood per game, quiet in the lobby and on the other pages.
 const MOODS = { blackjack: 'lounge', roulette: 'lounge', mines: 'lounge', plinko: 'lounge', slots: 'lounge', crash: 'lounge', rooster: 'rooster', flight: 'night' };
@@ -474,7 +476,7 @@ async function boot() {
     } catch {
       /* ignore */
     }
-    if (!seen) setTimeout(() => !store.signedIn && !['rooster', 'flight', 'hoop', 'cases'].includes(currentRoute()) && !document.querySelector('.modal-root') && openAccount(), 1400);
+    if (!seen) setTimeout(() => !store.signedIn && !['rooster', 'flight', 'hoop', 'cases','pulse'].includes(currentRoute()) && !document.querySelector('.modal-root') && openAccount(), 1400);
   }
   navigate();
 }
