@@ -1,14 +1,14 @@
 // Profile: account, lifetime stats, per-game breakdown, history, ad rewards, promo codes.
 
-import { esc, fmt, fmtMult, signed, timeAgo } from '../util.js?v=d846a0b4c715';
-import { icon } from '../icons.js?v=d846a0b4c715';
-import { store, on, GAMES } from '../store.js?v=d846a0b4c715';
-import { MODE } from '../engine.js?v=d846a0b4c715';
-import { confirmDialog, promoTicket } from '../ui.js?v=d846a0b4c715';
-import { openAccount, signOut } from '../account.js?v=d846a0b4c715';
-import { adButton } from '../ads.js?v=d846a0b4c715';
+import { esc, fmt, fmtMult, signed, timeAgo, storage } from '../util.js?v=49f4b8e6959a';
+import { icon } from '../icons.js?v=49f4b8e6959a';
+import { store, on, GAMES } from '../store.js?v=49f4b8e6959a';
+import { MODE } from '../engine.js?v=49f4b8e6959a';
+import { confirmDialog, promoTicket } from '../ui.js?v=49f4b8e6959a';
+import { openAccount, signOut } from '../account.js?v=49f4b8e6959a';
+import { adButton } from '../ads.js?v=49f4b8e6959a';
 
-const TITLES = { blackjack: 'Blackjack', roulette: 'Roulette', mines: 'Mines', plinko: 'Plinko', slots: 'Slots', crash: 'Crash', rooster: 'Road Rooster', flight: 'Night Flight', cases: 'Case Battles' };
+const TITLES = { blackjack: 'Blackjack', roulette: 'Roulette', mines: 'Mines', plinko: 'Plinko', slots: 'Slots', crash: 'Crash', rooster: 'Road Rooster', flight: 'Night Flight', hoop: 'Hoop Shoot', cases: 'Case Battles' };
 const since = (t) => (t ? new Date(t).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '');
 
 export default {
@@ -70,6 +70,7 @@ export default {
               return `<a class="pg" href="#/${g}" style="--accent:var(--${g})">
                 <h3>${TITLES[g]}</h3>
                 <dl>
+                  ${g === 'hoop' ? `<dt>Court record · this device</dt><dd>${Number(storage.get(`cc:hoop:best:${s.username}`, 0)) || 0} pts</dd>` : ''}
                   <dt>Bets</dt><dd>${(x.bets || 0).toLocaleString('en-US')}</dd>
                   <dt>Wagered</dt><dd>${fmt(x.wagered)}</dd>
                   <dt>Profit</dt><dd class="${x.profit > 0 ? 'win-text' : x.profit < 0 ? 'loss-text' : ''}">${signed(x.profit || 0)}</dd>

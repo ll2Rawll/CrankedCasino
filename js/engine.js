@@ -7,7 +7,7 @@
 //
 // Calls run one at a time, in order, so balance updates always arrive in sequence.
 
-import { CONFIG } from './config.js?v=d846a0b4c715';
+import { CONFIG } from './config.js?v=49f4b8e6959a';
 
 const url = String(CONFIG.supabaseUrl || '').trim().replace(/\/+$/, '');
 const key = String(CONFIG.supabaseKey || '').trim();
@@ -37,7 +37,7 @@ const emit = (type, data) => listeners.forEach((fn) => fn(type, data));
 let localApi = null;
 async function rpc(fn, args) {
   if (MODE === 'device') {
-    localApi ||= await import('./engine-local.js?v=d846a0b4c715');
+    localApi ||= await import('./engine-local.js?v=49f4b8e6959a');
     return localApi.call(fn, args);
   }
   const headers = { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' };
@@ -160,6 +160,7 @@ export const engine = {
 
   // ---------------------------------------------------------------- multiplayer (server only)
   // 1v1 challenges for 'rooster' and 'flight'; a run is {moves, end_ms} or {start, flaps, frames}.
+  hoopInfo: () => call('cc_hoop_info', {}, { token: false, queue: false }),
   duelList: (game) => call('cc_duel_list', { p_game: game }, { queue: false }),
   duelGet: (id) => call('cc_duel_get', { p_id: id }, { queue: false }),
   duelCreate: (game, bet) => call('cc_duel_create', { p_game: game, p_bet: bet }),

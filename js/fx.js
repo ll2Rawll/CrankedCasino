@@ -1,6 +1,6 @@
 // Screen-wide particle layer (confetti, coins, sparks) + small DOM effects.
 
-import { reducedMotion, fmt } from './util.js?v=d846a0b4c715';
+import { reducedMotion, fmt } from './util.js?v=49f4b8e6959a';
 
 const canvas = document.getElementById('fx');
 const ctx = canvas.getContext('2d');

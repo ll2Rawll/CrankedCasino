@@ -3,14 +3,14 @@
 // The server decides every bounce; the ball waits at the top until its path arrives.
 // Multiplier tables live in ../math.js (≈99% return on every setting).
 
-import { h, fmt, fmtMult, round2, signed, storage, clamp, cssVar } from '../util.js?v=d846a0b4c715';
-import { icon } from '../icons.js?v=d846a0b4c715';
-import { store } from '../store.js?v=d846a0b4c715';
-import { engine } from '../engine.js?v=d846a0b4c715';
-import { PLINKO } from '../math.js?v=d846a0b4c715';
-import { sfx, haptic } from '../sound.js?v=d846a0b4c715';
-import { burst, PALETTES, coinRain } from '../fx.js?v=d846a0b4c715';
-import { gameFrame, betInput, tryBet, segmented, toast, serverRefused } from '../ui.js?v=d846a0b4c715';
+import { h, fmt, fmtMult, round2, signed, storage, clamp, cssVar } from '../util.js?v=49f4b8e6959a';
+import { icon } from '../icons.js?v=49f4b8e6959a';
+import { store } from '../store.js?v=49f4b8e6959a';
+import { engine } from '../engine.js?v=49f4b8e6959a';
+import { PLINKO } from '../math.js?v=49f4b8e6959a';
+import { sfx, haptic } from '../sound.js?v=49f4b8e6959a';
+import { burst, PALETTES, coinRain } from '../fx.js?v=49f4b8e6959a';
+import { gameFrame, betInput, tryBet, segmented, toast, serverRefused } from '../ui.js?v=49f4b8e6959a';
 
 export const TABLES = PLINKO;
 

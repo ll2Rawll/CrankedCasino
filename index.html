@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CrankedCasino · After hours, fake chips</title>
-  <meta name="description" content="CrankedCasino is a free fake-money casino: Blackjack, Roulette, Slots, Crash, Plinko, Mines, Road Rooster, Night Flight and Case Battles. One username keeps your chips on any browser.">
+  <meta name="description" content="CrankedCasino is a free fake-money casino: Blackjack, Roulette, Slots, Crash, Plinko, Mines, Road Rooster, Night Flight, Hoop Shoot and Case Battles. One username keeps your chips on any browser.">
   <meta name="theme-color" content="#0d0507">
   <meta name="color-scheme" content="dark light">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -16,12 +16,19 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="CrankedCasino">
-  <meta property="og:description" content="Blackjack, Roulette, Slots, Crash, Plinko, Mines, Road Rooster, Night Flight and Case Battles. Fake chips, real adrenaline.">
+  <meta property="og:description" content="Blackjack, Roulette, Slots, Crash, Plinko, Mines, Road Rooster, Night Flight, Hoop Shoot and Case Battles. Fake chips, real adrenaline.">
   <meta property="og:image" content="https://ll2rawll.github.io/CrankedCasino/assets/img/og.jpg">
   <meta property="og:url" content="https://ll2rawll.github.io/CrankedCasino/">
   <meta name="twitter:card" content="summary_large_image">
 
   <script>
+    if (/^#\/hoop(?:[?\/]|$)/.test(location.hash)) {
+      for (const src of ['assets/hoop/court.webp?v=8184673da9b5', 'assets/hoop/ball.webp?v=8c32a17def45']) {
+        const link = document.createElement('link');
+        link.rel = 'preload'; link.as = 'image'; link.href = src;
+        document.head.append(link);
+      }
+    }
     if (/^#\/flight(?:[?\/]|$)/.test(location.hash)) {
       for (const name of ['kingfisher.png', 'harbor.webp']) {
         const link = document.createElement('link');
@@ -34,9 +41,10 @@
   </script>
   <link rel="preload" href="assets/fonts/bricolage-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/tilt-neon-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?v=06e843a90402">
+  <link rel="stylesheet" href="css/base.css?v=12277ff2ebbf">
   <link rel="stylesheet" href="css/lobby.css?v=8530c691bc91">
   <link rel="stylesheet" href="css/flight.css?v=dd581bfd38fc">
+  <link rel="stylesheet" href="css/hoop.css?v=57a0a08909cb">
   <link rel="stylesheet" href="css/games.css?v=196b4ae6748e">
   <link rel="stylesheet" href="css/cases.css?v=de2036ae15a9">
   <link rel="stylesheet" href="css/cases-lobby.css?v=abeb2709f6ee">
@@ -52,7 +60,7 @@
       if (localStorage.getItem('cc:motion') === '"reduced"') document.documentElement.dataset.motion = 'reduced';
     } catch (e) {}
   </script>
-  <script type="module" src="js/main.js?v=d846a0b4c715"></script>
+  <script type="module" src="js/main.js?v=49f4b8e6959a"></script>
 </head>
 <body>
   <div class="backdrop" aria-hidden="true">
@@ -78,6 +86,7 @@
         <a href="#/mines" data-nav="mines">Mines</a>
         <a href="#/rooster" data-nav="rooster">Rooster</a>
         <a href="#/flight" data-nav="flight">Flight</a>
+        <a href="#/hoop" data-nav="hoop">Hoops</a>
         <a href="#/cases" data-nav="cases">Cases</a>
       </nav>
       <div class="topbar-actions">

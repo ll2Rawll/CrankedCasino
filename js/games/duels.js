@@ -7,12 +7,12 @@
 //
 // duelPanel() is the list beside the game; the game asks it to start (post/accept) and hands it
 // the finished run. It never touches the game's canvas.
-import { engine, errorText, MODE } from '../engine.js?v=d846a0b4c715';
-import { store } from '../store.js?v=d846a0b4c715';
-import { tryBet, serverRefused, toast } from '../ui.js?v=d846a0b4c715';
-import { needAccount } from '../account.js?v=d846a0b4c715';
-import { esc, fmt } from '../util.js?v=d846a0b4c715';
-import { sfx } from '../sound.js?v=d846a0b4c715';
+import { engine, errorText, MODE } from '../engine.js?v=49f4b8e6959a';
+import { store } from '../store.js?v=49f4b8e6959a';
+import { tryBet, serverRefused, toast } from '../ui.js?v=49f4b8e6959a';
+import { needAccount } from '../account.js?v=49f4b8e6959a';
+import { esc, fmt } from '../util.js?v=49f4b8e6959a';
+import { sfx } from '../sound.js?v=49f4b8e6959a';
 
 const POLL_MS = 9000;
 const ago = (ms) => {
@@ -57,13 +57,16 @@ export function duelPanel({ game, bet, unit, onStart, canStart = () => true, lab
   const openList = el.querySelector('[data-open]');
   const mineList = el.querySelector('[data-mine]');
   const countEl = el.querySelector('[data-count]');
+  postBtn.innerHTML = '<span>Post challenge</span><span class="sub"></span>';
+  let shownAmount = null;
   let open = [], mine = [], serverNow = Date.now(), at = performance.now(), timer = 0, destroyed = false, busy = false, loaded = false, visible = false, failure = '';
   const known = new Map(); // challenge id → last state seen, to announce results that land while away
   const now = () => serverNow + performance.now() - at;
 
   function render() {
     const amount = bet.value;
-    postBtn.innerHTML = `<span>Post challenge</span><span class="sub">Bet ${fmt(amount)} · win ${fmt(amount * 2)}</span>`;
+    shownAmount = amount;
+    postBtn.lastElementChild.textContent = `Bet ${fmt(amount)} · win ${fmt(amount * 2)}`;
     postBtn.disabled = busy || !online;
     if (!online) {
       openList.innerHTML = '<li class="duels-empty">1v1 needs the online casino server.</li>';
@@ -157,7 +160,7 @@ export function duelPanel({ game, bet, unit, onStart, canStart = () => true, lab
     render();
     if (destroyed) {
       // The page went away while the server answered: the run is given up (score 0).
-      finish({ duel: r.duel, ticket: t }, game === 'rooster' ? { moves: [], end_ms: 0 } : { start: 0, flaps: [], frames: 0 });
+      finish({ duel: r.duel, ticket: t }, game === 'rooster' ? { moves: [], end_ms: 0 } : game === 'hoop' ? { version: 1, taps: [], frames: 0 } : { start: 0, flaps: [], frames: 0 });
       return;
     }
     onStart({ duel: r.duel, ticket: t, role: target ? 'guest' : 'host' });
@@ -191,8 +194,11 @@ export function duelPanel({ game, bet, unit, onStart, canStart = () => true, lab
     const b = e.target.closest('[data-accept]');
     if (b) start(b.dataset.accept);
   });
-  bet.el.addEventListener('change', render);
-  bet.el.addEventListener('input', render);
+  // A mobile tap blurs the amount before dispatching click. Replacing the list's
+  // buttons on an unchanged blur can discard that click (notably on iOS).
+  const renderBet = () => { if (bet.value !== shownAmount) render(); };
+  bet.el.addEventListener('change', renderBet);
+  bet.el.addEventListener('input', renderBet);
   const onVisible = () => !document.hidden && visible && refresh();
   document.addEventListener('visibilitychange', onVisible);
   const offStore = engine.on((type) => type === 'signedin' && visible && refresh());
@@ -218,6 +224,8 @@ export function duelPanel({ game, bet, unit, onStart, canStart = () => true, lab
       destroyed = true;
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisible);
+      bet.el.removeEventListener('change', renderBet);
+      bet.el.removeEventListener('input', renderBet);
       offStore();
     },
   };

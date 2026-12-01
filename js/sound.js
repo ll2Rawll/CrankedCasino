@@ -1,6 +1,6 @@
 // Tiny Web Audio synth. Every sound is generated on the fly, so there are no audio files.
 
-import { storage } from './util.js?v=d846a0b4c715';
+import { storage } from './util.js?v=49f4b8e6959a';
 
 let ctx = null;
 let master = null;
