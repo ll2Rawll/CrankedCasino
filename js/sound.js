@@ -1,9 +1,10 @@
 // Shared Web Audio mixer for synthesized cues and game samples.
 
-import { storage } from './util.js?v=b73b161632da';
+import { storage } from './util.js?v=49c884ad093c';
 
 let ctx = null;
 let master = null;
+let sampleMaster = null;
 let enabled = storage.get('cc:sound', true);
 let noiseBuf = null;
 let gestured = false; // browsers only allow audio after the first tap/keypress
@@ -21,6 +22,10 @@ function ac() {
     comp.ratio.value = 4;
     master.connect(comp);
     comp.connect(ctx.destination);
+    // Recorded effects are already mastered. Preserve their transient dynamics.
+    sampleMaster = ctx.createGain();
+    sampleMaster.gain.value = enabled ? .55 : 0;
+    sampleMaster.connect(ctx.destination);
   }
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   return ctx;
@@ -36,6 +41,7 @@ export function setSound(on) {
   enabled = !!on;
   storage.set('cc:sound', enabled);
   if (master && ctx) master.gain.setTargetAtTime(enabled ? .55 : 0, ctx.currentTime, .01);
+  if (sampleMaster && ctx) sampleMaster.gain.setTargetAtTime(enabled ? .55 : 0, ctx.currentTime, .005);
   if (!enabled) {
     engine.stop();
     roll.stop();
@@ -47,7 +53,7 @@ export async function decodeSample(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error('Audio download failed');
   const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  const decoder = new Offline(1, 1, 24000);
+  const decoder = new Offline(1, 1, 48000);
   return decoder.decodeAudioData(await response.arrayBuffer());
 }
 
@@ -60,9 +66,19 @@ export function playSample(buffer, offset, duration, volume, rate = 1) {
   voice.buffer = buffer;
   voice.playbackRate.value = rate;
   gain.gain.value = volume;
-  voice.connect(gain).connect(master);
-  voice.onended = () => { voice.disconnect(); gain.disconnect(); };
+  voice.connect(gain).connect(sampleMaster);
+  let ended = false;
+  voice.onended = () => { ended = true; voice.disconnect(); gain.disconnect(); };
   voice.start(0, offset, duration);
+  return () => {
+    if (ended) return;
+    ended = true;
+    const now = context.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.linearRampToValueAtTime(0, now + .008);
+    voice.stop(now + .009);
+  };
 }
 
 export function tone({ freq = 440, type = 'sine', dur = 0.15, gain = 0.2, attack = 0.004, slideTo, delay = 0, detune = 0 }) {

@@ -1,11 +1,11 @@
 // Leaderboard: the biggest stacks on the casino, refreshed live.
 
-import { esc, fmt } from '../util.js?v=b73b161632da';
-import { icon } from '../icons.js?v=b73b161632da';
-import { store, on } from '../store.js?v=b73b161632da';
-import { engine, MODE } from '../engine.js?v=b73b161632da';
-import { openAccount } from '../account.js?v=b73b161632da';
-import { banner } from '../ads.js?v=b73b161632da';
+import { esc, fmt } from '../util.js?v=49c884ad093c';
+import { icon } from '../icons.js?v=49c884ad093c';
+import { store, on } from '../store.js?v=49c884ad093c';
+import { engine, MODE } from '../engine.js?v=49c884ad093c';
+import { openAccount } from '../account.js?v=49c884ad093c';
+import { banner } from '../ads.js?v=49c884ad093c';
 
 const POLL_MS = 10000;
 const initial = (name, cls = '') => `<span class="ph initial-ph ${cls}">${esc((name || '?').slice(0, 1).toUpperCase())}</span>`;

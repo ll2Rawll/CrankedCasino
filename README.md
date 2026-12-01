@@ -188,7 +188,7 @@ vendor/                  three.js (art tools only)
 
 ## Credits
 
-[Three.js](https://threejs.org) is MIT licensed. The fonts, [Tilt Neon](https://github.com/googlefonts/Tilt-Fonts) and [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), are under the SIL Open Font License. All game art, cards, chips, symbols, vehicles, the rooster and the sounds are original to this project.
+[Three.js](https://threejs.org) is MIT licensed. The fonts, [Tilt Neon](https://github.com/googlefonts/Tilt-Fonts) and [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), are under the SIL Open Font License. All game art, cards, chips, symbols, vehicles and the rooster are original to this project. Hoop Shoot uses edited field recordings listed in [audio credits](assets/hoop/audio-credits.md), including a CC BY 4.0 net swish. Other sound effects are original.
 
 
 ## Hoop Shoot
@@ -207,8 +207,9 @@ python tools/test-hoop-postgres.py DISPOSABLE_POSTGRES_CONTAINER
 BASE=http://localhost:3000/ node tools/test-hoop-browser.mjs
 MULTIPLAYER_DB=DISPOSABLE_POSTGRES_CONTAINER node tools/test-hoop-online.mjs
 BASE=http://localhost:3000/ node tools/test-hoop-perf.mjs
+BASE=http://localhost:3000/ node tools/test-hoop-audio.mjs
 ```
 
 The model suite covers 10,000 collision scenarios, 1,000 seeded layouts and 100 complete replay runs. Database tests compare complete browser/server states and check authentication, hidden scores, unequal stakes, payout retries, ties and expiry. Browser tests exercise real touch flows, clean shots, pause/resume, zoom suppression, restarts and multiple viewports. The two-client suite deliberately loses a settlement response after the database commits, then verifies recovery without a duplicate payout. Performance measurements are Cloud browser measurements; physical iPhone Safari touch latency and thermal behavior still need device verification.
 
-Artwork: `assets/hoop/court.webp` and `assets/img/card-hoop.webp` were generated for this game. `python tools/bake-hoop-ball.py` reproduces the ball atlas (Pillow and NumPy). `python tools/bake-hoop-sounds.py` bakes the court audio (NumPy and SciPy). `node tools/stamp-versions.mjs` must run after edits to keep shared account/store modules on one version.
+Artwork: `assets/hoop/court.webp` and `assets/img/card-hoop.webp` were generated for this game. `python tools/bake-hoop-ball.py` reproduces the ball atlas (Pillow and NumPy). `python tools/bake-hoop-sounds.py` downloads and masters the credited court recordings (ffmpeg, NumPy and SciPy). `node tools/stamp-versions.mjs` must run after edits to keep shared account/store modules on one version.

@@ -1,12 +1,14 @@
-import { HS, hoopCourse } from './hoop-course.js?v=b73b161632da';
-import { HoopRenderer, loadHoopArt } from './hoop-renderer.js?v=b73b161632da';
-import { icon } from '../icons.js?v=b73b161632da';
-import { engine, MODE } from '../engine.js?v=b73b161632da';
-import { store, on } from '../store.js?v=b73b161632da';
-import { betInput, modal, toast } from '../ui.js?v=b73b161632da';
-import { storage, reducedMotion, fmt } from '../util.js?v=b73b161632da';
-import { soundOn, setSound, unlockAudio, tone, noise, decodeSample, playSample } from '../sound.js?v=b73b161632da';
-import { duelPanel, duelOutcome } from './duels.js?v=b73b161632da';
+import { HS, hoopCourse } from './hoop-course.js?v=49c884ad093c';
+import { HoopRenderer, loadHoopArt } from './hoop-renderer.js?v=49c884ad093c';
+import { icon } from '../icons.js?v=49c884ad093c';
+import { engine, MODE } from '../engine.js?v=49c884ad093c';
+import { store, on } from '../store.js?v=49c884ad093c';
+import { betInput, modal, toast } from '../ui.js?v=49c884ad093c';
+import { storage, reducedMotion, fmt } from '../util.js?v=49c884ad093c';
+import { soundOn, setSound, unlockAudio } from '../sound.js?v=49c884ad093c';
+import { duelPanel, duelOutcome } from './duels.js?v=49c884ad093c';
+
+import { createHoopAudio } from './hoop-audio.js?v=49c884ad093c';
 
 const STEP = 1000 / HS.FPS;
 const emptyRun = (version = 1) => ({ version, frames: 0, taps: [] });
@@ -25,68 +27,10 @@ const digit = () =>
   `<svg viewBox="-3 0 31 58" aria-hidden="true">${Object.entries(segPaths)
     .map(([s, p]) => `<polygon data-seg="${s}" points="${p}"/>`)
     .join('')}</svg>`;
-// Half-second slots match the baked WAV. Pitch variation changes only the sound.
-const cues = {
-  tap: [0, 0.27],
-  floor: [1, 0.8],
-  board: [2, 0.68],
-  rim: [3, 0.62],
-  basket: [4, 0.83],
-  clean: [5, 0.91],
-  last: [6, 0.26],
-  over: [7, 0.39],
-};
-let samples, loadingSamples;
-function prepareSounds() {
-  loadingSamples ??= decodeSample(new URL('../../assets/hoop/court-sounds.wav?v=f6c40f99dae3', import.meta.url))
-    .then((buffer) => {
-      samples = buffer;
-    })
-    .catch(() => {
-      loadingSamples = null;
-    });
-}
-function sound(e) {
-  const cue = cues[e.clean ? 'clean' : e.type];
-  if (samples && cue) {
-    const force = e.force ?? 1;
-    const volume = cue[1] * (0.12 + 0.88 * Math.sqrt(force));
-    const rate = e.type === 'last' || e.type === 'over' ? 1 : 0.95 + Math.random() * 0.08 + force * 0.025;
-    playSample(samples, cue[0] * 0.5, 0.5, volume, rate);
-    return;
-  }
-  // Immediate synthesized fallback while an asset is loading or unavailable.
-  if (e.type === 'tap') {
-    tone({ freq: 135, slideTo: 80, type: 'sine', gain: 0.09, dur: 0.055 });
-  }
-  if (e.type === 'rim') {
-    tone({ freq: 510 + e.force * 180, slideTo: 340, type: 'triangle', gain: 0.08 * e.force, dur: 0.13 });
-    tone({ freq: 1210, gain: 0.025 * e.force, dur: 0.09 });
-  }
-  if (e.type === 'board') {
-    noise({ dur: 0.065, gain: 0.1, freq: 850 });
-    tone({ freq: 170, slideTo: 78, gain: 0.13, dur: 0.09 });
-  }
-  if (e.type === 'floor') {
-    tone({ freq: 130, slideTo: 45, gain: 0.18 * e.force, dur: 0.14 });
-    noise({ dur: 0.06, gain: 0.035, freq: 600 });
-  }
-  if (e.type === 'basket') {
-    noise({ dur: 0.22, gain: 0.12, freq: 5500, to: 900, type: 'bandpass' });
-    (e.clean ? [523, 784, 1047] : [587, 784]).forEach((freq, i) =>
-      tone({ freq, gain: 0.065, dur: 0.16, delay: i * 0.065 }),
-    );
-  }
-  if (e.type === 'last') tone({ freq: 180, slideTo: 90, type: 'triangle', gain: 0.08, dur: 0.32 });
-  if (e.type === 'over') {
-    tone({ freq: 150, type: 'sawtooth', gain: 0.025, dur: 0.32 });
-    tone({ freq: 145, type: 'sawtooth', gain: 0.025, dur: 0.32 });
-  }
-}
-
 export default {
   title: 'Hoop Shoot',
   mount(view) {
+    const audio = createHoopAudio();
     document.documentElement.classList.add('hoop-open');
     view.innerHTML = `<section class="hs" data-phase="loading" data-mode="free" aria-label="Hoop Shoot basketball game">
       <div class="hs-stage">
@@ -246,6 +190,8 @@ export default {
     function begin(seed, version = HS.VERSION) {
       if (!ready) return;
       game = hoopCourse(seed ?? (crypto.getRandomValues(new Uint32Array(1))[0] % 2147483646) + 1, version);
+      audio.stop();
+      audio.prepare();
       renderer.reset();
       scoreShown = -1;
       clockShown = '';
@@ -264,6 +210,7 @@ export default {
     }
     function hold(reason = 'user') {
       if (!['ready', 'playing', 'last'].includes(phase)) return;
+      audio.stop();
       field.dataset.pauseReason = typeof reason === 'string' ? reason : 'user';
       pauseFrom = phase;
       show('paused');
@@ -362,7 +309,7 @@ export default {
         while (acc >= STEP) {
           acc -= STEP;
           for (const e of game.step()) {
-            sound(e);
+            audio.play(e);
             renderer.event(e, now);
             if (e.type === 'basket') {
               $('.hs-callout').textContent = e.clean ? 'CLEAN!' : 'BUCKET!';
@@ -497,7 +444,7 @@ export default {
       hold();
       closeHelp = modal({
         title: 'Own the court',
-        body: '<p><strong>Tap anywhere</strong> to lift the ball toward the active hoop. Stop tapping to let it fall through. Space or ↑ works on a keyboard.</p><p>A basket scores <strong>1 point</strong>. A clean shot without rim, board or floor contact scores <strong>2</strong>. After your opening basket, the 20-second clock starts. Each following basket adds 2 seconds, up to 20.</p><p>At zero, taps stop—but your ball can still score and bring time back. Miss that final shot and the run ends. Runs have a ten-minute limit.</p><p>Online 1v1 uses the same hoop sequence for both players. Higher score wins 2× their own chip bet; a tie refunds both. Chips have no cash value.</p>',
+        body: '<p><strong>Tap anywhere</strong> to lift the ball toward the active hoop. Stop tapping to let it fall through. Space or ↑ works on a keyboard.</p><p>A basket scores <strong>1 point</strong>. A clean shot without rim, board or floor contact scores <strong>2</strong>. After your opening basket, the 20-second clock starts. Each following basket adds 2 seconds, up to 20.</p><p>At zero, taps stop—but your ball can still score and bring time back. Miss that final shot and the run ends. Runs have a ten-minute limit.</p><p>Online 1v1 uses the same hoop sequence for both players. Higher score wins 2× their own chip bet; a tie refunds both. Chips have no cash value.</p><p>Net sound by <a href="https://freesound.org/people/designerschoice/sounds/847042/" target="_blank" rel="noopener">Nicholas Judy / designerschoice</a>, edited under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. <a href="https://github.com/ll2Rawll/CrankedCasino/blob/claude/crankedcasino-website-tkxsgz/assets/hoop/audio-credits.md" target="_blank" rel="noopener">All audio credits</a>.</p>',
         onClose: () => {
           closeHelp = null;
         },
@@ -532,7 +479,7 @@ export default {
       }
     }
     field.tabIndex = -1;
-    prepareSounds();
+    audio.prepare();
     load();
     raf = requestAnimationFrame(frame);
     const inspect = () => ({
@@ -546,6 +493,7 @@ export default {
     window.__ccHoop = inspect;
     return () => {
       dead = true;
+      audio.stop();
       cancelAnimationFrame(raf);
       observer.disconnect();
       listeners.abort();

@@ -1,14 +1,14 @@
 // Lobby: neon marquee sign, searchlights, a hand of holographic game cards,
 // the cashier (stack, ad rewards, promo ticket), recent action, accounts, FAQ.
 
-import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=b73b161632da';
-import { icon } from '../icons.js?v=b73b161632da';
-import { store, on } from '../store.js?v=b73b161632da';
-import { engine, MODE } from '../engine.js?v=b73b161632da';
-import { sfx } from '../sound.js?v=b73b161632da';
-import { promoTicket } from '../ui.js?v=b73b161632da';
-import { openAccount } from '../account.js?v=b73b161632da';
-import { adButton, banner } from '../ads.js?v=b73b161632da';
+import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=49c884ad093c';
+import { icon } from '../icons.js?v=49c884ad093c';
+import { store, on } from '../store.js?v=49c884ad093c';
+import { engine, MODE } from '../engine.js?v=49c884ad093c';
+import { sfx } from '../sound.js?v=49c884ad093c';
+import { promoTicket } from '../ui.js?v=49c884ad093c';
+import { openAccount } from '../account.js?v=49c884ad093c';
+import { adButton, banner } from '../ads.js?v=49c884ad093c';
 
 const GAMES = [
   { id: 'hoop', name: 'Hoop Shoot', rank: 'A', suit: '♠', red: false, line: 'One ball. Own the night.', tags: ['Tap to shoot', 'Online 1v1'] },

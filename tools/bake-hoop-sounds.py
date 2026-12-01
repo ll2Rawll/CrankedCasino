@@ -1,70 +1,88 @@
-"""Bake the court's original physical sound effects into fixed half-second WAV slots."""
+"""Master recorded court foley into a 48 kHz game sprite.
+Requires ffmpeg, NumPy and SciPy. Sources and licenses are in assets/hoop/audio-credits.md.
+"""
 from pathlib import Path
-import wave
+import tempfile
+import urllib.request
+import subprocess
 
 import numpy as np
-from scipy.signal import butter, sosfilt
+from scipy.io import wavfile
+from scipy.signal import butter, sosfiltfilt
 
-RATE = 24000
-t = np.arange(RATE // 2) / RATE
-rng = np.random.default_rng(31411)
-
-
-def noise(low, high):
-    sos = butter(2, [low, high], fs=RATE, btype='bandpass', output='sos')
-    data = sosfilt(sos, rng.normal(size=t.size))
-    return data / np.sqrt(np.mean(data**2))
-
-
-def shell(pitch, decay, bend=.18):
-    # A tight attack drops in pitch as the compressed ball regains its shape.
-    phase = 2*np.pi*pitch*(t + .013*bend*(1-np.exp(-t/.013)))
-    return np.sin(phase)*np.exp(-t/decay)
-
-
-def impact(pitch, decay, attack):
-    thump = shell(pitch, decay) + .37*shell(pitch*2.14, decay*.68) + .19*shell(pitch*3.61, decay*.32)
-    skin = noise(800, 3400)*np.exp(-t/.008)*attack
-    return thump + skin
-
-
-def modal(modes):
-    return sum(gain*shell(pitch, decay, 0) for pitch, gain, decay in modes)
+RATE = 48000
+SLOT = .6
+ROOT = Path(__file__).resolve().parents[1]
+SOURCES = {
+    'bounce': 'https://cdn.freesound.org/previews/453/453757_612689-hq.mp3',
+    'rim': 'https://cdn.freesound.org/previews/244/244348_4468535-hq.mp3',
+    'board': 'https://cdn.freesound.org/previews/324/324247_4157407-hq.mp3',
+    'net': 'https://cdn.freesound.org/previews/847/847042_6951162-hq.mp3',
+}
+tracks = {}
+with tempfile.TemporaryDirectory() as work:
+    for name, url in SOURCES.items():
+        source = Path(work) / (name + '.mp3')
+        output = source.with_suffix('.wav')
+        urllib.request.urlretrieve(url, source)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(source),
+                        '-ar', str(RATE), '-ac', '1', str(output)], check=True)
+        rate, pcm = wavfile.read(output)
+        tracks[name] = pcm.astype(np.float64) / 32768
 
 
-def swish(clean):
-    # Cord friction travels down the net, then the last loops snap back in succession.
-    body = noise(1350, 7100)*(1-np.exp(-t/.019))*np.exp(-t/.071)
-    brush = .65*noise(640, 2800)*np.exp(-((t-.08)/.046)**2)
-    snaps = np.zeros_like(t)
-    for delay, amp in [(.035,.45), (.103,.38), (.154,.22)]:
-        dt = np.maximum(0, t-delay)
-        snaps += amp*noise(1900,6900)*(1-np.exp(-dt/.001))*np.exp(-dt/.012)
-    return body + brush + snaps + (.25*shell(1320,.085,0) if clean else 0)
+def cut(name, start, end, highpass, lowpass, decay=None):
+    signal = tracks[name][round(start*RATE):round(end*RATE)].copy()
+    signal -= np.mean(signal)
+    signal = sosfiltfilt(butter(2, [highpass, lowpass], fs=RATE, btype='bandpass', output='sos'), signal)
+    # Remove leading field ambience, leaving 1 ms before the first audible transient.
+    energy = np.convolve(signal*signal, np.ones(48)/48, mode='same')
+    onset = max(0, np.flatnonzero(energy > energy.max() * .012)[0] - 48)
+    signal = signal[onset:]
+    if decay:
+        signal *= np.exp(-np.arange(len(signal)) / RATE / decay)
+    return signal
 
 
-def horn(duration, pitch):
-    envelope = np.clip(t/.014,0,1)*np.exp(-np.maximum(t-duration,0)/.028)
-    return envelope*(np.sin(2*np.pi*pitch*t)+.47*np.sin(2*np.pi*(pitch*2+3)*t)+.18*np.sin(2*np.pi*pitch*5*t))
+def master(signal, peak=.72, attack=.001, release=.035):
+    signal = signal[:round((SLOT-.035)*RATE)].copy()
+    signal *= np.minimum(1, np.arange(len(signal)) / (RATE*attack))
+    signal *= np.minimum(1, np.arange(len(signal))[::-1] / (RATE*release))
+    signal *= peak / max(np.max(np.abs(signal)), 1e-9)
+    slot = np.zeros(round(SLOT*RATE))
+    slot[:len(signal)] = signal
+    assert np.isfinite(slot).all() and np.max(np.abs(slot)) < .9
+    return slot
 
 
-def render(signal):
-    # Short outdoor slapback with no long wash obscuring successive taps.
-    dry = signal * (1-np.exp(-t/.0007))
-    wet = dry.copy()
-    for delay, amp in [(.038,.094),(.063,.047)]:
-        n = round(delay*RATE)
-        wet[n:] += dry[:-n]*amp
-    wet *= np.minimum(1, (t[-1]-t)/.014)
-    return np.round(wet / np.max(np.abs(wet)) * 28600).astype('<i2')
+def bell(notes):
+    # A rounded two-tone scoreboard cue with a soft attack and natural decay.
+    time = np.arange(round(.52*RATE))/RATE
+    signal = np.zeros_like(time)
+    for delay, pitch, gain in notes:
+        local = np.maximum(0, time-delay)
+        envelope = (1-np.exp(-local/.006))*np.exp(-local/.105)
+        signal += gain*envelope*(np.sin(2*np.pi*pitch*local) + .12*np.sin(2*np.pi*pitch*2*local))
+    return signal
 
 
-release = impact(163,.023,.35) + .38*noise(2200,5600)*np.exp(-((t-.016)/.009)**2)
-floor = impact(105,.072,.75) + .14*shell(396,.035)
-board = impact(149,.057,.65) + modal([(314,.62,.068),(573,.29,.047),(1002,.17,.039)])
-rim = .65*impact(174,.034,.52) + modal([(526,1,.13),(843,.75,.085),(1307,.51,.064),(2176,.25,.039)])
-samples = [release, floor, board, rim, swish(False), swish(True), horn(.07,438), horn(.237,151)]
-out = Path(__file__).resolve().parents[1] / 'assets/hoop/court-sounds.wav'
-with wave.open(str(out), 'wb') as wav:
-    wav.setparams((1, 2, RATE, 0, 'NONE', ''))
-    wav.writeframes(b''.join(render(s).tobytes() for s in samples))
+# Tap is a short, softly played leather contact. Floor bounces keep their full body.
+tap = [master(cut('bounce', start, start+.17, 190, 6500, .045), .49)
+       for start in [.24, 1.70, 3.24]]
+floor = [master(cut('bounce', start, start+.46, 65, 11000), .78)
+         for start in [.24, 1.70, 3.24]]
+board = [
+    master(cut('board', 0, .53, 95, 9500), .73),
+    master(cut('board', 0, .44, 120, 8200, .22), .68),
+]
+rim = [master(cut('rim', start, start+.55, 120, 10000), .70)
+       for start in [.13, 1.64, 3.16]]
+swish = cut('net', 0, .304, 210, 14500)
+net = [master(swish, .76), master(swish, .84)]
+last = master(bell([(0, 659.25, 1)]), .42)
+over = master(bell([(0, 523.25, .8), (.12, 392, 1)]), .55)
+slots = tap + floor + board + rim + net + [last, over]
+assert len(slots) == 15
+pcm = np.rint(np.concatenate(slots)*32767).astype(np.int16)
+wavfile.write(ROOT/'assets/hoop/court-sounds.wav', RATE, pcm)
+print(f'{len(slots)} cues, {RATE} Hz, {len(pcm)/RATE:g} s, {pcm.nbytes:,} PCM bytes')

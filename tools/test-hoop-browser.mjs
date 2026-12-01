@@ -26,7 +26,7 @@ try {
     window.courtCues = [];
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
-      if (this.buffer?.duration === 4 && args[2] === 0.5) window.courtCues.push(args[1] * 2);
+      if (this.buffer?.duration === 9 && args[2] === 0.6) window.courtCues.push(Math.round(args[1] / 0.6));
       return start.apply(this, args);
     };
   });
@@ -82,7 +82,7 @@ try {
     JSON.stringify({ state: await state(), pause: await p.locator('.hs').getAttribute('data-pause-reason') }),
   );
   assert(
-    await p.evaluate(() => [0, 5, 6, 7].every((cue) => window.courtCues.includes(cue))),
+    await p.evaluate(() => [0, 12, 13, 14].every((cue) => window.courtCues.includes(cue))),
     'touch, clean swish, last-shot cue and buzzer use the decoded samples',
   );
   const done = await state();
