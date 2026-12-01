@@ -21,6 +21,15 @@ try {
     hasTouch: true,
   });
   p.on('pageerror', (e) => errors.push(e.message));
+  // Observe sound sources reaching the shared Web Audio mixer, including mute behavior.
+  await p.addInitScript(() => {
+    window.courtCues = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer?.duration === 4 && args[2] === 0.5) window.courtCues.push(args[1] * 2);
+      return start.apply(this, args);
+    };
+  });
   await p.clock.install();
   await p.goto(base + '#/hoop');
   await p.locator('.hs[data-phase="title"]').waitFor();
@@ -35,6 +44,13 @@ try {
   await p.clock.runFor(34);
   assert((await state()).y < 552000);
   assert.equal((await state()).taps.length, 1);
+  await p.waitForFunction(() => window.courtCues.includes(0), {}, { polling: 20 });
+  await p.locator('[data-sound]').tap();
+  const mutedCount = await p.evaluate(() => window.courtCues.length);
+  await tap();
+  await p.clock.runFor(34);
+  assert.equal(await p.evaluate(() => window.courtCues.length), mutedCount);
+  await p.locator('[data-sound]').tap();
   // Real touch taps and browser gestures stay in the game surface.
   const v0 = await p.evaluate(() => ({ scale: visualViewport.scale, y: scrollY }));
   for (let i = 0; i < 6; i++) {
@@ -64,6 +80,10 @@ try {
     (await state()).phaseUI,
     'over',
     JSON.stringify({ state: await state(), pause: await p.locator('.hs').getAttribute('data-pause-reason') }),
+  );
+  assert(
+    await p.evaluate(() => [0, 5, 6, 7].every((cue) => window.courtCues.includes(cue))),
+    'touch, clean swish, last-shot cue and buzzer use the decoded samples',
   );
   const done = await state();
   assert.equal(Number(await p.locator('[data-total]').textContent()), done.score);

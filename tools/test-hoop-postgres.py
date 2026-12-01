@@ -21,10 +21,10 @@ with tempfile.NamedTemporaryFile(suffix='.json') as fixture_file:
 times=[]
 for f in fixtures:
     start=time.monotonic()
-    r=json.loads(sql('select cc.hs_replay('+str(f['seed'])+','+quote(f['run'])+',1000000);'))
+    r=json.loads(sql('select cc.hs_replay_rules('+str(f['seed'])+','+quote(f['run'])+',1000000,'+str(f['run']['version'])+');'))
     times.append(time.monotonic()-start)
     assert r==f['expected'],(f['seed'],r,f['expected'])
-assert rpc('cc_hoop_info')=={'ok':True,'version':1}
+assert rpc('cc_hoop_info')=={'ok':True,'version':1,'versions':[1,2]}
 assert sql("select has_function_privilege('anon','cc.hs_replay(bigint,jsonb,bigint)','execute');")=='f'
 assert sql("select has_schema_privilege('anon','cc','usage');")=='f'
 bad=[None,{}, {'version':2,'frames':0,'taps':[]},{'version':1,'frames':'1','taps':[0]},
@@ -42,20 +42,23 @@ empty={'version':1,'frames':0,'taps':[]}
 assert rpc('cc_duel_create','invalid','hoop',10)['error']=='auth'
 for wager in ['0','-1','.001','NaN','Infinity']:
     assert rpc('cc_duel_create',host,'hoop',wager)['error']=='bad_bet'
-f=fixtures[7]
+f=fixtures[7]  # version 2
 
 def recorded_run(token,duel_id,seat):
     # Time and seed are fixtures ONLY in this disposable local database.
     sql('update cc.duels set seed='+str(f['seed'])+','+seat+"_started=clock_timestamp()-interval '100 seconds' where id="+quote(duel_id)+';')
     return rpc('cc_duel_finish',token,duel_id,f['run'])
 
+assert sql("select has_function_privilege('anon','cc.hs_replay_rules(bigint,jsonb,bigint,integer)','execute');")=='f'
+assert sql("select cc.duel_score('hoop',"+str(f['seed'])+','+quote(f['run'])+',1000000);')=='0'
 for host_wins in [True,False]:
     before=[balance(t) for t in [host,guest]]
-    d=rpc('cc_duel_create',host,'hoop','12.50')['duel'];did=d['id']
+    d=rpc('cc_duel_create',host,'hoop2','12.50')['duel'];did=d['id']
     assert balance(host)==before[0]-Decimal('12.50')
     if host_wins:recorded_run(host,did,'host')
     else:rpc('cc_duel_finish',host,did,empty)
-    public=next(x for x in rpc('cc_duel_list',guest,'hoop')['open'] if x['id']==did)
+    assert did not in [x['id'] for x in rpc('cc_duel_list',guest,'hoop')['open']]
+    public=next(x for x in rpc('cc_duel_list',guest,'hoop2')['open'] if x['id']==did)
     assert public['seed'] is None and public['host_score'] is None
     assert rpc('cc_duel_finish',third,did,empty)['error']=='duel_missing'
     joined=rpc('cc_duel_join',guest,did,'7.25');assert joined['ok']

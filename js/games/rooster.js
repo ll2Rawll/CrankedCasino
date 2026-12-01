@@ -5,18 +5,18 @@
 // the server hands out the seed that lays out the course, replays the moves, and pays
 // bet × that target's multiplier if the rooster reached it.
 
-import { h, esc, fmt, fmtMult, round2, storage, clamp, reducedMotion } from '../util.js?v=49f4b8e6959a';
-import { icon } from '../icons.js?v=49f4b8e6959a';
-import { store } from '../store.js?v=49f4b8e6959a';
-import { engine, errorText } from '../engine.js?v=49f4b8e6959a';
-import { RR, rrHit, rrFront, RR_TARGETS, targetMult } from '../math.js?v=49f4b8e6959a';
-import { sfx, haptic } from '../sound.js?v=49f4b8e6959a';
-import { burst, PALETTES, coinRain } from '../fx.js?v=49f4b8e6959a';
-import { gameFrame, betInput, tryBet, toast, serverRefused, segmented } from '../ui.js?v=49f4b8e6959a';
-import { duelPanel, duelOutcome } from './duels.js?v=49f4b8e6959a';
-import { scoreLane, onPlatform, chaseLine, LINE_GRACE, HOP_AIR } from './rooster-course.js?v=49f4b8e6959a';
-import { landscape } from './rooster-landscape.js?v=49f4b8e6959a';
-import { loadArt } from './rooster-art.js?v=49f4b8e6959a';
+import { h, esc, fmt, fmtMult, round2, storage, clamp, reducedMotion } from '../util.js?v=b73b161632da';
+import { icon } from '../icons.js?v=b73b161632da';
+import { store } from '../store.js?v=b73b161632da';
+import { engine, errorText } from '../engine.js?v=b73b161632da';
+import { RR, rrHit, rrFront, RR_TARGETS, targetMult } from '../math.js?v=b73b161632da';
+import { sfx, haptic } from '../sound.js?v=b73b161632da';
+import { burst, PALETTES, coinRain } from '../fx.js?v=b73b161632da';
+import { gameFrame, betInput, tryBet, toast, serverRefused, segmented } from '../ui.js?v=b73b161632da';
+import { duelPanel, duelOutcome } from './duels.js?v=b73b161632da';
+import { scoreLane, onPlatform, chaseLine, LINE_GRACE, HOP_AIR } from './rooster-course.js?v=b73b161632da';
+import { landscape } from './rooster-landscape.js?v=b73b161632da';
+import { loadArt } from './rooster-art.js?v=b73b161632da';
 
 const HOP_MS = 110;
 // Keep the initial toe-off inside the occupied tile until a tap or swipe resolves.

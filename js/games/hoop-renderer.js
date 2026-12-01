@@ -1,4 +1,4 @@
-import { HS } from './hoop-course.js?v=49f4b8e6959a';
+import { HS } from './hoop-course.js?v=b73b161632da';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -11,7 +11,7 @@ export async function loadHoopArt() {
   };
   const [court, ball] = await Promise.all([
     load(new URL('../../assets/hoop/court.webp?v=8184673da9b5', import.meta.url)),
-    load(new URL('../../assets/hoop/ball.webp?v=8c32a17def45', import.meta.url)),
+    load(new URL('../../assets/hoop/ball.webp?v=57d8d3445065', import.meta.url)),
   ]);
   return { court, ball };
 }
@@ -23,6 +23,8 @@ export class HoopRenderer {
     this.art = art;
     this.quiet = quiet;
     this.effects = [];
+    this.hoopSprites = new Map();
+    this.impact = null;
     this.oldHoop = null;
     this.w = 360;
     this.h = 780;
@@ -51,97 +53,42 @@ export class HoopRenderer {
   }
   event(e, now) {
     if (e.type === 'basket') {
+      this.impact = null;
       this.oldHoop = { ...e.hoop, born: now, clean: e.clean };
       this.effects.push({ type: 'basket', born: now, x: e.x, y: e.y, clean: e.clean, points: e.points });
-    } else if (e.type === 'rim' && !this.quiet && e.force > 0.4) this.effects.push({ ...e, born: now });
+    } else if (e.type === 'rim' && !this.quiet) {
+      this.impact = { born: now, force: e.force, direction: e.x < HS.W / 2 ? -1 : 1 };
+      if (e.force > 0.4) this.effects.push({ ...e, born: now });
+    }
     if (this.effects.length > 12) this.effects.shift();
   }
   reset() {
     this.effects.length = 0;
+    this.impact = null;
     this.oldHoop = null;
   }
-  hoop(h, front, time, stretch = 0, alpha = 1) {
-    const c = this.ctx,
-      x = h.x,
-      y = h.y,
-      side = h.side;
+  hoop(h, radius, front, stretch, sway, alpha) {
+    const c = this.ctx;
     c.save();
     c.globalAlpha = alpha;
-    if (!front) {
-      // Bracket and edge-on backboard, with distinct painted metal and glass edges.
-      const bx = x + side * 42;
-      c.lineJoin = 'round';
-      c.lineCap = 'round';
-      c.strokeStyle = '#532b28';
-      c.lineWidth = 6;
-      c.beginPath();
-      c.moveTo(bx + side * 36, y + 16);
-      c.lineTo(bx + side * 15, y + 16);
-      c.lineTo(bx, y - 15);
-      c.stroke();
-      c.strokeStyle = '#c45842';
-      c.lineWidth = 3;
-      c.stroke();
-      c.fillStyle = '#243646';
-      c.fillRect(bx - 5, y - 73, 11, 124);
-      const board = c.createLinearGradient(bx - 5, 0, bx + 6, 0);
-      board.addColorStop(0, '#829fae');
-      board.addColorStop(0.3, '#e5edf0');
-      board.addColorStop(0.7, '#f4f3e8');
-      board.addColorStop(1, '#8aa5b3');
-      c.fillStyle = board;
-      c.fillRect(bx - 4, y - 73, 8, 122);
-      c.fillStyle = '#e9754b';
-      c.fillRect(bx - 2, y - 1, 4, 6);
-      c.strokeStyle = '#e47343';
-      c.lineWidth = 3;
-      c.beginPath();
-      c.moveTo(x + side * 27, y);
-      c.lineTo(bx, y);
-      c.stroke();
-    }
-    // The net has two depth layers; only its lower section stretches with a swish.
-    const drop = 37 + stretch * 14,
-      sway = stretch * 2.5 * Math.sin(time * 0.025);
-    c.strokeStyle = front ? 'rgba(240,238,220,.92)' : 'rgba(137,161,171,.72)';
-    c.lineWidth = front ? 1.05 : 0.8;
-    c.lineCap = 'round';
-    for (let i = 0; i <= 8; i++) {
-      const start = x - 27 + i * 6.75;
-      const bottom = x - 12 + i * 3 + sway;
-      c.beginPath();
-      c.moveTo(start, y + (front ? 3 : -2));
-      c.quadraticCurveTo(start + (bottom - start) * 0.35, y + drop * 0.56, bottom, y + drop);
-      c.stroke();
-      if (i < 8) {
-        c.beginPath();
-        c.moveTo(start, y + (front ? 3 : -2));
-        c.lineTo(x - 12 + (i + 2) * 3 + sway, y + drop);
-        c.stroke();
+    c.translate(h.x, h.y);
+    if (Math.abs(stretch) + Math.abs(sway) > 0.01) {
+      paintHoop(c, h.side, radius, front, stretch, sway);
+    } else {
+      // The resting rim, braided cord and board share one cached draw per depth layer.
+      const key = [h.side, radius, front].join('/');
+      let sprite = this.hoopSprites.get(key);
+      if (!sprite) {
+        sprite = document.createElement('canvas');
+        sprite.width = 160 * 3;
+        sprite.height = 136 * 3;
+        const layer = sprite.getContext('2d');
+        layer.setTransform(3, 0, 0, 3, 240, 228);
+        paintHoop(layer, h.side, radius, front, 0, 0);
+        this.hoopSprites.set(key, sprite);
       }
+      c.drawImage(sprite, -80, -76, 160, 136);
     }
-    for (let row = 1; row < 5; row++) {
-      const p = row / 5,
-        hw = 27 - (27 - 12) * p;
-      c.beginPath();
-      c.ellipse(x + sway * p, y + drop * p, hw, 3 * (1 - p), 0, 0, Math.PI);
-      c.stroke();
-    }
-    const metal = c.createLinearGradient(0, y - 6, 0, y + 8);
-    metal.addColorStop(0, '#ffc095');
-    metal.addColorStop(0.3, '#ec764b');
-    metal.addColorStop(0.7, '#b53b27');
-    metal.addColorStop(1, '#6d241e');
-    c.lineWidth = 5.5;
-    c.strokeStyle = metal;
-    c.beginPath();
-    c.ellipse(x, y, 29, 7, 0, front ? 0 : Math.PI, front ? Math.PI : TAU);
-    c.stroke();
-    c.strokeStyle = front ? 'rgba(255,178,115,.6)' : 'rgba(255,227,190,.8)';
-    c.lineWidth = 0.8;
-    c.beginPath();
-    c.ellipse(x, y - 1, 28, 6.3, 0, front ? 0 : Math.PI, front ? Math.PI : TAU);
-    c.stroke();
     c.restore();
   }
   ball(x, y, angle, scale = 1) {
@@ -166,14 +113,19 @@ export class HoopRenderer {
     const oldAlpha = clamp(1 - (age - 270) / 330, 0, 1);
     const stretch = showOld ? Math.exp(-age / 190) * Math.sin(age / 70) : 0;
     const newAlpha = showOld ? clamp(age / 200, 0, 1) : 1;
-    if (showOld) this.hoop(old, false, now, stretch, oldAlpha);
-    this.hoop(s.hoop, false, now, 0, newAlpha);
+    if (showOld) this.hoop(old, s.rim, false, stretch, stretch * 2, oldAlpha);
+    const impactAge = this.impact ? now - this.impact.born : Infinity;
+    const sway =
+      impactAge < 420
+        ? this.impact.direction * this.impact.force * 3 * Math.sin(impactAge / 30) * Math.exp(-impactAge / 98)
+        : 0;
+    this.hoop(s.hoop, s.rim, false, 0, sway, newAlpha);
     // Ball behind front net only while actually crossing the basket plane.
     const inNew = Math.abs(x - s.hoop.x) < 48 && y > s.hoop.y - 9 && y < s.hoop.y + 65;
     const inOld = showOld && Math.abs(x - old.x) < 48 && y > old.y - 9 && y < old.y + 70;
     if (inNew || inOld) this.ball(x, y, s.spin);
-    if (showOld) this.hoop(old, true, now, stretch, oldAlpha);
-    this.hoop(s.hoop, true, now, 0, newAlpha);
+    if (showOld) this.hoop(old, s.rim, true, stretch, stretch * 2, oldAlpha);
+    this.hoop(s.hoop, s.rim, true, 0, sway, newAlpha);
     if (!inNew && !inOld) this.ball(x, y, s.spin);
     for (let i = this.effects.length - 1; i >= 0; i--) {
       const e = this.effects[i],
@@ -210,4 +162,126 @@ export class HoopRenderer {
       c.restore();
     }
   }
+}
+
+// Geometry is drawn around the same rim centers and board face used by the replay.
+function paintHoop(c, side, radius, front, stretch, sway) {
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  if (!front) {
+    c.save();
+    c.scale(side, 1);
+    const steel = c.createLinearGradient(0, -12, 0, 19);
+    steel.addColorStop(0, '#273746');
+    steel.addColorStop(0.56, '#677d88');
+    steel.addColorStop(1, '#29333f');
+    c.fillStyle = steel;
+    c.beginPath();
+    c.moveTo(44, -23);
+    c.lineTo(64, 10);
+    c.lineTo(80, 10);
+    c.lineTo(80, 17);
+    c.lineTo(60, 17);
+    c.lineTo(42, -11);
+    c.fill();
+    // Backboard seen nearly edge-on, with a polished glass bevel and padded lower rail.
+    const glass = c.createLinearGradient(36, 0, 47, 0);
+    glass.addColorStop(0, '#ebfcff');
+    glass.addColorStop(0.18, '#87c7d1');
+    glass.addColorStop(0.35, 'rgba(57,109,130,.84)');
+    glass.addColorStop(0.76, 'rgba(49,73,90,.85)');
+    glass.addColorStop(1, '#a3c5cd');
+    c.fillStyle = glass;
+    c.beginPath();
+    c.moveTo(38, -73);
+    c.lineTo(46, -70);
+    c.lineTo(46, 47);
+    c.lineTo(38, 49);
+    c.closePath();
+    c.fill();
+    c.fillStyle = 'rgba(203,244,249,.5)';
+    c.beginPath();
+    c.moveTo(39, -53);
+    c.lineTo(44.6, -65);
+    c.lineTo(44.6, -54);
+    c.lineTo(39, -42);
+    c.fill();
+    c.fillStyle = '#223442';
+    c.fillRect(37.7, 41, 8.8, 7.5);
+    c.fillStyle = '#b1cbd1';
+    c.fillRect(38, 41, 1.1, 6.5);
+    c.fillStyle = '#732d1b';
+    c.fillRect(36.4, -7, 2.4, 17);
+    c.fillStyle = '#ce5932';
+    c.beginPath();
+    c.moveTo(radius - 2, -1.7);
+    c.lineTo(37.5, -2.2);
+    c.lineTo(37.5, 7);
+    c.lineTo(radius, 1.6);
+    c.fill();
+    c.fillStyle = '#f9b47a';
+    c.fillRect(radius - 1, -1.7, 38 - radius, 0.85);
+    c.fillStyle = '#c5d4d5';
+    for (const y of [-5, 7]) {
+      c.beginPath();
+      c.arc(37.5, y, 0.8, 0, TAU);
+      c.fill();
+    }
+    c.restore();
+  }
+  const mesh = new Path2D();
+  const knots = new Path2D();
+  const links = 12,
+    rows = 6,
+    drop = 32 + stretch * 13;
+  function node(row, index) {
+    const t = row / rows;
+    const angle = ((index + 0.5 * (row % 2)) * TAU) / links;
+    const width = (radius - 1) * (1 - 0.57 * Math.sin((t * Math.PI) / 2));
+    return [Math.cos(angle) * width + sway * t * t, 1 + t * drop + Math.sin(angle) * (5.3 - 2.8 * t)];
+  }
+  for (let row = 0; row < rows; row++) {
+    for (let i = 0; i < links; i++) {
+      const [x, y] = node(row, i);
+      for (const shift of [0, row % 2 ? 1 : -1]) {
+        const middle = ((i + 0.5 * (row % 2) + i + shift + 0.5 * ((row + 1) % 2)) * Math.PI) / links;
+        if (Math.sin(middle) > 0 !== front) continue;
+        const [endX, endY] = node(row + 1, i + shift);
+        mesh.moveTo(x, y);
+        mesh.lineTo(endX, endY);
+      }
+      const angle = ((i + 0.5 * (row % 2)) * TAU) / links;
+      if (Math.sin(angle) > 0 === front) {
+        knots.moveTo(x - 0.4, y + 0.5);
+        knots.lineTo(x + 0.4, y + 1.2);
+      }
+    }
+  }
+  c.strokeStyle = front ? '#53616a' : 'rgba(53,72,84,.83)';
+  c.lineWidth = front ? 1.5 : 1.15;
+  c.stroke(mesh);
+  c.strokeStyle = front ? '#f1e6d0' : '#90a4ad';
+  c.lineWidth = front ? 0.88 : 0.62;
+  c.stroke(mesh);
+  c.strokeStyle = front ? '#fff4df' : '#aec1c6';
+  c.lineWidth = 0.98;
+  c.stroke(knots);
+  const start = front ? 0 : Math.PI,
+    end = front ? Math.PI : TAU;
+  function tube(offset, thickness, color) {
+    c.beginPath();
+    c.ellipse(0, offset, radius, 5.8, 0, start, end);
+    c.lineWidth = thickness;
+    c.strokeStyle = color;
+    c.stroke();
+  }
+  const enamel = c.createLinearGradient(-radius, 0, radius, 0);
+  enamel.addColorStop(0, '#c04d29');
+  enamel.addColorStop(0.22, '#ff9760');
+  enamel.addColorStop(0.54, '#ec6234');
+  enamel.addColorStop(0.84, '#e26335');
+  enamel.addColorStop(1, '#aa442a');
+  tube(0.45, 5.1, '#65291d');
+  tube(-0.2, 4.0, enamel);
+  tube(-1.3, 0.8, front ? '#ffa976' : '#ffd6a2');
 }

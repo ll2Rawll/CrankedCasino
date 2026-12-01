@@ -22,6 +22,26 @@ const until = (g, p, limit = 500) => {
   assert(g.state.vx < 0);
   assert.equal(g.state.taps.length, 1);
 }
+// Far and near taps lose 15% of the horizontal impulse on both sides. Vertical
+// position/velocity remain identical throughout the unobstructed arc.
+for (const start of [19000, 54000, 90000, 270000]) {
+  const versions = [1, 2].map((version) => {
+    const g = hoopCourse(1, version);
+    Object.assign(g.state, { x: start, y: 285000 });
+    g.tap();
+    g.step();
+    return g;
+  });
+  const [old, fresh] = versions;
+  assert(Math.abs(fresh.state.vx - old.state.vx * 0.85) < 1);
+  assert.equal(fresh.state.rim, 27.5);
+  for (let i = 0; i < 110; i++) {
+    assert.equal(old.state.vy, fresh.state.vy);
+    assert.equal(old.state.y, fresh.state.y);
+    old.step();
+    fresh.step();
+  }
+}
 // A centered downward shot is clean; contact changes the point award.
 for (const touched of [false, true]) {
   const g = place({ touched });
@@ -107,7 +127,7 @@ assert(heights.size > 100);
 const fixtures = [];
 for (let i = 0; i < 100; i++) {
   const seed = ((i * 2654435761) % 2147483646) + 1,
-    g = hoopCourse(seed);
+    g = hoopCourse(seed, (i % 2) + 1);
   g.tap();
   for (let f = 0; f < 9600 && g.state.phase !== 'over'; f++) {
     if (shouldTap(g.state)) g.tap();
@@ -123,7 +143,7 @@ for (let i = 0; i < 100; i++) {
 for (const run of [
   null,
   {},
-  { version: 2, frames: 0, taps: [] },
+  { version: 3, frames: 0, taps: [] },
   { version: 1, frames: 100, taps: [1] },
   { version: 1, frames: 1, taps: [0, 0] },
   { version: 1, frames: 1, taps: [0.5] },

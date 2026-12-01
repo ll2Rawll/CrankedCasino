@@ -1,4 +1,4 @@
-// Hoop Shoot v1. Integer 1/1000-world-unit physics at 120 Hz. Keep the replay in
+// Hoop Shoot. Integer 1/1000-world-unit physics at 120 Hz. Keep the replay in
 // supabase/hoop-shoot.sql identical. Artwork and effects never influence this model.
 export const HS = Object.freeze({
   W: 360,
@@ -6,7 +6,7 @@ export const HS = Object.freeze({
   FPS: 120,
   Q: 1000,
   R: 17,
-  RIM: 29,
+  RIM: 27.5,
   RIM_R: 3,
   FLOOR: 690,
   GRAVITY: 54,
@@ -15,7 +15,7 @@ export const HS = Object.freeze({
   BONUS: 240,
   MAX_TICKS: 72000,
   MAX_TAPS: 6000,
-  VERSION: 1,
+  VERSION: 2,
 });
 const q = (v) => Math.floor(v + 0.5);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -29,10 +29,15 @@ export function hoopAt(seed, index) {
   };
 }
 
-export function hoopCourse(seed = 1) {
+export function hoopCourse(seed = 1, version = HS.VERSION) {
   seed = Math.max(1, Math.floor(seed) % 2147483647);
+  const legacy = version === 1;
+  const rim = legacy ? 29 : HS.RIM;
+  const tapGain = legacy ? 0.018 : 0.0153;
+  const maxSideSpeed = legacy ? 1580 : 1343;
   const s = {
-    version: 1,
+    version,
+    rim,
     seed,
     phase: 'ready',
     ticks: 0,
@@ -100,7 +105,7 @@ export function hoopCourse(seed = 1) {
       const dx = s.hoop.x * 1000 - s.x;
       // A tap sends the ball upward and toward the active basket. The ball is never
       // moved to the hoop: all subsequent travel, banks and misses are physical.
-      s.vx = q(clamp(dx * 0.018, -1580, 1580));
+      s.vx = q(clamp(dx * tapGain, -maxSideSpeed, maxSideSpeed));
       s.vy = HS.KICK;
       events.push({ type: 'tap' });
     } else s.queued = false;
@@ -153,10 +158,10 @@ export function hoopCourse(seed = 1) {
             }
           }
         }
-        circle(hx - 29000, hy);
-        circle(hx + 29000, hy);
+        circle(hx - rim * HS.Q, hy);
+        circle(hx + rim * HS.Q, hy);
         if (s.y < hy - 17000) s.armed = true;
-        if (s.armed && s.vy > 0 && prevY < hy + 11000 && s.y >= hy + 11000 && Math.abs(s.x - hx) < 21000) {
+        if (s.armed && s.vy > 0 && prevY < hy + 11000 && s.y >= hy + 11000 && Math.abs(s.x - hx) < (rim - 8) * HS.Q) {
           const clean = !s.touched;
           const points = clean ? 2 : 1;
           s.score += points;
@@ -195,13 +200,13 @@ export function hoopCourse(seed = 1) {
     }
     return events;
   }
-  return { state: s, tap, step, run: () => ({ version: 1, frames: s.ticks, taps: s.taps.slice() }) };
+  return { state: s, tap, step, run: () => ({ version, frames: s.ticks, taps: s.taps.slice() }) };
 }
 
 export function hoopReplay(seed, run, elapsedMs = Infinity) {
   if (
     !run ||
-    run.version !== HS.VERSION ||
+    (run.version !== 1 && run.version !== HS.VERSION) ||
     !Number.isInteger(run.frames) ||
     run.frames < 0 ||
     run.frames > HS.MAX_TICKS ||
@@ -215,7 +220,7 @@ export function hoopReplay(seed, run, elapsedMs = Infinity) {
     if (!Number.isInteger(t) || t <= last || t < 0 || t >= run.frames) return null;
     last = t;
   }
-  const game = hoopCourse(seed);
+  const game = hoopCourse(seed, run.version);
   let i = 0;
   for (let f = 0; f < run.frames; f++) {
     if (run.taps[i] === f) {

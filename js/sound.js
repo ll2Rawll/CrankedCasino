@@ -1,6 +1,6 @@
-// Tiny Web Audio synth. Every sound is generated on the fly, so there are no audio files.
+// Shared Web Audio mixer for synthesized cues and game samples.
 
-import { storage } from './util.js?v=49f4b8e6959a';
+import { storage } from './util.js?v=b73b161632da';
 
 let ctx = null;
 let master = null;
@@ -40,6 +40,29 @@ export function setSound(on) {
     engine.stop();
     roll.stop();
   } else ac();
+}
+
+// Decoding ahead of play keeps the first bounce off the input path, even on iOS.
+export async function decodeSample(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Audio download failed');
+  const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const decoder = new Offline(1, 1, 24000);
+  return decoder.decodeAudioData(await response.arrayBuffer());
+}
+
+export function playSample(buffer, offset, duration, volume, rate = 1) {
+  if (!enabled) return;
+  const context = ac();
+  if (!context) return;
+  const voice = context.createBufferSource();
+  const gain = context.createGain();
+  voice.buffer = buffer;
+  voice.playbackRate.value = rate;
+  gain.gain.value = volume;
+  voice.connect(gain).connect(master);
+  voice.onended = () => { voice.disconnect(); gain.disconnect(); };
+  voice.start(0, offset, duration);
 }
 
 export function tone({ freq = 440, type = 'sine', dur = 0.15, gain = 0.2, attack = 0.004, slideTo, delay = 0, detune = 0 }) {

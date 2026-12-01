@@ -7,12 +7,12 @@
 //
 // duelPanel() is the list beside the game; the game asks it to start (post/accept) and hands it
 // the finished run. It never touches the game's canvas.
-import { engine, errorText, MODE } from '../engine.js?v=49f4b8e6959a';
-import { store } from '../store.js?v=49f4b8e6959a';
-import { tryBet, serverRefused, toast } from '../ui.js?v=49f4b8e6959a';
-import { needAccount } from '../account.js?v=49f4b8e6959a';
-import { esc, fmt } from '../util.js?v=49f4b8e6959a';
-import { sfx } from '../sound.js?v=49f4b8e6959a';
+import { engine, errorText, MODE } from '../engine.js?v=b73b161632da';
+import { store } from '../store.js?v=b73b161632da';
+import { tryBet, serverRefused, toast } from '../ui.js?v=b73b161632da';
+import { needAccount } from '../account.js?v=b73b161632da';
+import { esc, fmt } from '../util.js?v=b73b161632da';
+import { sfx } from '../sound.js?v=b73b161632da';
 
 const POLL_MS = 9000;
 const ago = (ms) => {
@@ -42,7 +42,7 @@ export function duelOutcome(d, unit) {
  * onStart({ duel, ticket, role }) begins the run on duel.seed (role 'host' or 'guest');
  * canStart() says whether the game is free to start one.
  */
-export function duelPanel({ game, bet, unit, onStart, canStart = () => true, label = 'run' }) {
+export function duelPanel({ game, roomGame = game, bet, unit, onStart, canStart = () => true, label = 'run' }) {
   const el = document.createElement('section');
   el.className = 'duels';
   el.setAttribute('aria-label', '1v1 challenges');
@@ -107,7 +107,7 @@ export function duelPanel({ game, bet, unit, onStart, canStart = () => true, lab
     clearTimeout(timer);
     if (destroyed) return;
     if (online && store.signedIn) {
-      const r = await engine.duelList(game);
+      const r = await engine.duelList(roomGame);
       if (destroyed) return;
       if (!r?.ok && r?.error !== 'auth') failure = errorText(r, 'Challenges are unavailable right now.');
       if (r?.ok) {
@@ -147,7 +147,7 @@ export function duelPanel({ game, bet, unit, onStart, canStart = () => true, lab
     if (!t) return;
     busy = true;
     render();
-    const r = target ? await engine.duelJoin(target, t.amount) : await engine.duelCreate(game, t.amount);
+    const r = target ? await engine.duelJoin(target, t.amount) : await engine.duelCreate(roomGame, t.amount);
     busy = false;
     if (!r?.ok) {
       serverRefused(t, r, bet);
@@ -160,7 +160,7 @@ export function duelPanel({ game, bet, unit, onStart, canStart = () => true, lab
     render();
     if (destroyed) {
       // The page went away while the server answered: the run is given up (score 0).
-      finish({ duel: r.duel, ticket: t }, game === 'rooster' ? { moves: [], end_ms: 0 } : game === 'hoop' ? { version: 1, taps: [], frames: 0 } : { start: 0, flaps: [], frames: 0 });
+      finish({ duel: r.duel, ticket: t }, game === 'rooster' ? { moves: [], end_ms: 0 } : game === 'hoop' ? { version: r.duel.game === 'hoop2' ? 2 : 1, taps: [], frames: 0 } : { start: 0, flaps: [], frames: 0 });
       return;
     }
     onStart({ duel: r.duel, ticket: t, role: target ? 'guest' : 'host' });

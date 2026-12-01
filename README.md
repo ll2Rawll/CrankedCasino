@@ -25,7 +25,7 @@ The server decides every card, spin, bounce and crash with a cryptographic rando
 - **Accounts:** a username and password. They are remembered on each device, so players only log in again on a new browser.
 - **Cashier:** watch an ad for +1,000 chips (two minutes apart, 20 a day), and **promo codes** that work once per account. There's no daily bonus or refill, and new players start with 1,000 chips.
 - **Live leaderboard** and a profile with per-game stats.
-- **Look and feel:** synthesized sound effects (no audio files), a daylight theme and reduced-motion support. It also installs to your phone's home screen.
+- **Look and feel:** original synthesized and sampled sound effects, a daylight theme and reduced-motion support. It also installs to your phone's home screen.
 
 > Chips are pretend. Nothing can be bought, won or withdrawn.
 
@@ -197,7 +197,7 @@ Open `#/hoop` from the lobby. Free play needs no account; online 1v1 uses the ex
 
 The fixed portrait court uses original artwork and a 64-orientation lit ball atlas. Physics runs at 120 Hz in integer units with two collision substeps. Rendering, sound, particles and UI cannot alter the game result. Touch gestures are locked only in the active game view; menus can scroll. Pausing/backgrounding freezes simulation. An interruption over 250 ms pauses rather than dropping simulation time or fast-forwarding the ball.
 
-`supabase/hoop-shoot.sql` is the additive upgrade for existing projects. It adds private replay validation, the public read-only `cc_hoop_info` capability check, and Hoop Shoot to the existing authenticated challenge APIs. The full schema and multiplayer upgrade also include it. Deploy SQL before the frontend. Keep replay version 1 unchanged once deployed: a future physics change needs a new version so already-posted challenges stay reproducible. Results awaiting confirmation are retained per account on the device and retried after reconnect/reload; settlement is idempotent.
+`supabase/hoop-shoot.sql` is the additive upgrade for existing projects. It adds private replay validation, the public read-only `cc_hoop_info` capability check, and Hoop Shoot to the existing authenticated challenge APIs. The full schema and multiplayer upgrade also include it. Deploy SQL before the frontend. New Hoop Shoot rooms use version 2, with 15% less horizontal push per tap and a 55-unit rim span. Older rooms retain version 1 for both players. Results awaiting confirmation are retained per account on the device and retried after reconnect/reload; settlement is idempotent.
 
 Development checks (browser scripts use `playwright-core`, `NODE_PATH` if installed outside this checkout, `CHROMIUM` for its executable, and `BROWSER=webkit` for WebKit):
 
@@ -211,4 +211,4 @@ BASE=http://localhost:3000/ node tools/test-hoop-perf.mjs
 
 The model suite covers 10,000 collision scenarios, 1,000 seeded layouts and 100 complete replay runs. Database tests compare complete browser/server states and check authentication, hidden scores, unequal stakes, payout retries, ties and expiry. Browser tests exercise real touch flows, clean shots, pause/resume, zoom suppression, restarts and multiple viewports. The two-client suite deliberately loses a settlement response after the database commits, then verifies recovery without a duplicate payout. Performance measurements are Cloud browser measurements; physical iPhone Safari touch latency and thermal behavior still need device verification.
 
-Artwork: `assets/hoop/court.webp` and `assets/img/card-hoop.webp` were generated for this game. `python tools/bake-hoop-ball.py` reproduces the ball atlas (Pillow and NumPy). `node tools/stamp-versions.mjs` must run after edits to keep shared account/store modules on one version.
+Artwork: `assets/hoop/court.webp` and `assets/img/card-hoop.webp` were generated for this game. `python tools/bake-hoop-ball.py` reproduces the ball atlas (Pillow and NumPy). `python tools/bake-hoop-sounds.py` bakes the court audio (NumPy and SciPy). `node tools/stamp-versions.mjs` must run after edits to keep shared account/store modules on one version.

@@ -120,6 +120,8 @@ try {
   const row = g.locator('.duel-row').filter({ hasText: host.name });
   await row.locator('[data-accept]').tap();
   await g.locator('.hs[data-phase="ready"]').waitFor();
+  assert.equal(room.game, 'hoop2');
+  assert.equal((await state(g)).version, 2);
   assert.equal((await state(g)).seed, room.seed);
   dropGuestFinish = true;
   await g.locator('[data-pause]').tap();

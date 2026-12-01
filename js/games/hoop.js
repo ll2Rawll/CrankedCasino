@@ -1,15 +1,15 @@
-import { HS, hoopCourse } from './hoop-course.js?v=49f4b8e6959a';
-import { HoopRenderer, loadHoopArt } from './hoop-renderer.js?v=49f4b8e6959a';
-import { icon } from '../icons.js?v=49f4b8e6959a';
-import { engine, MODE } from '../engine.js?v=49f4b8e6959a';
-import { store, on } from '../store.js?v=49f4b8e6959a';
-import { betInput, modal, toast } from '../ui.js?v=49f4b8e6959a';
-import { storage, reducedMotion, fmt } from '../util.js?v=49f4b8e6959a';
-import { soundOn, setSound, unlockAudio, tone, noise } from '../sound.js?v=49f4b8e6959a';
-import { duelPanel, duelOutcome } from './duels.js?v=49f4b8e6959a';
+import { HS, hoopCourse } from './hoop-course.js?v=b73b161632da';
+import { HoopRenderer, loadHoopArt } from './hoop-renderer.js?v=b73b161632da';
+import { icon } from '../icons.js?v=b73b161632da';
+import { engine, MODE } from '../engine.js?v=b73b161632da';
+import { store, on } from '../store.js?v=b73b161632da';
+import { betInput, modal, toast } from '../ui.js?v=b73b161632da';
+import { storage, reducedMotion, fmt } from '../util.js?v=b73b161632da';
+import { soundOn, setSound, unlockAudio, tone, noise, decodeSample, playSample } from '../sound.js?v=b73b161632da';
+import { duelPanel, duelOutcome } from './duels.js?v=b73b161632da';
 
 const STEP = 1000 / HS.FPS;
-const EMPTY = { version: 1, frames: 0, taps: [] };
+const emptyRun = (version = 1) => ({ version, frames: 0, taps: [] });
 const pauseIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 const DIGITS = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
 const segPaths = {
@@ -25,7 +25,37 @@ const digit = () =>
   `<svg viewBox="-3 0 31 58" aria-hidden="true">${Object.entries(segPaths)
     .map(([s, p]) => `<polygon data-seg="${s}" points="${p}"/>`)
     .join('')}</svg>`;
+// Half-second slots match the baked WAV. Pitch variation changes only the sound.
+const cues = {
+  tap: [0, 0.27],
+  floor: [1, 0.8],
+  board: [2, 0.68],
+  rim: [3, 0.62],
+  basket: [4, 0.83],
+  clean: [5, 0.91],
+  last: [6, 0.26],
+  over: [7, 0.39],
+};
+let samples, loadingSamples;
+function prepareSounds() {
+  loadingSamples ??= decodeSample(new URL('../../assets/hoop/court-sounds.wav?v=f6c40f99dae3', import.meta.url))
+    .then((buffer) => {
+      samples = buffer;
+    })
+    .catch(() => {
+      loadingSamples = null;
+    });
+}
 function sound(e) {
+  const cue = cues[e.clean ? 'clean' : e.type];
+  if (samples && cue) {
+    const force = e.force ?? 1;
+    const volume = cue[1] * (0.12 + 0.88 * Math.sqrt(force));
+    const rate = e.type === 'last' || e.type === 'over' ? 1 : 0.95 + Math.random() * 0.08 + force * 0.025;
+    playSample(samples, cue[0] * 0.5, 0.5, volume, rate);
+    return;
+  }
+  // Immediate synthesized fallback while an asset is loading or unavailable.
   if (e.type === 'tap') {
     tone({ freq: 135, slideTo: 80, type: 'sine', gain: 0.09, dur: 0.055 });
   }
@@ -121,14 +151,16 @@ export default {
     $('[data-bet]').append(bet.el);
     const duels = duelPanel({
       game: 'hoop',
+      roomGame: 'hoop2',
       bet,
       unit: 'points',
       label: 'shoot',
       canStart: () => ready && onlineReady && !active && !settling && phase === 'title',
       onStart: (run) => {
         active = run;
-        storage.set(activeKey(), { id: run.duel.id });
-        begin(run.duel.seed);
+        const version = run.duel.game === 'hoop2' ? 2 : 1;
+        storage.set(activeKey(), { id: run.duel.id, version });
+        begin(run.duel.seed, version);
       },
     });
     $('[data-duels]').append(duels.el);
@@ -211,9 +243,9 @@ export default {
     }
     const observer = new ResizeObserver(resize);
     observer.observe(field);
-    function begin(seed) {
+    function begin(seed, version = HS.VERSION) {
       if (!ready) return;
-      game = hoopCourse(seed ?? (crypto.getRandomValues(new Uint32Array(1))[0] % 2147483646) + 1);
+      game = hoopCourse(seed ?? (crypto.getRandomValues(new Uint32Array(1))[0] % 2147483646) + 1, version);
       renderer.reset();
       scoreShown = -1;
       clockShown = '';
@@ -298,7 +330,7 @@ export default {
       const saved = storage.get(pendingKey(), null),
         abandoned = storage.get(activeKey(), null);
       if (!saved && !abandoned) return;
-      const r = await engine.duelFinish((saved || abandoned).id, saved ? saved.run : EMPTY);
+      const r = await engine.duelFinish((saved || abandoned).id, saved ? saved.run : emptyRun(abandoned.version));
       if (r?.ok) {
         storage.remove(saved ? pendingKey() : activeKey());
         pending = null;
@@ -399,7 +431,7 @@ export default {
       }
       const r = await engine.hoopInfo();
       if (dead) return;
-      onlineReady = !!r?.ok && r.version === 1;
+      onlineReady = !!r?.ok && r.versions?.includes(HS.VERSION);
       $('[data-connection]').hidden = onlineReady;
       if (!onlineReady)
         $('[data-connection]').textContent =
@@ -500,6 +532,7 @@ export default {
       }
     }
     field.tabIndex = -1;
+    prepareSounds();
     load();
     raf = requestAnimationFrame(frame);
     const inspect = () => ({
@@ -523,7 +556,7 @@ export default {
         const run = active;
         active = null;
         storage.remove(activeKey());
-        duels.finish(run, EMPTY);
+        duels.finish(run, emptyRun(game.state.version));
       }
       duels.destroy();
       document.documentElement.classList.remove('hoop-open');

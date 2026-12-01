@@ -1,7 +1,7 @@
 // Raster caches for the stationary ground and cast shadows.
 // All destinations in this module are expressed in backing pixels.
-import { RR } from '../math.js?v=49f4b8e6959a';
-import { plane } from './rooster-models.js?v=49f4b8e6959a';
+import { RR } from '../math.js?v=b73b161632da';
+import { plane } from './rooster-models.js?v=b73b161632da';
 
 const grass = ['#98af49', '#94ab47', '#a0b451'];
 const asphalt = ['#505961', '#586269'];

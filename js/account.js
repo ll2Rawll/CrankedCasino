@@ -1,12 +1,12 @@
 // Accounts: pick a username + password once, then play from any browser.
 // The session is remembered on this device, so players only log in again on a new one.
 
-import { h, esc, fmt, storage } from './util.js?v=49f4b8e6959a';
-import { icon } from './icons.js?v=49f4b8e6959a';
-import { engine, MODE } from './engine.js?v=49f4b8e6959a';
-import { store } from './store.js?v=49f4b8e6959a';
-import { sfx } from './sound.js?v=49f4b8e6959a';
-import { toast } from './ui.js?v=49f4b8e6959a';
+import { h, esc, fmt, storage } from './util.js?v=b73b161632da';
+import { icon } from './icons.js?v=b73b161632da';
+import { engine, MODE } from './engine.js?v=b73b161632da';
+import { store } from './store.js?v=b73b161632da';
+import { sfx } from './sound.js?v=b73b161632da';
+import { toast } from './ui.js?v=b73b161632da';
 
 const USER_RE = /^[A-Za-z0-9_]{3,16}$/;
 
@@ -180,7 +180,7 @@ export function openAccount({ mode = 'signup', reason = '' } = {}) {
     store.load(r.me);
     sfx.jackpot();
     close(true);
-    import('./fx.js?v=49f4b8e6959a').then(({ coinRain }) => coinRain(mode === 'signup' ? 110 : 40));
+    import('./fx.js?v=b73b161632da').then(({ coinRain }) => coinRain(mode === 'signup' ? 110 : 40));
     if (mode === 'signup') toast(`Welcome, ${r.me.username}! ${fmt(r.me.balance).replace(/\.00$/, '')} chips are on the house.`, { type: 'win', iconName: 'sparkle', timeout: 4600 });
     else toast(`Welcome back, ${r.me.username}. Your stack: ${fmt(r.me.balance)}.`, { type: 'win', iconName: 'coins', timeout: 4200 });
   });
