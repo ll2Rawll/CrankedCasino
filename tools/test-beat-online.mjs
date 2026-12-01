@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { resolve, join } from 'node:path';
-import { chartFor } from '../supabase/functions/beat-score/charts.js';
+import { chartFor } from '../supabase/functions/beat-score/charts-v2.js';
 const { chromium, webkit } = createRequire(import.meta.url)('playwright-core');
 const db = process.env.MULTIPLAYER_DB;
 assert(db, 'Set MULTIPLAYER_DB to a disposable database container.');
@@ -117,6 +117,7 @@ async function client(who) {
   await p.clock.install();
   await p.goto('https://beat.test/#/beat');
   await p.locator('[data-act=play]:not([disabled])').waitFor({ timeout: 45000 });
+  await p.locator('[data-level=chill]').click();
   await p.clock.pauseAt(new Date(await p.evaluate(() => Date.now() + 100)));
   return { p, ctx, token: a.token, name };
 }
@@ -174,7 +175,7 @@ try {
   }
   const pending = await host.p.evaluate((name) => localStorage.getItem('cc:beat:pending:' + name), host.name);
   assert.equal(pending, null);
-  const list = await rpc('cc_duel_list', { p_token: host.token, p_game: 'beat-garden-chill' }),
+  const list = await rpc('cc_duel_list', { p_token: host.token, p_game: 'beat-v2-garden-chill' }),
     duel = list.mine.find((d) => d.state === 'open');
   assert(duel.host_score > 0);
   assert.equal(duel.host_bet, 12.5);
@@ -213,7 +214,7 @@ try {
   await guest.p.clock.fastForward(94000);
   await guest.p.locator('[data-panel=over]').waitFor();
   await guest.p.waitForFunction(() => document.querySelector('[data-result-status]').textContent.includes('verified'));
-  const info = await rpc('cc_beat_info', { p_token: guest.token });
+  const info = await rpc('cc_beat_info_v2', { p_token: guest.token });
   assert(info.leaderboard.some((x) => x.username === guest.name));
   assert.equal(info.bests[info.chart].plays, 1);
   // An expired solo ticket must not permanently block future ranked sessions.

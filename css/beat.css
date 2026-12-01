@@ -852,7 +852,7 @@ html.beat-open body {
   box-shadow: 0 0 12px #ffe9a620;
 }
 
-/* Quiet, song-specific color fields; all the detail belongs to play objects. */
+/* Song-specific color fields support the abstract lighting behind play objects. */
 .bb[data-world='chrome'] {
   background: radial-gradient(ellipse at 50% 40%, #403039, #171623 75%);
 }
@@ -924,4 +924,19 @@ html.beat-open body {
   .bb-desktop-hint {
     display: inline;
   }
+}
+
+/* The light stage stays behind the note canvas, with no extra paint-time filters. */
+.bb-aura {
+  position: absolute;
+  left: 50%;
+  top: 35.7%;
+  pointer-events: none;
+  background-size: 100% 100%;
+  transform: translate(-50%, -50%);
+  opacity: 0.38;
+  will-change: transform, opacity;
+  transition:
+    transform 64ms linear,
+    opacity 100ms linear;
 }

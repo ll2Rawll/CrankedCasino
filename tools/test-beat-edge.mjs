@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { beatRun } from '../supabase/functions/beat-score/rules.js';
+import { beatRun } from '../supabase/functions/beat-score/rules-v2.js';
 let handler,
   done = false,
   commits = 0,
@@ -18,11 +18,11 @@ globalThis.fetch = async (url, opts) => {
     name = url.split('/').pop();
   if (body.p_token !== 'player') return Response.json({ ok: false, error: 'auth' });
   if (name === 'cc_duel_get')
-    return Response.json({ ok: true, duel: { game: 'beat-garden-chill', seat: 0, seed: done ? null : 123 } });
+    return Response.json({ ok: true, duel: { game: 'beat-v2-garden-chill', seat: 0, seed: done ? null : 123 } });
   if (name === 'cc_beat_ticket')
     return Response.json({
       ok: true,
-      chart: 'garden-chill',
+      chart: 'v2-garden-chill',
       elapsed: 10000,
       result: done ? { score: g.state.score } : null,
     });
@@ -50,7 +50,7 @@ for (const action of ['duel', 'solo']) {
   assert.equal((await post({ ...base, action, p_token: 'wrong' })).error, 'auth');
   for (const p_run of [
     { ...g.run(), track: 'sugar' },
-    { ...g.run(), version: 2 },
+    { ...g.run(), version: 99 },
     { ...g.run(), endMs: -1 },
     { ...g.run(), inputs: Array(6001).fill([0, 0, 0]) },
   ])

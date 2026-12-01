@@ -7,7 +7,7 @@
 //
 // Calls run one at a time, in order, so balance updates always arrive in sequence.
 
-import { CONFIG } from './config.js?v=8fc532d07ec4';
+import { CONFIG } from './config.js?v=deccc945738e';
 
 const url = String(CONFIG.supabaseUrl || '').trim().replace(/\/+$/, '');
 const key = String(CONFIG.supabaseKey || '').trim();
@@ -37,7 +37,7 @@ const emit = (type, data) => listeners.forEach((fn) => fn(type, data));
 let localApi = null;
 async function rpc(fn, args) {
   if (MODE === 'device') {
-    localApi ||= await import('./engine-local.js?v=8fc532d07ec4');
+    localApi ||= await import('./engine-local.js?v=deccc945738e');
     return localApi.call(fn, args);
   }
   const headers = { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' };
@@ -163,7 +163,7 @@ export const engine = {
 
   // ---------------------------------------------------------------- multiplayer (server only)
   // 1v1 challenges for 'rooster' and 'flight'; a run is {moves, end_ms} or {start, flaps, frames}.
-  beatInfo: () => call('beatInfo', { action: 'info' }, { queue: false }),
+  beatInfo: (version = 1) => call('beatInfo', { action: 'info', version }, { queue: false }),
   beatBegin: (chart, kind, id) => call('cc_beat_begin', { p_chart: chart, p_kind: kind, p_request_id: id }),
   beatSolo: (id, run) => call('beatSolo', { action: 'solo', p_id: id, p_run: run }),
   beatFinish: (id, run) => call('beatFinish', { action: 'duel', p_id: id, p_run: run }),

@@ -6,4 +6,4 @@ export {
   HZ,
   MAX_TICKS,
   MAX_POINTS,
-} from '../../supabase/functions/pulse-score/rules.js?v=8fc532d07ec4';
+} from '../../supabase/functions/pulse-score/rules.js?v=deccc945738e';

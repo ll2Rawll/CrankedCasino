@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 const { chromium, webkit } = createRequire(import.meta.url)('playwright-core');
 const type = process.env.BROWSER === 'webkit' ? webkit : chromium;
 const root = resolve(new URL('../assets/beat/', import.meta.url).pathname);
-const manifest = JSON.parse(await readFile(resolve(root, 'tracks.json'), 'utf8'));
+const manifest = JSON.parse(await readFile(resolve(root, 'tracks-v2.json'), 'utf8'));
 const browser = await type.launch(
   type === chromium ? { executablePath: process.env.CHROMIUM || '/usr/bin/chromium' } : {},
 );
@@ -86,13 +86,18 @@ try {
       assert.equal(measured.rate, 48000);
       assert.equal(Math.round(measured.duration * song.sampleRate), song.sampleFrames);
       assert(measured.correlation > 0.9);
-      assert(Math.abs(measured.lag) <= 2, 'first downbeat within two samples of canonical grid');
+      // Lossy Opus can change the best waveform correlation by a few samples;
+      // require <0.17 ms alignment, and exact lossless timing, rather than phase identity.
+      assert(
+        Math.abs(measured.lag) <= (asset.includes('.opus') ? 8 : 2),
+        'decoded downbeat stays on the canonical grid',
+      );
     }
   }
-  const map = JSON.parse(await readFile(resolve(root, 'cue-map.json'), 'utf8'));
+  const map = JSON.parse(await readFile(resolve(root, 'cue-map-v2.json'), 'utf8'));
   const decoded = await p.evaluate(async () => {
     const ctx = new OfflineAudioContext(1, 1, 48000);
-    const b = await ctx.decodeAudioData(await (await fetch('/sfx.flac')).arrayBuffer());
+    const b = await ctx.decodeAudioData(await (await fetch('/sfx-v2.flac')).arrayBuffer());
     return Array.from(b.getChannelData(0), (x) => Math.round(x * 30000));
   });
   for (const [name, variants] of Object.entries(map)) {

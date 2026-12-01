@@ -62,3 +62,17 @@ sql("update cc.beat_sessions set day=day-1,started_at=clock_timestamp()-interval
 assert rpc('cc_beat_verified',h,id3,80000,{**result,'score':999999},role='service_role')['ok']
 assert any(x['score']==123456 for x in rpc('cc_beat_info',h)['leaderboard'])
 print('SQL passed: asymmetric stakes, privacy, concurrent settlement, service-only verification, wall clock, daily identity, idempotent start/finish, RLS and account-isolated records.')
+# Versions have separate daily charts/rows while legacy clients keep their protocol.
+newinfo=rpc('cc_beat_info_v2',h);newchart=newinfo['chart']
+assert newinfo['version']==2 and newchart=='v2-'+chart
+assert rpc('cc_beat_info',h)['version']==1
+assert not any(x['score']==123456 for x in newinfo['leaderboard'])
+id4=str(uuid.uuid4());assert rpc('cc_beat_begin',h,newchart,'daily',id4)['ok']
+sql("update cc.beat_sessions set started_at=clock_timestamp()-interval '100 seconds' where id="+lit(id4)+';')
+assert rpc('cc_beat_verified',h,id4,80000,{**result,'score':456789},role='service_role')['ok']
+assert any(x['score']==456789 for x in rpc('cc_beat_info_v2',h)['leaderboard'])
+assert any(x['score']==123456 for x in rpc('cc_beat_info',h)['leaderboard'])
+assert rpc('cc_beat_info_v2',h)['bests'][newchart]['plays']==1
+assert rpc('cc_duel_create',o,'beat-v2-garden-rush',1)['ok']
+assert rpc('cc_duel_create',o,'beat-v3-garden-rush',1)['error']=='bad_game'
+print('Versioned daily boards, independent bests, legacy clients and v2 battle routing passed.')

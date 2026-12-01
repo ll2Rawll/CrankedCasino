@@ -1,6 +1,6 @@
 // The casino uses opaque session tokens. The database authenticates each participant.
-import { replayBeat } from './rules.js';
-import { parseRoom } from './charts.js';
+import { replayBeat } from './rules-v2.js';
+import { parseRoom } from './charts-v2.js';
 const headers = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': 'apikey, authorization, content-type',
@@ -56,7 +56,11 @@ Deno.serve(async (req) => {
   if (!body || typeof body !== 'object') return reply(fail('bad_run'), 400);
   try {
     if (body.action === 'info')
-      return reply(await rpc('cc_beat_info', { p_token: typeof body.p_token === 'string' ? body.p_token : null }));
+      return reply(
+        await rpc(body.version === 2 ? 'cc_beat_info_v2' : 'cc_beat_info', {
+          p_token: typeof body.p_token === 'string' ? body.p_token : null,
+        }),
+      );
     const { p_token, p_id, p_run } = body;
     if (typeof p_token !== 'string' || p_token.length > 256) return reply(fail('auth'));
     if (typeof p_id !== 'string' || !/^[a-f\d]{8}(-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(p_id))

@@ -1,12 +1,12 @@
 begin;
 alter table cc.duels drop constraint if exists duels_game_check;
-alter table cc.duels add constraint duels_game_check check(game in ('rooster','flight','hoop','hoop2','pulse') or game ~ '^beat-(garden|chrome|sugar)-(chill|groove|rush)$');
+alter table cc.duels add constraint duels_game_check check(game in ('rooster','flight','hoop','hoop2','pulse') or game ~ '^beat-(v2-)?(garden|chrome|sugar)-(chill|groove|rush)$');
 create or replace function public.cc_duel_create(p_token text, p_game text, p_bet numeric) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare v_pid uuid := cc.auth(p_token); v_p cc.players; d cc.duels; v_n integer;
 begin
   if v_pid is null then return cc.err('auth'); end if;
-  if p_game is null or (p_game not in ('rooster', 'flight', 'hoop', 'hoop2','pulse') and p_game !~ '^beat-(garden|chrome|sugar)-(chill|groove|rush)$') then return cc.err('bad_game'); end if;
+  if p_game is null or (p_game not in ('rooster', 'flight', 'hoop', 'hoop2','pulse') and p_game !~ '^beat-(v2-)?(garden|chrome|sugar)-(chill|groove|rush)$') then return cc.err('bad_game'); end if;
   if not cc.valid_bet(p_bet) then return cc.err('bad_bet'); end if;
   select * into v_p from cc.players where id = v_pid for update;
   select count(*) into v_n from cc.duels where host_id = v_pid and state in ('hosting', 'open');
@@ -67,7 +67,7 @@ declare pid uuid:=cc.auth(p_token); d cc.duels; elapsed bigint; accepted boolean
 begin
  if pid is null then return cc.err('auth'); end if;
  d:=cc.duel_sweep(p_id);
- if d.id is null or pid not in (d.host_id,coalesce(d.guest_id,d.host_id)) or d.game !~ '^beat-(garden|chrome|sugar)-(chill|groove|rush)$' then return cc.err('duel_missing'); end if;
+ if d.id is null or pid not in (d.host_id,coalesce(d.guest_id,d.host_id)) or d.game !~ '^beat-(v2-)?(garden|chrome|sugar)-(chill|groove|rush)$' then return cc.err('duel_missing'); end if;
  if p_ms is null or p_ms not between 0 and 90000 or p_score is null or p_score not between 0 and 1000000 then return cc.err('bad_run'); end if;
  if d.host_id=pid and d.state='hosting' then
   elapsed:=floor(extract(epoch from(clock_timestamp()-d.host_started))*1000);

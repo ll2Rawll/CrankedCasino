@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { resolve, join } from 'node:path';
 import { writeFile, readFile } from 'node:fs/promises';
-import { chartFor } from '../supabase/functions/beat-score/charts.js';
+import { chartFor } from '../supabase/functions/beat-score/charts-v2.js';
 const { chromium, webkit } = createRequire(import.meta.url)('playwright-core');
 const desktop = process.env.DESKTOP === '1';
 const type = process.env.BROWSER === 'webkit' ? webkit : chromium,
@@ -30,7 +30,7 @@ try {
         contentType: 'text/javascript',
         body: "export const CONFIG={supabaseUrl:'',supabaseKey:'',ads:{}};",
       });
-    if (path === '/js/games/beat-renderer.js' && process.env.PROFILE) {
+    if (path === '/js/games/beat-renderer-v2.js' && process.env.PROFILE) {
       let source = await readFile(join(root, path), 'utf8');
       source = source.replace(
         'return { resize, setWorld, reset, event, draw };',
@@ -55,6 +55,9 @@ try {
     };
   });
   await p.goto('https://beat-real.test/#/beat');
+  if (process.env.DECOR === 'off') await p.addStyleTag({ content: '.bb-aura,.bb-light{display:none!important}' });
+  if (process.env.DECOR === 'light-off') await p.addStyleTag({ content: '.bb-light{display:none!important}' });
+  if (process.env.DECOR === 'halo-off') await p.addStyleTag({ content: '.bb-aura{display:none!important}' });
   await p.locator('[data-act=play]:not([disabled])').waitFor({ timeout: 45000 });
   await p.locator('[data-level=rush]').click();
   await p.locator('[data-act=play]').click();
@@ -126,6 +129,7 @@ try {
     errors.sort((a, b) => a - b);
     return {
       elapsedWall: performance.now() - entered,
+      ambientMotion: document.querySelector('.bb-scenery').dataset.motion,
       drawP95: window.renderTimes?.sort((a, b) => a - b)[Math.floor(window.renderTimes.length * 0.95)],
       contextState: ctx.state,
       contextTime: ctx.currentTime,
@@ -136,6 +140,8 @@ try {
       p95Frame: samples[Math.floor(samples.length * 0.95)],
       longFrames: samples.filter((x) => x > 34).length,
       inputP95: errors[Math.floor(errors.length * 0.95)],
+      inputMax: errors.at(-1),
+      maxFrame: samples.at(-1),
       accuracy: document.querySelector('[data-accuracy]').textContent,
       score: document.querySelector('[data-score]').textContent,
     };

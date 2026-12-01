@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { TRACKS, LEVELS, chartFor, dailyChart, parseRoom } from '../supabase/functions/beat-score/charts.js';
-import { beatRun, replayBeat } from '../supabase/functions/beat-score/rules.js';
+import { TRACKS, LEVELS, chartFor, dailyChart, parseRoom } from '../supabase/functions/beat-score/charts-v2.js';
+import { beatRun, replayBeat } from '../supabase/functions/beat-score/rules-v2.js';
 function perfectInputs(c) {
   return c.notes
     .flatMap((n) => [
@@ -26,7 +26,7 @@ for (const t of TRACKS)
       for (let i = 1; i < c.notes.length; i++)
         assert(c.notes[i].at !== c.notes[i - 1].at, 'Chill has no simultaneous notes');
     const run = {
-      version: 1,
+      version: 2,
       track: t.id,
       level: l.id,
       endMs: c.duration,
@@ -56,7 +56,7 @@ for (const t of TRACKS)
     const miss = replayBeat({ ...run, inputs: [] });
     assert.equal(miss.score, 0);
     assert.equal(miss.misses, c.notes.length);
-    assert.equal(replayBeat({ ...run, version: 2 }), null);
+    assert.equal(replayBeat({ ...run, version: 99 }), null);
     assert.equal(replayBeat(run, null, 5000), null);
     assert.equal(parseRoom('beat-' + c.id).id, c.id);
   }
@@ -89,7 +89,7 @@ assert(hold.state.notes[h.id].earned < 2);
 assert.equal(hold.state.misses > 0, true);
 assert.equal(
   replayBeat({
-    version: 1,
+    version: 2,
     track: 'garden',
     level: 'chill',
     reason: 'quit',

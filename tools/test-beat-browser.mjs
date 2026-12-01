@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
-import { chartFor } from '../supabase/functions/beat-score/charts.js';
+import { chartFor } from '../supabase/functions/beat-score/charts-v2.js';
 const { chromium, webkit } = createRequire(import.meta.url)('playwright-core');
 const kind = process.env.BROWSER || 'chromium',
   mobile = process.env.DESKTOP !== '1';
@@ -69,6 +69,11 @@ try {
   });
   await p.goto('https://beat.test/#/beat');
   await p.locator('[data-act=play]:not([disabled])').waitFor({ timeout: 45000 });
+  assert.equal(await p.locator('[data-level=groove]').getAttribute('aria-pressed'), 'true');
+  await p.waitForFunction(() =>
+    getComputedStyle(document.querySelector('.bb-aura')).backgroundImage.includes('data:image/svg+xml'),
+  );
+  await p.locator('[data-level=chill]').click();
   await p.clock.pauseAt(new Date(await p.evaluate(() => Date.now() + 100)));
   assert.equal(await p.locator('.bb-song').count(), 3);
   await p.screenshot({ path: out + '/title-' + kind + '-' + mobile + '.png' });
@@ -137,7 +142,7 @@ try {
   assert.match(await p.locator('[data-result-title]').innerText(), /personal best|bloom/i);
   await p.screenshot({ path: out + '/result-' + kind + '-' + mobile + '.png' });
   const progress = await p.evaluate(() => JSON.parse(localStorage.getItem('cc:beat:progress:guest')));
-  assert.equal(progress['garden-chill'].plays, 1);
+  assert.equal(progress['v2-garden-chill'].plays, 1);
   await p.locator('[data-panel=over] [data-act=menu]').click();
   await p.locator('[data-track=chrome]').click();
   await p.locator('[data-act=play]:not([disabled])').waitFor({ timeout: 45000 });

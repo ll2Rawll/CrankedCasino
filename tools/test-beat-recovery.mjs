@@ -18,7 +18,7 @@ try {
         contentType: 'text/javascript',
         body: "export const CONFIG={supabaseUrl:'',supabaseKey:'',ads:{}};",
       });
-    if (path.endsWith('bloom-current.opus') || (brokenChrome && /chrome-bounce\.(opus|flac)$/.test(path)))
+    if (path.endsWith('bloom-current-v2.opus') || (brokenChrome && /chrome-bounce-v2\.(opus|flac)$/.test(path)))
       return route.fulfill({ status: 503, body: 'test network interruption' });
     return route.fulfill({ path: join(root, path === '/' ? 'index.html' : path) });
   });
@@ -29,7 +29,7 @@ try {
   });
   await p.goto('https://beat-recover.test/#/beat');
   await p.locator('[data-act=play]:not([disabled])').waitFor({ timeout: 45000 });
-  assert(requests.some((x) => x.endsWith('bloom-current.flac')));
+  assert(requests.some((x) => x.endsWith('bloom-current-v2.flac')));
   await p.locator('.bb-heading [data-act=settings]').click();
   assert.equal(await p.locator('[data-setting=input]').inputValue(), '0');
   assert.match(await p.locator('[data-remap="0"]').textContent(), /D$/);

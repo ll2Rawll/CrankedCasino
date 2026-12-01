@@ -3,15 +3,15 @@
 // The server draws the winning pocket; the ball's flight is then solved so it
 // rolls, drops, rattles and comes to rest in exactly that pocket.
 
-import { h, fmt, round2, storage, reducedMotion, sleep, clamp, esc } from '../util.js?v=8fc532d07ec4';
-import { icon } from '../icons.js?v=8fc532d07ec4';
-import { store, BetError } from '../store.js?v=8fc532d07ec4';
-import { engine } from '../engine.js?v=8fc532d07ec4';
-import { needAccount } from '../account.js?v=8fc532d07ec4';
-import { randInt } from '../rng.js?v=8fc532d07ec4';
-import { sfx, roll, haptic } from '../sound.js?v=8fc532d07ec4';
-import { burstAt, coinRain, floatFrom, PALETTES } from '../fx.js?v=8fc532d07ec4';
-import { gameFrame, toast, betError, serverRefused, CHIP_VALUES, chipClass, chipLabel } from '../ui.js?v=8fc532d07ec4';
+import { h, fmt, round2, storage, reducedMotion, sleep, clamp, esc } from '../util.js?v=deccc945738e';
+import { icon } from '../icons.js?v=deccc945738e';
+import { store, BetError } from '../store.js?v=deccc945738e';
+import { engine } from '../engine.js?v=deccc945738e';
+import { needAccount } from '../account.js?v=deccc945738e';
+import { randInt } from '../rng.js?v=deccc945738e';
+import { sfx, roll, haptic } from '../sound.js?v=deccc945738e';
+import { burstAt, coinRain, floatFrom, PALETTES } from '../fx.js?v=deccc945738e';
+import { gameFrame, toast, betError, serverRefused, CHIP_VALUES, chipClass, chipLabel } from '../ui.js?v=deccc945738e';
 
 export const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
