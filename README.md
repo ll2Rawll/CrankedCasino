@@ -223,3 +223,40 @@ Open `#/pulse` for practice or asynchronous 1v1 challenges. Drag across a target
 The client and Edge Function import the same [version 1 rules](supabase/functions/pulse-score/rules.js). The [database upgrade](supabase/pulse-cut.sql) follows Hoop Shoot and is included in the full schema. For a new project, also deploy the `pulse-score` function from `supabase/functions/pulse-score/` with JWT verification disabled. It authenticates the casino's opaque session through the database and checks the player's seat before replaying their input. Only the server verifier can submit a derived score. The source artwork and audio bake scripts are under `tools/`. Sound sources are credited in [the audio notes](assets/pulse/audio-credits.md).
 
 Run the Pulse Cut course, Edge, browser, audio and performance scripts in `tools/test-pulse-*.mjs`. The Edge and online tests use Node 24. The two-player browser test uses `MULTIPLAYER_DB` and the PostgreSQL tests take a disposable casino container name.
+
+## Beat Bloom
+
+Open `#/beat` for the original two-lane rhythm game. Bloom Current (128 BPM), Chrome Bounce (96 BPM, swung), and Sugar Circuit (120 BPM) have Chill, Groove, and Rush charts. Touch either half of the stage, or use D/K and the arrow keys. Long notes stay held through their tails. Paired notes use both sides; Chill has no pairs. Every chart has a maximum score of 1,000,000. Timing and holds determine score; extra taps cost accuracy. Misses never stop a song.
+
+Free practice supports pause and a three-beat resume, including re-arming an active hold. Daily bloom chooses the same chart for everyone each UTC day. Asynchronous 1v1 matches the song, difficulty and rules version, keeps scores hidden, and uses the casino's existing independent virtual-chip stakes. Leaving or interrupting a ranked run submits the current score. Pending submissions retry idempotently after reconnecting. Expired solo tickets are retired without deleting local records or blocking new ranked runs. Completed runs save account records; Full Combo unlocks a prism trail, finishing all three songs unlocks an orbit sculpture, and All Perfect awards a diamond seal. These rewards do not alter scoring.
+
+The tuning room includes a twelve-click calibration exercise, separate input and visual offsets, keyboard remapping, and gentle effects. The browser's audio output clock controls judgment. Rendering, frame rate, decorative animation and screen size do not advance the song clock. During play the stage captures touch gestures without allowing double-tap zoom or page scrolling. Outside the stage, menus retain normal scrolling. Desktop play fills the window with wider lanes and correctly proportioned objects; the Fullscreen button or F hides browser chrome where supported.
+
+Implementation and reproduction:
+
+- `supabase/functions/beat-score/charts.js` and `rules.js`: the nine authored charts and shared replay/scoring rules. Preserve old versions when changing competitive charts.
+- `js/games/beat.js`, `beat-audio.js`, `beat-renderer.js`, and `css/beat.css`: controller, audio clock, renderer and responsive screens. The background is a quiet procedural color field that changes with the song. Gameplay uses baked 3D lighting, faceted glass notes, etched metal receivers, cached particle textures, a fixed judgment plane, at most 96 particles/12 ripples and a canvas DPR cap of 2. The dynamic canvas covers only the note area; the sculpture uses composited atlas layers. Idle movement, impact recoil, bloom transitions and hit bursts never pause the music clock. Only the selected song is decoded in memory.
+- `assets/beat/tracks.json`: original song metadata and actual musical accents. Opus is the compact primary format; lossless FLAC is a timing-identical decoder fallback. [Composition and source notes](assets/beat/audio.md) explain rebuilding the music and effects.
+- `tools/bake-beat-art.py` and `tools/pack-beat-art.py`: animated prop renders, mathematical color backgrounds and packed cover assets. The art does not require live 3D rendering.
+- Apply `supabase/beat-bloom.sql` after the existing schema; it is also included in `schema.sql` and `multiplayer.sql`. Deploy `supabase/functions/beat-score/{index.ts,rules.js,charts.js}` as `beat-score` with JWT verification disabled because its database calls authenticate the casino's opaque token. Verified-score functions are executable only by `service_role`. Sessions, rankings and records have RLS enabled and are not readable by public roles.
+- The account-reading RPCs are `VOLATILE`: `cc.auth` updates session activity, so PostgREST must not run them in a read-only transaction. Supabase's [SECURITY DEFINER advisory](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable) still flags the three intended public RPCs. Their token/ownership checks are tested; only the verifier may write derived results.
+- Run `node tools/stamp-versions.mjs` after edits and before browser integration tests. All imports must share the same build tag, otherwise two separate account/store instances can be loaded.
+
+Validation commands (Node 24, Playwright Core, Chromium/WebKit, and FFmpeg):
+
+```sh
+node tools/test-beat-rules.mjs
+node tools/test-beat-edge.mjs
+node tools/test-beat-audio.mjs
+node tools/test-beat-browser.mjs
+DESKTOP=1 node tools/test-beat-browser.mjs
+BROWSER=webkit node tools/test-beat-browser.mjs
+node tools/test-beat-recovery.mjs
+node tools/test-beat-realtime.mjs
+python3 tools/test-beat-postgres.py <disposable-postgres-container>
+MULTIPLAYER_DB=<disposable-postgres-container> node tools/test-beat-online.mjs
+```
+
+The tests cover all 1,478 notes across the nine charts; Perfect/Great/Good boundaries; hold tails; 30/60/120 Hz score parity; chords and repeat suppression; complete and interrupted runs; calibration; pause with a held note; two-finger input; previews; all stages; account-isolated records; denied storage; codec fallback; asset retry; real two-account settlement; duplicate and concurrent submissions; daily rollover; server clock bounds; malformed replay data; and SQL privileges. The real-time test uses an actual AudioContext and rAF with no virtual clock; run it without other CPU-heavy tasks. Its input metric measures test-scheduler timing error, not physical finger-to-sound latency. Desktop and mobile Chromium sustained approximately 60 fps in the release measurements. Cloud WebKit passed functional tests but missed the 60 fps rendering budget on this GPU-less runner; physical iPhone Safari performance remains unverified. The live deployment check exercises the actual Supabase REST and Edge routes with temporary accounts, then removes those accounts.
+
+Browser tests and WebKit emulation do not establish performance on a physical iPhone or its Bluetooth output. Replay validation establishes a legal input sequence and score, not that a human produced it; automated perfect input remains possible. The game uses virtual chips and the existing casino settlement rules.

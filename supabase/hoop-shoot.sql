@@ -111,7 +111,7 @@ $$;
 revoke all on function cc.hs_replay(bigint,jsonb,bigint) from public,anon,authenticated;
 
 alter table cc.duels drop constraint if exists duels_game_check;
-alter table cc.duels add constraint duels_game_check check (game in ('rooster','flight','hoop','hoop2','pulse'));
+alter table cc.duels add constraint duels_game_check check (game in ('rooster','flight','hoop','hoop2','pulse') or game ~ '^beat-(garden|chrome|sugar)-(chill|groove|rush)$');
 
 -- Public capability check is read-only and exposes no player data.
 create or replace function public.cc_hoop_info() returns jsonb

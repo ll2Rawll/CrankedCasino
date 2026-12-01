@@ -1,7 +1,7 @@
 begin;
 -- Install after hoop-shoot.sql. Only the replay verifier can submit a derived score.
 alter table cc.duels drop constraint if exists duels_game_check;
-alter table cc.duels add constraint duels_game_check check(game in ('rooster','flight','hoop','hoop2','pulse'));
+alter table cc.duels add constraint duels_game_check check(game in ('rooster','flight','hoop','hoop2','pulse') or game ~ '^beat-(garden|chrome|sugar)-(chill|groove|rush)$');
 create or replace function public.cc_pulse_info() returns jsonb language sql stable set search_path='' as $$
  select jsonb_build_object('ok',true,'version',1)
 $$;

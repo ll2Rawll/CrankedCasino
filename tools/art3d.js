@@ -2,8 +2,8 @@
 // Objects: mines (gem), plinko (pegs + ball), slots (gold 7), crash (rocket),
 // blackjack (cards + chips), roulette (wheel), logo (chrome C).
 
-import * as THREE from '../vendor/three.module.min.js?v=4969bcfbf285';
-import { toCreasedNormals } from '../vendor/BufferGeometryUtils.js?v=4969bcfbf285';
+import * as THREE from '../vendor/three.module.min.js?v=8fc532d07ec4';
+import { toCreasedNormals } from '../vendor/BufferGeometryUtils.js?v=8fc532d07ec4';
 
 const easeOutBack = (t) => {
   const c1 = 1.5;

@@ -1,4 +1,4 @@
-import { H } from './pulse-course.js?v=4969bcfbf285';
+import { H } from './pulse-course.js?v=8fc532d07ec4';
 
 export const clamp01 = (n) => Math.max(0, Math.min(1, n));
 export const outCubic = (n) => 1 - (1 - clamp01(n)) ** 3;

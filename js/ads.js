@@ -6,14 +6,14 @@
 // Either way the chips come from the server (cc_ad_reward), which enforces the
 // cooldown and the daily cap, so the button can't be farmed.
 
-import { CONFIG } from './config.js?v=4969bcfbf285';
-import { h, esc, fmt, loadScript } from './util.js?v=4969bcfbf285';
-import { icon } from './icons.js?v=4969bcfbf285';
-import { store, on } from './store.js?v=4969bcfbf285';
-import { engine, errorText } from './engine.js?v=4969bcfbf285';
-import { sfx, setSound, soundOn } from './sound.js?v=4969bcfbf285';
-import { toast } from './ui.js?v=4969bcfbf285';
-import { needAccount } from './account.js?v=4969bcfbf285';
+import { CONFIG } from './config.js?v=8fc532d07ec4';
+import { h, esc, fmt, loadScript } from './util.js?v=8fc532d07ec4';
+import { icon } from './icons.js?v=8fc532d07ec4';
+import { store, on } from './store.js?v=8fc532d07ec4';
+import { engine, errorText } from './engine.js?v=8fc532d07ec4';
+import { sfx, setSound, soundOn } from './sound.js?v=8fc532d07ec4';
+import { toast } from './ui.js?v=8fc532d07ec4';
+import { needAccount } from './account.js?v=8fc532d07ec4';
 
 const A = CONFIG.ads || {};
 const CLIENT = String(A.adsenseClient || '').trim();
@@ -253,7 +253,7 @@ export async function watchAdForChips(fromEl) {
     }
     store.sync(r);
     sfx.jackpot();
-    const { coinRain, burstAt, PALETTES } = await import('./fx.js?v=4969bcfbf285');
+    const { coinRain, burstAt, PALETTES } = await import('./fx.js?v=8fc532d07ec4');
     coinRain(90);
     if (fromEl?.isConnected) burstAt(fromEl, { count: 70, colors: PALETTES.gold, speed: [4, 13] });
     toast(`+${fmt(r.chips).replace(/\.00$/, '')} chips. Thanks for watching!`, { type: 'win', iconName: 'coins', timeout: 3800 });

@@ -7,7 +7,7 @@
 //
 // Calls run one at a time, in order, so balance updates always arrive in sequence.
 
-import { CONFIG } from './config.js?v=4969bcfbf285';
+import { CONFIG } from './config.js?v=8fc532d07ec4';
 
 const url = String(CONFIG.supabaseUrl || '').trim().replace(/\/+$/, '');
 const key = String(CONFIG.supabaseKey || '').trim();
@@ -37,7 +37,7 @@ const emit = (type, data) => listeners.forEach((fn) => fn(type, data));
 let localApi = null;
 async function rpc(fn, args) {
   if (MODE === 'device') {
-    localApi ||= await import('./engine-local.js?v=4969bcfbf285');
+    localApi ||= await import('./engine-local.js?v=8fc532d07ec4');
     return localApi.call(fn, args);
   }
   const headers = { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' };
@@ -47,7 +47,8 @@ async function rpc(fn, args) {
   const timer = setTimeout(() => ctrl.abort(), 15000);
   try {
     const pulseEndpoint = fn === 'pulseInfo' || fn === 'pulseFinish';
-    const endpoint = pulseEndpoint ? url + '/functions/v1/pulse-score' : `${url}/rest/v1/rpc/${fn}`;
+    const beatEndpoint = ['beatInfo', 'beatFinish', 'beatSolo'].includes(fn);
+    const endpoint = beatEndpoint ? url + '/functions/v1/beat-score' : pulseEndpoint ? url + '/functions/v1/pulse-score' : `${url}/rest/v1/rpc/${fn}`;
     const res = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(args), signal: ctrl.signal });
     const text = await res.text();
     let body = null;
@@ -162,6 +163,10 @@ export const engine = {
 
   // ---------------------------------------------------------------- multiplayer (server only)
   // 1v1 challenges for 'rooster' and 'flight'; a run is {moves, end_ms} or {start, flaps, frames}.
+  beatInfo: () => call('beatInfo', { action: 'info' }, { queue: false }),
+  beatBegin: (chart, kind, id) => call('cc_beat_begin', { p_chart: chart, p_kind: kind, p_request_id: id }),
+  beatSolo: (id, run) => call('beatSolo', { action: 'solo', p_id: id, p_run: run }),
+  beatFinish: (id, run) => call('beatFinish', { action: 'duel', p_id: id, p_run: run }),
   pulseInfo: () => call('pulseInfo', { action: 'info' }, { token: false, queue: false }),
   pulseFinish: (id, run) => call('pulseFinish', { p_id: id, p_run: run }),
   hoopInfo: () => call('cc_hoop_info', {}, { token: false, queue: false }),

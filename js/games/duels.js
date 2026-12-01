@@ -7,12 +7,12 @@
 //
 // duelPanel() is the list beside the game; the game asks it to start (post/accept) and hands it
 // the finished run. It never touches the game's canvas.
-import { engine, errorText, MODE } from '../engine.js?v=4969bcfbf285';
-import { store } from '../store.js?v=4969bcfbf285';
-import { tryBet, serverRefused, toast } from '../ui.js?v=4969bcfbf285';
-import { needAccount } from '../account.js?v=4969bcfbf285';
-import { esc, fmt } from '../util.js?v=4969bcfbf285';
-import { sfx } from '../sound.js?v=4969bcfbf285';
+import { engine, errorText, MODE } from '../engine.js?v=8fc532d07ec4';
+import { store } from '../store.js?v=8fc532d07ec4';
+import { tryBet, serverRefused, toast } from '../ui.js?v=8fc532d07ec4';
+import { needAccount } from '../account.js?v=8fc532d07ec4';
+import { esc, fmt } from '../util.js?v=8fc532d07ec4';
+import { sfx } from '../sound.js?v=8fc532d07ec4';
 
 const POLL_MS = 9000;
 const ago = (ms) => {
@@ -169,7 +169,7 @@ export function duelPanel({ game, roomGame = game, bet, unit, onStart, onAbandon
 
   /** Send a finished run. Resolves to the challenge as the server now sees it (or null). */
   async function finish(active, run) {
-    const r = await (game === 'pulse' ? engine.pulseFinish : engine.duelFinish)(active.duel.id, run);
+    const r = await (game === 'beat' ? engine.beatFinish : game === 'pulse' ? engine.pulseFinish : engine.duelFinish)(active.duel.id, run);
     if (!r?.ok) {
       store.cancel(active.ticket);
       if (r?.error !== 'auth') toast(errorText(r), { type: 'loss' });
@@ -207,6 +207,7 @@ export function duelPanel({ game, roomGame = game, bet, unit, onStart, onAbandon
 
   return {
     el,
+    get busy() { return busy; },
     refresh,
     finish,
     start,

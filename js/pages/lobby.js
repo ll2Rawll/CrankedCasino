@@ -1,16 +1,17 @@
 // Lobby: neon marquee sign, searchlights, a hand of holographic game cards,
 // the cashier (stack, ad rewards, promo ticket), recent action, accounts, FAQ.
 
-import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=4969bcfbf285';
-import { icon } from '../icons.js?v=4969bcfbf285';
-import { store, on } from '../store.js?v=4969bcfbf285';
-import { engine, MODE } from '../engine.js?v=4969bcfbf285';
-import { sfx } from '../sound.js?v=4969bcfbf285';
-import { promoTicket } from '../ui.js?v=4969bcfbf285';
-import { openAccount } from '../account.js?v=4969bcfbf285';
-import { adButton, banner } from '../ads.js?v=4969bcfbf285';
+import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=8fc532d07ec4';
+import { icon } from '../icons.js?v=8fc532d07ec4';
+import { store, on } from '../store.js?v=8fc532d07ec4';
+import { engine, MODE } from '../engine.js?v=8fc532d07ec4';
+import { sfx } from '../sound.js?v=8fc532d07ec4';
+import { promoTicket } from '../ui.js?v=8fc532d07ec4';
+import { openAccount } from '../account.js?v=8fc532d07ec4';
+import { adButton, banner } from '../ads.js?v=8fc532d07ec4';
 
 const GAMES = [
+  { id: 'beat', name: 'Beat Bloom', rank: 'A', suit: '♫', red: false, line: 'Two thumbs. A whole world of color.', tags: ['Rhythm arcade', 'Online 1v1'] },
   { id: 'pulse', name: 'Pulse Cut', rank: 'A', suit: '♦', red: true, line: 'Cut the line. Dodge the bomb.', tags: ['Swipe to slice', 'Online 1v1'] },
   { id: 'hoop', name: 'Hoop Shoot', rank: 'A', suit: '♠', red: false, line: 'One ball. Own the night.', tags: ['Tap to shoot', 'Online 1v1'] },
   { id: 'cases', name: 'Case Battles', rank: 'A', suit: '♦', red: true, line: 'Open cases. Pull rare items. Take the pot.', tags: ['3 rounds', 'Custom bets'] },
@@ -331,7 +332,7 @@ export default {
         ? rows
             .map(
               (r) => `<li style="--c:var(--${esc(r.g)})">
-                <span class="rg"><i></i>${esc(r.g === 'cases' ? 'case battles' : r.g === 'rooster' ? 'road rooster' : r.g === 'flight' ? 'night flight' : r.g === 'pulse' ? 'pulse cut' : r.g === 'hoop' ? 'hoop shoot' : r.g)}</span>
+                <span class="rg"><i></i>${esc(r.g === 'cases' ? 'case battles' : r.g === 'rooster' ? 'road rooster' : r.g === 'flight' ? 'night flight' : r.g === 'beat' ? 'beat bloom' : r.g === 'pulse' ? 'pulse cut' : r.g === 'hoop' ? 'hoop shoot' : r.g)}</span>
                 <span class="rm ${r.m >= 1 ? 'win-text' : 'dim'}">${fmtMult(r.m)}</span>
                 <span class="rp ${r.p > r.a ? 'win-text' : 'dim'}">${r.p > r.a ? signed(r.p - r.a) : r.p === r.a ? 'push' : '−' + fmt(r.a - r.p)}</span>
                 <span class="rt dim">${timeAgo(r.t)}</span>
