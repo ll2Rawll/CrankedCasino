@@ -1,8 +1,8 @@
-import { itemsForCase } from './cases-data.js?v=49c884ad093c';
-import { reducedMotion } from '../util.js?v=49c884ad093c';
-import { soundOn, setSound } from '../sound.js?v=49c884ad093c';
+import { itemsForCase } from './cases-data.js?v=0b64dfbfd667';
+import { reducedMotion } from '../util.js?v=0b64dfbfd667';
+import { soundOn, setSound } from '../sound.js?v=0b64dfbfd667';
 
-import { caseOpeningSound, previewItemSound } from './cases-audio.js?v=49c884ad093c';
+import { caseOpeningSound, previewItemSound } from './cases-audio.js?v=0b64dfbfd667';
 
 export const caseEffectMarkup = () => `<div class="case-ritual" aria-hidden="true"><b></b><b></b><b></b>${Array.from({length:12},(_,i)=>`<i style="--n:${i};--dx:${Math.cos(i*Math.PI/6)*90}px;--dy:${Math.sin(i*Math.PI/6)*65}px"></i>`).join('')}</div>`;
 

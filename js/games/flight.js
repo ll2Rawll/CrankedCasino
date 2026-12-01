@@ -11,16 +11,16 @@
 
 import {
   flightCourse, FPS, VIEW_W, VIEW_H, FLOOR, BIRD_X, BIRD_W, BIRD_H, GATE_W, GAP, medalFor,
-} from './flight-course.js?v=49c884ad093c';
-import { icon } from '../icons.js?v=49c884ad093c';
-import { engine, errorText } from '../engine.js?v=49c884ad093c';
-import { store, on } from '../store.js?v=49c884ad093c';
-import { betInput, tryBet, toast, serverRefused, segmented } from '../ui.js?v=49c884ad093c';
-import { NF_TARGETS, targetMult } from '../math.js?v=49c884ad093c';
-import { soundOn, setSound, sfx, unlockAudio } from '../sound.js?v=49c884ad093c';
-import { storage, reducedMotion, fmt, fmtFull, fmtMult, round2, esc } from '../util.js?v=49c884ad093c';
-import { countTo } from '../fx.js?v=49c884ad093c';
-import { duelPanel, duelOutcome } from './duels.js?v=49c884ad093c';
+} from './flight-course.js?v=0b64dfbfd667';
+import { icon } from '../icons.js?v=0b64dfbfd667';
+import { engine, errorText } from '../engine.js?v=0b64dfbfd667';
+import { store, on } from '../store.js?v=0b64dfbfd667';
+import { betInput, tryBet, toast, serverRefused, segmented } from '../ui.js?v=0b64dfbfd667';
+import { NF_TARGETS, targetMult } from '../math.js?v=0b64dfbfd667';
+import { soundOn, setSound, sfx, unlockAudio } from '../sound.js?v=0b64dfbfd667';
+import { storage, reducedMotion, fmt, fmtFull, fmtMult, round2, esc } from '../util.js?v=0b64dfbfd667';
+import { countTo } from '../fx.js?v=0b64dfbfd667';
+import { duelPanel, duelOutcome } from './duels.js?v=0b64dfbfd667';
 
 const BEST = 'cc:flight:best';
 const STEP = 1000 / FPS;

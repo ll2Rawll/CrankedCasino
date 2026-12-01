@@ -692,3 +692,207 @@ html.hoop-open body {
 .hs:is([data-phase='ready'], [data-phase='playing'], [data-phase='last']) {
   touch-action: none;
 }
+
+.hs-desktop,
+.hs-fullscreen {
+  display: none;
+}
+.hs button {
+  cursor: pointer;
+}
+.hs button:disabled {
+  cursor: default;
+}
+.hs kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 25px;
+  padding: 3px 7px;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.4;
+  border: 1px solid #b7ccdb55;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  background: #ffffff09;
+  color: #e4e8e5;
+}
+.hs.is-desktop {
+  background: #08131e;
+}
+.hs.is-desktop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #08131efc 10%, #08131ee8 39%, #08131e99 74%, #08131edc),
+    url('../assets/hoop/court.webp?v=8184673da9b5') center 48% / cover;
+  pointer-events: none;
+}
+.is-desktop .hs-stage {
+  left: var(--hs-court-center);
+  top: calc(50% + 24px);
+  border-radius: 12px;
+  outline: 1px solid #94acbd42;
+  box-shadow: 0 20px 60px #0009;
+  cursor: pointer;
+}
+.is-desktop .hs-nav {
+  top: 16px;
+  left: 24px;
+  right: 24px;
+  max-width: 1180px;
+}
+.is-desktop .hs-fullscreen {
+  display: inline-flex;
+}
+.is-desktop .hs-desktop {
+  display: flex;
+  position: absolute;
+  top: 86px;
+  bottom: 26px;
+  left: var(--hs-panel-left);
+  width: 340px;
+  flex-direction: column;
+  gap: 20px;
+  z-index: 7;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.is-desktop .hs-title {
+  position: static;
+  text-align: left;
+  padding: 16px 10px 10px;
+}
+.is-desktop .hs-title h1 {
+  font-size: 94px;
+  transform: rotate(-5deg);
+  margin: 24px 0 28px;
+}
+.is-desktop .hs-title p {
+  display: none;
+}
+.is-desktop .hs-score {
+  position: static;
+  text-align: left;
+  padding: 24px 8px 8px;
+}
+.is-desktop .hs-score b {
+  font-size: 112px;
+  transform-origin: left center;
+}
+.is-desktop .hs-score span {
+  font-size: 11px;
+}
+.is-desktop .hs-menu {
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: none;
+  gap: 15px;
+}
+.is-desktop .hs-record {
+  justify-content: flex-start;
+  display: flex;
+  margin: 0;
+  padding: 0 7px;
+}
+.is-desktop .hs-record b {
+  margin-left: auto;
+}
+.hs-desktop-stats {
+  display: flex;
+  gap: 45px;
+  padding: 20px 8px;
+  border-block: 1px solid #aac4d52b;
+}
+.hs-desktop-stats b,
+.hs-desktop-stats span {
+  display: block;
+}
+.hs-desktop-stats b {
+  color: #ffcf96;
+  font-size: 28px;
+  line-height: 1;
+}
+.hs-desktop-stats span {
+  color: #abbecb;
+  font-size: 12px;
+  margin-top: 8px;
+}
+.hs-desktop-actions .hs-play kbd {
+  color: #532918;
+  border-color: #9d482e66;
+  background: #fff2d72b;
+}
+.hs-desktop-actions .hs-play {
+  justify-content: space-between;
+}
+.hs-desktop-actions .hs-text-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px;
+}
+.hs-keyboard {
+  margin: auto 0 0;
+  padding: 17px 7px 0;
+  border-top: 1px solid #aac4d52b;
+  display: grid;
+  gap: 11px;
+  font-size: 12px;
+}
+.hs-keyboard > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hs-keyboard dt {
+  color: #a8bac6;
+}
+.hs-keyboard dd {
+  margin: 0;
+}
+.hs-keyboard dd span {
+  color: #a8bac6;
+  font-size: 11px;
+  margin-left: 5px;
+}
+.is-desktop .hs-online {
+  left: calc(var(--hs-court-center) - 210px);
+  right: auto;
+  width: 420px;
+  top: 86px;
+  bottom: 26px;
+}
+.is-desktop :is(.hs-pill, .hs-icon, .hs-text-btn, .hs-modes button):hover {
+  border-color: #ffbf86;
+  background-color: #20313e;
+}
+.is-desktop .hs-play:hover {
+  background: linear-gradient(110deg, #ffdbab, #ffb070 65%, #ff9858);
+}
+@media (max-height: 790px) {
+  .is-desktop .hs-desktop {
+    top: 78px;
+    gap: 12px;
+  }
+  .is-desktop .hs-title {
+    padding-top: 0;
+  }
+  .is-desktop .hs-title h1 {
+    font-size: 81px;
+    margin: 17px 0 22px;
+  }
+  .is-desktop .hs-score b {
+    font-size: 84px;
+  }
+  .is-desktop .hs-keyboard {
+    gap: 7px;
+    padding-top: 12px;
+  }
+}

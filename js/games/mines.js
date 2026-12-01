@@ -2,15 +2,15 @@
 // Multiplier after k gems with m mines = 0.99 × Π (25 − i) / (25 − m − i), i < k  (1% house edge)
 // The server hides the mines and checks every tile, so the board can't be peeked at.
 
-import { h, fmt, fmtMult, round2, signed, storage, esc } from '../util.js?v=49c884ad093c';
-import { icon } from '../icons.js?v=49c884ad093c';
-import { store } from '../store.js?v=49c884ad093c';
-import { engine, errorText } from '../engine.js?v=49c884ad093c';
-import { randInt } from '../rng.js?v=49c884ad093c';
-import { minesMult as multiplier } from '../math.js?v=49c884ad093c';
-import { sfx, haptic } from '../sound.js?v=49c884ad093c';
-import { burstAt, shake, celebrate, PALETTES, floatFrom } from '../fx.js?v=49c884ad093c';
-import { gameFrame, betInput, tryBet, toast, serverRefused } from '../ui.js?v=49c884ad093c';
+import { h, fmt, fmtMult, round2, signed, storage, esc } from '../util.js?v=0b64dfbfd667';
+import { icon } from '../icons.js?v=0b64dfbfd667';
+import { store } from '../store.js?v=0b64dfbfd667';
+import { engine, errorText } from '../engine.js?v=0b64dfbfd667';
+import { randInt } from '../rng.js?v=0b64dfbfd667';
+import { minesMult as multiplier } from '../math.js?v=0b64dfbfd667';
+import { sfx, haptic } from '../sound.js?v=0b64dfbfd667';
+import { burstAt, shake, celebrate, PALETTES, floatFrom } from '../fx.js?v=0b64dfbfd667';
+import { gameFrame, betInput, tryBet, toast, serverRefused } from '../ui.js?v=0b64dfbfd667';
 
 const N = 25;
 export { multiplier };

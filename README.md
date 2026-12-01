@@ -193,7 +193,7 @@ vendor/                  three.js (art tools only)
 
 ## Hoop Shoot
 
-Open `#/hoop` from the lobby. Free play needs no account; online 1v1 uses the existing casino account and custom chip stakes. Tap anywhere on the court (or Space / ↑) to lift the ball toward the active hoop. Normal baskets score 1; clean shots without rim, board or floor contact score 2. The opening warm-up is limited to 10 seconds. After the opening basket the clock starts at 20 seconds; subsequent baskets add 2 seconds, capped at 20. At zero input stops, but a ball still in play can score and restore time. Runs end on a missed final shot or after ten minutes.
+Open `#/hoop` from the lobby. Free play needs no account; online 1v1 uses the existing casino account and custom chip stakes. Tap anywhere on the court (or Space / ↑) to lift the ball toward the active hoop. Normal baskets score 1; clean shots without rim, board or floor contact score 2. The opening warm-up is limited to 10 seconds. After the opening basket the clock starts at 20 seconds; subsequent baskets add 2 seconds, capped at 20. At zero input stops, but a ball still in play can score and restore time. Runs end on a missed final shot or after ten minutes. Desktop mouse users get a side panel with score, shot stats and shortcuts. Enter starts free play, Space / ↑ or clicking the court shoots, P / Esc pauses, M toggles sound, F toggles fullscreen and R restarts a free run. Resizing preserves the current run.
 
 The fixed portrait court uses original artwork and a 64-orientation lit ball atlas. Physics runs at 120 Hz in integer units with two collision substeps. Rendering, sound, particles and UI cannot alter the game result. Touch gestures are locked only in the active game view; menus can scroll. Pausing/backgrounding freezes simulation. An interruption over 250 ms pauses rather than dropping simulation time or fast-forwarding the ball.
 
@@ -208,6 +208,7 @@ BASE=http://localhost:3000/ node tools/test-hoop-browser.mjs
 MULTIPLAYER_DB=DISPOSABLE_POSTGRES_CONTAINER node tools/test-hoop-online.mjs
 BASE=http://localhost:3000/ node tools/test-hoop-perf.mjs
 BASE=http://localhost:3000/ node tools/test-hoop-audio.mjs
+BASE=http://localhost:3000/ node tools/test-hoop-desktop.mjs
 ```
 
 The model suite covers 10,000 collision scenarios, 1,000 seeded layouts and 100 complete replay runs. Database tests compare complete browser/server states and check authentication, hidden scores, unequal stakes, payout retries, ties and expiry. Browser tests exercise real touch flows, clean shots, pause/resume, zoom suppression, restarts and multiple viewports. The two-client suite deliberately loses a settlement response after the database commits, then verifies recovery without a duplicate payout. Performance measurements are Cloud browser measurements; physical iPhone Safari touch latency and thermal behavior still need device verification.

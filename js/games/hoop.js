@@ -1,14 +1,14 @@
-import { HS, hoopCourse } from './hoop-course.js?v=49c884ad093c';
-import { HoopRenderer, loadHoopArt } from './hoop-renderer.js?v=49c884ad093c';
-import { icon } from '../icons.js?v=49c884ad093c';
-import { engine, MODE } from '../engine.js?v=49c884ad093c';
-import { store, on } from '../store.js?v=49c884ad093c';
-import { betInput, modal, toast } from '../ui.js?v=49c884ad093c';
-import { storage, reducedMotion, fmt } from '../util.js?v=49c884ad093c';
-import { soundOn, setSound, unlockAudio } from '../sound.js?v=49c884ad093c';
-import { duelPanel, duelOutcome } from './duels.js?v=49c884ad093c';
+import { HS, hoopCourse } from './hoop-course.js?v=0b64dfbfd667';
+import { HoopRenderer, loadHoopArt } from './hoop-renderer.js?v=0b64dfbfd667';
+import { icon } from '../icons.js?v=0b64dfbfd667';
+import { engine, MODE } from '../engine.js?v=0b64dfbfd667';
+import { store, on } from '../store.js?v=0b64dfbfd667';
+import { betInput, modal, toast } from '../ui.js?v=0b64dfbfd667';
+import { storage, reducedMotion, fmt } from '../util.js?v=0b64dfbfd667';
+import { soundOn, setSound, unlockAudio } from '../sound.js?v=0b64dfbfd667';
+import { duelPanel, duelOutcome } from './duels.js?v=0b64dfbfd667';
 
-import { createHoopAudio } from './hoop-audio.js?v=49c884ad093c';
+import { createHoopAudio } from './hoop-audio.js?v=0b64dfbfd667';
 
 const STEP = 1000 / HS.FPS;
 const emptyRun = (version = 1) => ({ version, frames: 0, taps: [] });
@@ -33,6 +33,22 @@ export default {
     const audio = createHoopAudio();
     document.documentElement.classList.add('hoop-open');
     view.innerHTML = `<section class="hs" data-phase="loading" data-mode="free" aria-label="Hoop Shoot basketball game">
+      <aside class="hs-desktop" aria-label="Desktop controls">
+        <div class="hs-desktop-heading"></div>
+        <div class="hs-desktop-record"></div>
+        <div class="hs-desktop-stats"><div><b data-live-baskets>0</b><span>Baskets</span></div><div><b data-live-clean>0</b><span>Clean shots</span></div></div>
+        <div class="hs-desktop-menu"></div>
+        <div class="hs-desktop-actions">
+          <button class="hs-play" data-shoot>Shoot <kbd>Space</kbd></button>
+          <button class="hs-text-btn" data-restart>Restart free run <kbd>R</kbd></button>
+        </div>
+        <dl class="hs-keyboard">
+          <div><dt>Shoot</dt><dd><kbd>Space</kbd> <span>or click court</span></dd></div>
+          <div><dt>Pause</dt><dd><kbd>P</kbd> <span>or</span> <kbd>Esc</kbd></dd></div>
+          <div><dt>Sound</dt><dd><kbd>M</kbd></dd></div>
+          <div data-fullscreen-hint><dt>Fullscreen</dt><dd><kbd>F</kbd></dd></div>
+        </dl>
+      </aside>
       <div class="hs-stage">
         <div class="hs-court" aria-hidden="true"></div>
         <div class="hs-clock" role="timer" aria-label="20 seconds remaining"><span>SHOT CLOCK</span><div class="hs-digits">${digit()}<i></i>${digit()}</div><small data-time-add>+2 SEC</small></div>
@@ -44,6 +60,7 @@ export default {
         <div class="hs-title"><span class="hs-eyebrow">CRANKED · STREET SERIES</span><h1>HOOP<span>SHOOT</span></h1><p>ONE BALL. OWN THE NIGHT.</p></div>
       </div>
       <nav class="hs-nav" aria-label="Game controls"><a class="hs-pill" href="#/"><span>‹</span><span>Lobby</span></a><div>
+        <button class="hs-pill hs-fullscreen" data-fullscreen aria-label="Enter fullscreen" aria-pressed="false">Fullscreen <kbd>F</kbd></button>
         <button class="hs-icon" data-help aria-label="How to play Hoop Shoot">?</button>
         <button class="hs-icon" data-sound aria-label="Mute sound"></button>
         <button class="hs-icon" data-pause aria-label="Pause game" hidden>${pauseIcon}</button>
@@ -86,6 +103,10 @@ export default {
       settling = false;
     let closeHelp = null;
     const quiet = reducedMotion();
+    const desktopQuery = matchMedia('(min-width: 960px) and (min-height: 620px) and (pointer: fine)');
+    let desktop = false,
+      fullscreenOwned = false;
+    const parts = { title: $('.hs-title'), score: $('.hs-score'), menu: $('.hs-menu'), record: $('.hs-record') };
     const profileKey = () => store.username || 'guest';
     const bestKey = () => `cc:hoop:best:${profileKey()}`;
     const pendingKey = () => `cc:hoop:pending:${profileKey()}`;
@@ -132,13 +153,17 @@ export default {
       field.dataset.phase = next;
       $('.hs-menu').hidden = !['title', 'loading', 'error'].includes(next) || mode === 'duel';
       $('.hs-online').hidden = next !== 'title' || mode !== 'duel';
-      $('.hs-title').hidden = !['title', 'loading', 'error'].includes(next) || mode === 'duel';
+      $('.hs-title').hidden = !['title', 'loading', 'error'].includes(next) || (mode === 'duel' && !desktop);
       $('.hs-results').hidden = next !== 'over';
       $('.hs-pause').hidden = next !== 'paused';
       $('.hs-score').hidden = !['ready', 'playing', 'last', 'paused', 'ending'].includes(next);
       $('.hs-hint').hidden = next !== 'ready';
       $('.hs-last').hidden = next !== 'last';
       $('[data-pause]').hidden = !['ready', 'playing', 'last'].includes(next);
+      $('.hs-desktop-actions').hidden = !['ready', 'playing', 'last', 'paused', 'over'].includes(next);
+      $('[data-shoot]').disabled = !['ready', 'playing'].includes(next);
+      $('[data-restart]').hidden = mode !== 'free';
+      $('.hs-desktop-stats').hidden = ['title', 'loading', 'error'].includes(next);
       duels.show(next === 'title' && mode === 'duel' && onlineReady);
       acc = 0;
       last = performance.now();
@@ -148,6 +173,8 @@ export default {
       if (scoreShown !== s.score) {
         scoreShown = s.score;
         $('.hs-score b').textContent = s.score;
+        $('[data-live-baskets]').textContent = s.baskets;
+        $('[data-live-clean]').textContent = s.clean;
         if (!quiet && s.score)
           $('.hs-score b').animate(
             [{ transform: 'scale(1.19) rotate(-4deg)' }, { transform: 'scale(1) rotate(-4deg)' }],
@@ -178,13 +205,36 @@ export default {
     }
     function resize() {
       const b = field.getBoundingClientRect();
-      const w = Math.min(b.width, (b.height * HS.W) / HS.H),
-        h = (w * HS.H) / HS.W;
-      stage.style.width = `${w}px`;
-      stage.style.height = `${h}px`;
+      const nextDesktop = desktopQuery.matches;
+      if (desktop !== nextDesktop) {
+        desktop = nextDesktop;
+        field.classList.toggle('is-desktop', desktop);
+        parts.title.hidden = !['title', 'loading', 'error'].includes(phase) || (mode === 'duel' && !desktop);
+        (desktop ? $('.hs-desktop-heading') : stage).append(parts.title, parts.score);
+        (desktop ? $('.hs-desktop-menu') : field).append(parts.menu);
+        (desktop ? $('.hs-desktop-record') : parts.menu).prepend(parts.record);
+        $('.hs-hint b').textContent = desktop ? 'Press Space or click to shoot' : 'Tap anywhere to shoot';
+        $('.hs-hint > span:last-child').textContent = desktop
+          ? 'Press again to rise. Release to drop through the hoop.'
+          : 'Keep tapping to lift the ball toward the hoop';
+        $('.hs-menu-foot').textContent = desktop
+          ? 'Enter to start · Swish for double points'
+          : 'Tap to rise · Swish for double points';
+      }
+      const availableHeight = desktop ? b.height - 88 : b.height;
+      const w = Math.min(desktop ? b.width - 480 : b.width, (availableHeight * HS.W) / HS.H);
+      const h = (w * HS.H) / HS.W;
+      if (desktop) {
+        const left = (b.width - 340 - 64 - w) / 2;
+        field.style.setProperty('--hs-panel-left', left + 'px');
+        field.style.setProperty('--hs-court-center', left + 404 + w / 2 + 'px');
+      }
+      stage.style.width = w + 'px';
+      stage.style.height = h + 'px';
       renderer?.resize(w, h);
       if (renderer) renderer.draw(game.state, performance.now(), phase === 'title');
     }
+    listen(desktopQuery, 'change', resize);
     const observer = new ResizeObserver(resize);
     observer.observe(field);
     function begin(seed, version = HS.VERSION) {
@@ -338,11 +388,13 @@ export default {
             phase = 'last';
             field.dataset.phase = 'last';
             $('.hs-last').hidden = false;
+            $('[data-shoot]').disabled = true;
           }
           if (game.state.phase === 'playing' && phase === 'last') {
             phase = 'playing';
             field.dataset.phase = 'playing';
             $('.hs-last').hidden = true;
+            $('[data-shoot]').disabled = false;
           }
         }
         updateHUD();
@@ -389,7 +441,7 @@ export default {
       if (
         e.button !== 0 ||
         !e.isPrimary ||
-        e.target.closest('button,a,input,.hs-online,.hs-menu,.hs-results,.hs-pause')
+        e.target.closest('button,a,input,.hs-online,.hs-menu,.hs-results,.hs-pause,.hs-desktop')
       )
         return;
       if (['ready', 'playing', 'last'].includes(phase)) {
@@ -399,16 +451,82 @@ export default {
     });
     for (const event of ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu'])
       listen(stage, event, (e) => e.preventDefault(), { passive: false });
+    function toggleSound() {
+      unlockAudio();
+      setSound(!soundOn());
+      if (!soundOn()) audio.stop();
+      soundButton();
+    }
+    async function toggleFullscreen() {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (document.fullscreenEnabled) {
+          await document.documentElement.requestFullscreen();
+          if (dead) await document.exitFullscreen();
+          else fullscreenOwned = true;
+        }
+      } catch {
+        toast('Fullscreen is unavailable in this browser window.');
+      }
+    }
+    function fullscreenState() {
+      const button = $('[data-fullscreen]');
+      const full = !!document.fullscreenElement;
+      button.hidden = !document.fullscreenEnabled;
+      $('[data-fullscreen-hint]').hidden = !document.fullscreenEnabled;
+      button.firstChild.textContent = full ? 'Exit fullscreen ' : 'Fullscreen ';
+      button.setAttribute('aria-label', full ? 'Exit fullscreen' : 'Enter fullscreen');
+      button.setAttribute('aria-pressed', String(full));
+      if (!full) fullscreenOwned = false;
+      resize();
+    }
+    listen(document, 'fullscreenchange', fullscreenState);
+    listen($('[data-fullscreen]'), 'click', toggleFullscreen);
+    listen($('[data-shoot]'), 'click', () => {
+      primary();
+      field.focus({ preventScroll: true });
+    });
+    function restartFree() {
+      if (mode === 'free' && !active && !settling && ready) begin();
+    }
+    listen($('[data-restart]'), 'click', restartFree);
+    fullscreenState();
     listen(document, 'keydown', (e) => {
       if (
         e.metaKey ||
         e.ctrlKey ||
         e.altKey ||
-        e.target.closest('input,textarea,select') ||
+        e.target.closest('input,textarea,select,[contenteditable]') ||
         document.querySelector('.modal-root')
       )
         return;
+      if (e.repeat) {
+        if (['Space', 'ArrowUp', 'KeyP', 'Escape'].includes(e.code)) e.preventDefault();
+        return;
+      }
+      if (e.code === 'KeyF' && desktop) {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+      if (e.code === 'KeyM') {
+        e.preventDefault();
+        toggleSound();
+        return;
+      }
+      if (e.code === 'KeyR' && desktop && ['ready', 'playing', 'last', 'paused', 'over'].includes(phase)) {
+        e.preventDefault();
+        restartFree();
+        return;
+      }
+      if (e.code === 'Enter' && !e.target.closest('button,a') && mode === 'free' && ['title', 'over'].includes(phase)) {
+        e.preventDefault();
+        unlockAudio();
+        restartFree();
+        return;
+      }
       if (e.code === 'Escape' || e.code === 'KeyP') {
+        e.preventDefault();
         if (phase === 'paused') resume();
         else hold();
         return;
@@ -432,11 +550,7 @@ export default {
     listen($('[data-retry]'), 'click', recover);
     for (const b of field.querySelectorAll('.hs-modes button'))
       listen(b, 'click', () => (b.dataset.mode === 'duel' ? online() : title()));
-    listen($('[data-sound]'), 'click', () => {
-      unlockAudio();
-      setSound(!soundOn());
-      soundButton();
-    });
+    listen($('[data-sound]'), 'click', toggleSound);
     listen($('[data-pause]'), 'click', hold);
     listen($('[data-resume]'), 'click', resume);
     listen($('[data-quit]'), 'click', results);
@@ -494,6 +608,7 @@ export default {
     return () => {
       dead = true;
       audio.stop();
+      if (fullscreenOwned && document.fullscreenElement) document.exitFullscreen().catch(() => {});
       cancelAnimationFrame(raf);
       observer.disconnect();
       listeners.abort();
