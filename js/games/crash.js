@@ -9,16 +9,16 @@
 // The engine lives outside the page so a live bet still resolves (and auto cash-out
 // still fires) if you wander off to another game mid-flight.
 
-import { h, fmt, fmtMult, round2, signed, storage, clamp, reducedMotion } from '../util.js?v=a5daf6ddb987';
-import { icon } from '../icons.js?v=a5daf6ddb987';
-import { store, BetError } from '../store.js?v=a5daf6ddb987';
-import { engine, errorText } from '../engine.js?v=a5daf6ddb987';
-import { needAccount } from '../account.js?v=a5daf6ddb987';
-import { random } from '../rng.js?v=a5daf6ddb987';
-import { CRASH_K as K, crashAt as at, crashTimeFor as timeFor, crashPoint } from '../math.js?v=a5daf6ddb987';
-import { sfx, engine as hum, haptic } from '../sound.js?v=a5daf6ddb987';
-import { burstAt, celebrate, PALETTES, shake } from '../fx.js?v=a5daf6ddb987';
-import { gameFrame, betInput, toast, betError, serverRefused } from '../ui.js?v=a5daf6ddb987';
+import { h, fmt, fmtMult, round2, signed, storage, clamp, reducedMotion } from '../util.js?v=4969bcfbf285';
+import { icon } from '../icons.js?v=4969bcfbf285';
+import { store, BetError } from '../store.js?v=4969bcfbf285';
+import { engine, errorText } from '../engine.js?v=4969bcfbf285';
+import { needAccount } from '../account.js?v=4969bcfbf285';
+import { random } from '../rng.js?v=4969bcfbf285';
+import { CRASH_K as K, crashAt as at, crashTimeFor as timeFor, crashPoint } from '../math.js?v=4969bcfbf285';
+import { sfx, engine as hum, haptic } from '../sound.js?v=4969bcfbf285';
+import { burstAt, celebrate, PALETTES, shake } from '../fx.js?v=4969bcfbf285';
+import { gameFrame, betInput, toast, betError, serverRefused } from '../ui.js?v=4969bcfbf285';
 
 const BETTING_MS = 5000;
 const CRASHED_MS = 3200;

@@ -21,16 +21,27 @@ try {
   const stats = await p.evaluate(async () => {
     const { pulseRenderer, loadPulseArt } = await import('/js/games/pulse-renderer.js');
     const { pulseCourse } = await import('/js/games/pulse-course.js');
-    const [atlas] = await loadPulseArt(),
-      r = pulseRenderer(document.querySelector('canvas'), atlas, false);
+    const [atlas, arena] = await loadPulseArt(),
+      r = pulseRenderer(document.querySelector('canvas'), atlas, false, arena);
     r.resize();
     const g = pulseCourse(891);
     g.s.rushUntil = 60000;
+    // Repeat a real six-cut column over Rush to stress overlapping debris lifetimes.
+    const column = pulseCourse(1);
+    while (column.s.wave < 4) column.step();
+    for (let i = 0; i < 62; i++) column.step();
+    column.s.events.length = 0;
+    const targets = column.s.targets.filter((t) => t.skin !== 9).sort((a, b) => a.y - b.y);
+    column.point(0, targets[0].x, targets[0].y - 30);
+    column.point(1, targets[0].x, targets.at(-1).y + 30);
+    column.point(2, targets[0].x, targets.at(-1).y + 30);
+    const burst = column.s.events;
     const gaps = [],
       cost = [];
     let last = 0,
       frames = 0,
-      splits = 0;
+      splits = 0,
+      burstCuts = 0;
     return await new Promise((resolve) => {
       function frame(now) {
         const start = performance.now();
@@ -46,6 +57,11 @@ try {
           }
         }
         for (const e of g.s.events) r.event(e);
+        if (frames % 45 === 0)
+          for (const e of burst) {
+            r.event(e);
+            if (e.kind === 'slice') burstCuts++;
+          }
         g.s.events.length = 0;
         r.addTrail(180 + 140 * Math.sin(frames / 6), 375 + 80 * Math.cos(frames / 15));
         r.draw(g.s, now);
@@ -62,9 +78,11 @@ try {
         resolve({
           frames,
           splits,
+          burstCuts,
           medianFrameMs: percentile(gaps, 0.5),
           p95FrameMs: percentile(gaps, 0.95),
           p95DrawMs: percentile(cost, 0.95),
+          maxDrawMs: Math.max(...cost),
         });
       }
       requestAnimationFrame(frame);
@@ -72,6 +90,8 @@ try {
   });
   assert(stats.splits >= 12);
   assert(stats.p95DrawMs < 12, JSON.stringify(stats));
+  assert(stats.p95FrameMs < 25, JSON.stringify(stats));
+  assert(stats.maxDrawMs < 16, JSON.stringify(stats));
   console.log(stats);
 } finally {
   await browser.close();

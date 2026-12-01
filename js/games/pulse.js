@@ -1,12 +1,12 @@
-import { pulseCourse, W, H, HZ } from './pulse-course.js?v=a5daf6ddb987';
-import { loadPulseArt, pulseRenderer } from './pulse-renderer.js?v=a5daf6ddb987';
-import { createPulseAudio } from './pulse-audio.js?v=a5daf6ddb987';
-import { unlockAudio, soundOn, setSound, musicOn, setMusic } from '../sound.js?v=a5daf6ddb987';
-import { store, on } from '../store.js?v=a5daf6ddb987';
-import { engine, MODE } from '../engine.js?v=a5daf6ddb987';
-import { storage, reducedMotion } from '../util.js?v=a5daf6ddb987';
-import { betInput } from '../ui.js?v=a5daf6ddb987';
-import { duelPanel, duelOutcome } from './duels.js?v=a5daf6ddb987';
+import { pulseCourse, W, H, HZ } from './pulse-course.js?v=4969bcfbf285';
+import { loadPulseArt, pulseRenderer } from './pulse-renderer.js?v=4969bcfbf285';
+import { createPulseAudio } from './pulse-audio.js?v=4969bcfbf285';
+import { unlockAudio, soundOn, setSound, musicOn, setMusic } from '../sound.js?v=4969bcfbf285';
+import { store, on } from '../store.js?v=4969bcfbf285';
+import { engine, MODE } from '../engine.js?v=4969bcfbf285';
+import { storage, reducedMotion } from '../util.js?v=4969bcfbf285';
+import { betInput } from '../ui.js?v=4969bcfbf285';
+import { duelPanel, duelOutcome } from './duels.js?v=4969bcfbf285';
 
 // Keep a pending result recoverable on the same page when browser storage is full.
 const pendingMemory = new Map();
@@ -31,12 +31,12 @@ export default {
     view.innerHTML = `<section class="pc" data-phase="loading" aria-label="Pulse Cut">
     <header class="pc-nav"><a href="#/">‹ Lobby</a><div><button data-act="sound"></button><button data-act="music"></button><button data-act="full" aria-label="Fullscreen">⛶</button></div></header>
     <div class="pc-field"><canvas aria-label="Swipe across the targets. Avoid the bombs."></canvas>
-      <div class="pc-hud" hidden><button data-act="pause" aria-label="Pause practice"><i aria-hidden="true"></i></button><b data-score>0</b><span data-clock>0:45</span></div>
+      <div class="pc-hud" hidden><button data-act="pause" aria-label="Pause practice"><i aria-hidden="true"></i></button><div class="pc-score"><small>SCORE</small><b data-score>0</b></div><div class="pc-time"><small>TIME LEFT</small><span data-clock>0:45</span></div></div>
       <span class="pc-instruct" hidden>Swipe through the targets</span>
     </div>
     <aside class="pc-side"><b>PULSE <i>CUT</i></b><p>Hold and drag to slice. Aim through the center to earn time.</p><dl><dt>Pause practice</dt><dd>Esc</dd><dt>Sound</dt><dd>M</dd><dt>Fullscreen</dt><dd>F</dd></dl></aside>
     <section class="pc-panel" aria-label="Game menu"><div class="pc-intro"><p class="pc-kicker">Precision arcade</p><h1>Pulse <em>Cut</em></h1>
-      <div class="pc-keyart"></div><p>Slice the targets. Chain a single swipe through a formation for bonus points. Touch a bomb and the run ends.</p>
+      <div class="pc-keyart" aria-hidden="true"><span>ONE SWIPE. MAKE IT COUNT.</span></div><div class="pc-tags"><span>45 SECOND RUN</span><span>PRECISION + COMBOS</span></div><p>Slice the targets. Chain a single swipe through a formation for bonus points. Touch a bomb and the run ends.</p>
       <div class="pc-record"><span>Personal best</span><strong data-best>0</strong></div>
       <button class="pc-primary" data-act="play" disabled>Preparing arena…</button><button data-act="online" disabled>Online 1v1</button><button class="pc-link" data-act="help">How to play</button></div>
       <div class="pc-help" hidden><h2>How to play</h2><p>Swipe on the arena, or hold the left mouse button and drag. Slice through the center for a Perfect and half a second. A continuous stroke through three or more targets earns a combo.</p><p>Six consecutive cuts earn streak time. Cut the gold Pulse X for five seconds, then cross it six more times to start Rush. Let bombs fall untouched.</p><button data-act="menu">Back to game</button></div>
@@ -47,7 +47,11 @@ export default {
     const $ = (q) => view.querySelector(q),
       root = $('.pc'),
       canvas = $('canvas'),
-      audio = createPulseAudio();
+      audio = createPulseAudio(),
+      scoreNode = $('[data-score]'),
+      clockNode = $('[data-clock]'),
+      motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+    const uiAnimations = new Map();
     const abort = new AbortController(),
       listen = (el, type, fn, options = {}) => el.addEventListener(type, fn, { ...options, signal: abort.signal });
     let phase = 'loading',
@@ -109,6 +113,7 @@ export default {
     function show(next) {
       phase = next;
       root.dataset.phase = next;
+      renderer?.setPaused(next === 'pause');
       for (const [q, visible] of [
         ['.pc-intro', ['title', 'loading'].includes(next)],
         ['.pc-help', next === 'help'],
@@ -139,10 +144,10 @@ export default {
     async function boot() {
       const id = ++bootId;
       try {
-        const [[atlas], decoded] = await Promise.all([loadPulseArt(), audio.prepare()]);
+        const [[atlas, arena], decoded] = await Promise.all([loadPulseArt(), audio.prepare()]);
         if (disposed || id !== bootId) return;
         audioReady = decoded;
-        renderer = pulseRenderer(canvas, atlas, reducedMotion());
+        renderer = pulseRenderer(canvas, atlas, reducedMotion(), arena);
         resize();
         ready = true;
         $('[data-act=play]').disabled = false;
@@ -157,19 +162,45 @@ export default {
     }
     function resize() {
       if (pointer !== null) finishStroke();
-      rect = canvas.getBoundingClientRect();
+      rect = canvas.parentElement.getBoundingClientRect();
       renderer?.resize();
       if (phase === 'pause') renderer?.draw(game.s, performance.now());
     }
+    function feedback(node, keyframes, duration = 230) {
+      uiAnimations.get(node)?.cancel();
+      if (reducedMotion() || !node.animate) return;
+      const animation = node.animate(keyframes, { duration, easing: 'cubic-bezier(.16,1,.3,1)' });
+      uiAnimations.set(node, animation);
+      animation.onfinish = () => {
+        if (uiAnimations.get(node) === animation) uiAnimations.delete(node);
+      };
+    }
     function hud() {
       if (shownScore !== game.s.score) {
+        const increased = shownScore >= 0 && game.s.score > shownScore;
         shownScore = game.s.score;
-        $('[data-score]').textContent = shownScore;
+        scoreNode.textContent = shownScore;
+        if (increased)
+          feedback(scoreNode, [
+            { transform: 'scale(1.16)', color: '#b8fff0' },
+            { transform: 'scale(1)', color: '#fff' },
+          ]);
       }
       const secs = Math.ceil(game.s.time / HZ);
       if (secs !== shownClock) {
+        const increased = shownClock >= 0 && secs > shownClock;
         shownClock = secs;
-        $('[data-clock]').textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+        clockNode.textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+        clockNode.dataset.urgent = String(secs <= 10);
+        if (increased)
+          feedback(
+            clockNode,
+            [
+              { transform: 'scale(1.12)', color: '#fff1bb' },
+              { transform: 'scale(1)', color: '#b9fffa' },
+            ],
+            340,
+          );
       }
     }
     function begin(seed) {
@@ -179,6 +210,8 @@ export default {
           audioReady = ok;
         });
       game = pulseCourse(seed);
+      for (const animation of uiAnimations.values()) animation.cancel();
+      uiAnimations.clear();
       renderer.reset();
       resetPointer();
       acc = 0;
@@ -186,6 +219,7 @@ export default {
       hasSlashed = false;
       shownScore = shownClock = -1;
       rush = false;
+      root.dataset.rush = 'false';
       hud();
       show('play');
       resize();
@@ -229,6 +263,7 @@ export default {
         const nextRush = game.s.rushUntil > game.s.tick;
         if (nextRush !== rush) {
           rush = nextRush;
+          root.dataset.rush = String(rush);
           audio.music(musicOn(), rush);
         }
         if (active && !game.s.end && now - writtenAt > 12000) {
@@ -241,7 +276,7 @@ export default {
         }
       }
       if (phase === 'play' || phase === 'ending') {
-        renderer.draw(game.s, now);
+        renderer.draw(game.s, now, phase === 'play' ? acc / (1000 / HZ) : 0);
         if (phase === 'ending' && now - endAt > 670) results();
         else schedule();
       }
@@ -330,8 +365,12 @@ export default {
       process();
     }
     function pointerPoint(e, type) {
-      const x = Math.round(Math.max(0, Math.min(W, ((e.clientX - rect.left) * W) / rect.width)));
-      const y = Math.round(Math.max(0, Math.min(H, ((e.clientY - rect.top) * H) / rect.height)));
+      const point = renderer.inputPoint(
+        ((e.clientX - rect.left) * W) / rect.width,
+        ((e.clientY - rect.top) * H) / rect.height,
+      );
+      const x = Math.round(Math.max(0, Math.min(W, point.x)));
+      const y = Math.round(Math.max(0, Math.min(H, point.y)));
       if (game.point(type, x, y)) {
         renderer.addTrail(x, y, type === 0);
         if (type === 1) {
@@ -349,7 +388,7 @@ export default {
     listen(canvas, 'pointerdown', (e) => {
       if (phase !== 'play' || pointer !== null || e.button !== 0 || !e.isPrimary) return;
       e.preventDefault();
-      rect = canvas.getBoundingClientRect();
+      rect = canvas.parentElement.getBoundingClientRect();
       pointer = e.pointerId;
       canvas.setPointerCapture(pointer);
       pointerPoint(e, 0);
@@ -485,6 +524,16 @@ export default {
         audio.stop();
       }
     });
+    function syncMotion() {
+      renderer?.setReducedMotion(reducedMotion());
+      if (reducedMotion()) {
+        for (const animation of uiAnimations.values()) animation.cancel();
+        uiAnimations.clear();
+      }
+    }
+    listen(motionPreference, 'change', syncMotion);
+    const motionObserver = new MutationObserver(syncMotion);
+    motionObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
     const checkpoint = () => {
       if (active) persistRun(false);
     };
@@ -513,8 +562,11 @@ export default {
       disposed = true;
       abort.abort();
       observer.disconnect();
+      motionObserver.disconnect();
       off();
       cancelAnimationFrame(raf);
+      for (const animation of uiAnimations.values()) animation.cancel();
+      uiAnimations.clear();
       audio.dispose();
       resetPointer();
       if (active) {

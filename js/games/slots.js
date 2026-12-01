@@ -2,15 +2,15 @@
 // The server spins every reel (and any free spins); this page animates the result.
 // Paytable and line maths live in ../math.js (RTP ≈ 97.5%).
 
-import { h, fmt, fmtMult, round2, signed, storage, sleep, reducedMotion, esc } from '../util.js?v=a5daf6ddb987';
-import { icon } from '../icons.js?v=a5daf6ddb987';
-import { store } from '../store.js?v=a5daf6ddb987';
-import { engine } from '../engine.js?v=a5daf6ddb987';
-import { weightedPick, randInt } from '../rng.js?v=a5daf6ddb987';
-import { SLOT_WEIGHTS, SLOT_TOTAL_W, SLOT_PAY as PAY, WILD, SCAT, FS_MULT, LINES, slotEvaluate as evaluate, unflatGrid } from '../math.js?v=a5daf6ddb987';
-import { sfx, haptic } from '../sound.js?v=a5daf6ddb987';
-import { burstAt, coinRain, countTo, PALETTES, shake } from '../fx.js?v=a5daf6ddb987';
-import { gameFrame, betInput, tryBet, toast, modal, serverRefused } from '../ui.js?v=a5daf6ddb987';
+import { h, fmt, fmtMult, round2, signed, storage, sleep, reducedMotion, esc } from '../util.js?v=4969bcfbf285';
+import { icon } from '../icons.js?v=4969bcfbf285';
+import { store } from '../store.js?v=4969bcfbf285';
+import { engine } from '../engine.js?v=4969bcfbf285';
+import { weightedPick, randInt } from '../rng.js?v=4969bcfbf285';
+import { SLOT_WEIGHTS, SLOT_TOTAL_W, SLOT_PAY as PAY, WILD, SCAT, FS_MULT, LINES, slotEvaluate as evaluate, unflatGrid } from '../math.js?v=4969bcfbf285';
+import { sfx, haptic } from '../sound.js?v=4969bcfbf285';
+import { burstAt, coinRain, countTo, PALETTES, shake } from '../fx.js?v=4969bcfbf285';
+import { gameFrame, betInput, tryBet, toast, modal, serverRefused } from '../ui.js?v=4969bcfbf285';
 
 export const SYMBOLS = ['cherry', 'lemon', 'grape', 'bell', 'bar', 'diamond', 'seven', 'wild', 'scatter'];
 const NAMES = { cherry: 'Cherry', lemon: 'Lemon', grape: 'Grapes', bell: 'Bell', bar: 'Bar', diamond: 'Diamond', seven: 'Lucky 7', wild: 'Wild', scatter: 'Bonus star' };

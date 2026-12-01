@@ -21,6 +21,30 @@ def mat(name, color, metallic=0, rough=.32, glow=0, coat=.25):
     p['Emission Color'].default_value=(*color,1); p['Emission Strength'].default_value=glow
     return m
 
+def surface(material, roughness, strength=.035):
+    """Fine molded grain and directional machining under the clear coat."""
+    nodes=material.node_tree.nodes; links=material.node_tree.links
+    p=nodes.get('Principled BSDF')
+    tex=nodes.new('ShaderNodeTexCoord')
+    noise=nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=145
+    noise.inputs['Detail'].default_value=2.5;noise.inputs['Roughness'].default_value=.62
+    links.new(tex.outputs['Generated'],noise.inputs['Vector'])
+    ramp=nodes.new('ShaderNodeMapRange')
+    ramp.inputs['To Min'].default_value=roughness*.7
+    ramp.inputs['To Max'].default_value=roughness*1.4
+    links.new(noise.outputs['Fac'],ramp.inputs['Value']);links.new(ramp.outputs[0],p.inputs['Roughness'])
+    bump=nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=strength
+    bump.inputs['Distance'].default_value=.012
+    links.new(noise.outputs['Fac'],bump.inputs['Height']);links.new(bump.outputs[0],p.inputs['Normal'])
+    # Sparse hairline scuffs in the finish, subtle enough to preserve legible screens.
+    wave=nodes.new('ShaderNodeTexWave');wave.bands_direction='Z'
+    wave.inputs['Scale'].default_value=210;wave.inputs['Distortion'].default_value=8
+    links.new(tex.outputs['Generated'],wave.inputs['Vector'])
+    wear=nodes.new('ShaderNodeMath');wear.operation='MULTIPLY'
+    links.new(wave.outputs['Fac'],wear.inputs[0]);wear.inputs[1].default_value=.08
+    coat=nodes.new('ShaderNodeMath');coat.operation='ADD';coat.inputs[1].default_value=.10
+    links.new(wear.outputs[0],coat.inputs[0]);links.new(coat.outputs[0],p.inputs['Coat Roughness'])
+
 def rounded(name, location, size, bevel, material):
     bpy.ops.mesh.primitive_cube_add(size=1,location=location)
     o=bpy.context.object; o.name=name; o.dimensions=size
@@ -82,9 +106,11 @@ def print_star(x,y,z,r,material):
 def target(i):
     col=finishes[i]; gold=i==8
     shell=mat('Pearlescent shell',col,.75 if gold else .18,.22,coat=.5)
+    surface(shell,.22)
     ink=mat('Pearl white',(.9,.97,1),.24,.22,.25)
     dark=mat('Polished graphite',(.008,.012,.018),.36,.19,coat=.7)
     chrome=mat('Machined trim',(.70,.76,.78),.92,.18)
+    surface(chrome,.18,.018)
     amber=mat('Gold diode',(1,.52,.055),.26,.19,.65)
     cyan=mat('Ice diode',(.12,.93,1),.1,.24,.65)
     if i<4:
@@ -100,6 +126,7 @@ def target(i):
     else:
         # Shared curved black glass blends into the colored side rail.
         body=mat('Wraparound display',(.012,.018,.025),.15,.21,coat=.44)
+        surface(body,.19,.012)
         nodes=body.node_tree.nodes; links=body.node_tree.links
         tex=nodes.new('ShaderNodeTexCoord');sep=nodes.new('ShaderNodeSeparateXYZ');links.new(tex.outputs['Generated'],sep.inputs[0])
         ramp=nodes.new('ShaderNodeValToRGB');ramp.color_ramp.interpolation='EASE'
@@ -131,6 +158,7 @@ def target(i):
 
 def bomb():
     dark=mat('Dark ceramic',(.035,.046,.06),.59,.22,coat=.48)
+    surface(dark,.27,.09)
     brass=mat('Brass',(.81,.42,.105),.81,.26);ink=mat('Enamel',(.96,.91,.70),.18,.3,.15)
     sphere((0,0,-.13),(1,1,1),dark)
     rounded('Collar',(.12,0,.85),(.42,.39,.30),.11,brass)
@@ -145,8 +173,8 @@ def bomb():
 for i in range(10):
     bpy.ops.wm.read_factory_settings(use_empty=False)
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
-    scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=64;scene.cycles.use_denoising=False
-    scene.render.resolution_x=320;scene.render.resolution_y=400;scene.render.resolution_percentage=100
+    scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=96;scene.cycles.use_denoising=False
+    scene.render.resolution_x=480;scene.render.resolution_y=600;scene.render.resolution_percentage=100
     scene.render.film_transparent=True;scene.render.image_settings.file_format='PNG'
     scene.view_settings.view_transform='AgX'
     if i<9:target(i)

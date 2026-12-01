@@ -58,7 +58,9 @@ try {
   await p.screenshot({ path: out + '/title-' + kind + '-' + mobile + '.png' });
   await p.locator('[data-act=help]').click();
   await p.locator('.pc-help').waitFor();
+  await p.clock.runFor(450);
   await p.locator('.pc-help [data-act=menu]').click();
+  await p.clock.runFor(450);
   await p.locator('[data-act=play]').click();
   await p.clock.runFor(1000);
   const area = await p.locator('.pc canvas').boundingBox(),

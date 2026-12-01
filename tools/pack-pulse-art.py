@@ -7,20 +7,26 @@ import numpy as np
 root = Path(__file__).resolve().parents[1]
 directory = Path(os.environ.get('PULSE_BAKE_DIR', str(Path(tempfile.gettempdir()) / 'pulse-bakes')))
 asset = root/'assets/pulse'
+# A reusable, static surface texture keeps all per-frame grain work off the GPU.
+grain = np.random.default_rng(119).integers(0, 255, (96, 96), dtype=np.uint8)
+texture = np.empty((96, 96, 4), dtype=np.uint8)
+texture[:, :, :3] = grain[:, :, None]
+texture[:, :, 3] = np.where(grain > 210, 5, 2)
+Image.fromarray(texture).save(asset/'grain.webp', lossless=True, method=6)
 models = []
-atlas = Image.new('RGBA',(1280,160))
+atlas = Image.new('RGBA',(2560,320))
 for i in range(10):
     im = Image.open(directory/f'target-{i}.png').convert('RGBA')
     im = im.crop(im.getbbox())
     if i == 9:
         # Align to the sphere's body center; the slim fuse protrudes above it.
-        scale = 112 / im.width
+        scale = 224 / im.width
         local_center_y = im.height - im.width/2
     else:
-        scale = 112 / im.height
+        scale = 224 / im.height
         local_center_y = im.height/2
     scaled = im.resize((round(im.width*scale),round(im.height*scale)),Image.Resampling.LANCZOS)
-    atlas.alpha_composite(scaled,(i*128+64-scaled.width//2,80-round(local_center_y*scale)))
+    atlas.alpha_composite(scaled,(i*256+128-scaled.width//2,160-round(local_center_y*scale)))
     models.append(im)
 atlas.save(asset/'targets.webp',quality=95,method=6,alpha_quality=100)
 

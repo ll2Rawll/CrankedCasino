@@ -1,14 +1,14 @@
 // Lobby: neon marquee sign, searchlights, a hand of holographic game cards,
 // the cashier (stack, ad rewards, promo ticket), recent action, accounts, FAQ.
 
-import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=a5daf6ddb987';
-import { icon } from '../icons.js?v=a5daf6ddb987';
-import { store, on } from '../store.js?v=a5daf6ddb987';
-import { engine, MODE } from '../engine.js?v=a5daf6ddb987';
-import { sfx } from '../sound.js?v=a5daf6ddb987';
-import { promoTicket } from '../ui.js?v=a5daf6ddb987';
-import { openAccount } from '../account.js?v=a5daf6ddb987';
-import { adButton, banner } from '../ads.js?v=a5daf6ddb987';
+import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=4969bcfbf285';
+import { icon } from '../icons.js?v=4969bcfbf285';
+import { store, on } from '../store.js?v=4969bcfbf285';
+import { engine, MODE } from '../engine.js?v=4969bcfbf285';
+import { sfx } from '../sound.js?v=4969bcfbf285';
+import { promoTicket } from '../ui.js?v=4969bcfbf285';
+import { openAccount } from '../account.js?v=4969bcfbf285';
+import { adButton, banner } from '../ads.js?v=4969bcfbf285';
 
 const GAMES = [
   { id: 'pulse', name: 'Pulse Cut', rank: 'A', suit: '♦', red: true, line: 'Cut the line. Dodge the bomb.', tags: ['Swipe to slice', 'Online 1v1'] },
