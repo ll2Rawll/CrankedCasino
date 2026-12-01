@@ -1,14 +1,15 @@
-import { HS, hoopCourse } from './hoop-course.js?v=deccc945738e';
-import { HoopRenderer, loadHoopArt } from './hoop-renderer.js?v=deccc945738e';
-import { icon } from '../icons.js?v=deccc945738e';
-import { engine, MODE } from '../engine.js?v=deccc945738e';
-import { store, on } from '../store.js?v=deccc945738e';
-import { betInput, modal, toast } from '../ui.js?v=deccc945738e';
-import { storage, reducedMotion, fmt } from '../util.js?v=deccc945738e';
-import { soundOn, setSound, unlockAudio } from '../sound.js?v=deccc945738e';
-import { duelPanel, duelOutcome } from './duels.js?v=deccc945738e';
+import { soloModes } from './solo-modes.js?v=941694560c8f';
+import { HS, hoopCourse } from './hoop-course.js?v=941694560c8f';
+import { HoopRenderer, loadHoopArt } from './hoop-renderer.js?v=941694560c8f';
+import { icon } from '../icons.js?v=941694560c8f';
+import { engine, MODE } from '../engine.js?v=941694560c8f';
+import { store, on } from '../store.js?v=941694560c8f';
+import { betInput, modal, toast } from '../ui.js?v=941694560c8f';
+import { storage, reducedMotion, fmt } from '../util.js?v=941694560c8f';
+import { soundOn, setSound, unlockAudio } from '../sound.js?v=941694560c8f';
+import { duelPanel, duelOutcome } from './duels.js?v=941694560c8f';
 
-import { createHoopAudio } from './hoop-audio.js?v=deccc945738e';
+import { createHoopAudio } from './hoop-audio.js?v=941694560c8f';
 
 const STEP = 1000 / HS.FPS;
 const emptyRun = (version = 1) => ({ version, frames: 0, taps: [] });
@@ -130,6 +131,23 @@ export default {
     });
     $('[data-duels]').append(duels.el);
     duels.show(false);
+    const solo = soloModes({
+      game: 'hoop',
+      title: 'Hoop Shoot',
+      host: field,
+      canStart: () => ready && !active && !settling && ['title', 'over'].includes(phase),
+      onStart: (seed, version) => {
+        mode = 'solo';
+        field.dataset.mode = mode;
+        begin(seed, version);
+      },
+      getRun: () => game.run(),
+      onStop: () => {
+        audio.stop();
+        results();
+      },
+    });
+    $('.hs-modes').after(solo.el);
     function balance() {
       $('[data-balance]').textContent = fmt(store.balance);
       $('[data-best]').textContent = best();
@@ -159,7 +177,7 @@ export default {
       $('.hs-score').hidden = !['ready', 'playing', 'last', 'paused', 'ending'].includes(next);
       $('.hs-hint').hidden = next !== 'ready';
       $('.hs-last').hidden = next !== 'last';
-      $('[data-pause]').hidden = !['ready', 'playing', 'last'].includes(next);
+      $('[data-pause]').hidden = solo.active || !['ready', 'playing', 'last'].includes(next);
       $('.hs-desktop-actions').hidden = !['ready', 'playing', 'last', 'paused', 'over'].includes(next);
       $('[data-shoot]').disabled = !['ready', 'playing'].includes(next);
       $('[data-restart]').hidden = mode !== 'free';
@@ -170,6 +188,7 @@ export default {
     }
     function updateHUD() {
       const s = game.state;
+      solo.update(s.score);
       if (scoreShown !== s.score) {
         scoreShown = s.score;
         $('.hs-score b').textContent = s.score;
@@ -259,6 +278,7 @@ export default {
       if (game.tap() && phase === 'ready') show('playing');
     }
     function hold(reason = 'user') {
+      if (solo.active) return;
       if (!['ready', 'playing', 'last'].includes(phase)) return;
       audio.stop();
       field.dataset.pauseReason = typeof reason === 'string' ? reason : 'user';
@@ -288,15 +308,20 @@ export default {
             : s.score
               ? 'Keep that rhythm.'
               : 'Your next shot awaits.';
-      $('[data-result-note]').textContent = active
-        ? 'Verifying your shots…'
-        : s.score
-          ? 'Every swish counts. Ready for another run?'
-          : 'Tap repeatedly to rise, then let the ball drop into the hoop.';
-      $('[data-again]').textContent = mode === 'duel' ? 'Back to challenges' : 'Run it back →';
+      $('[data-result-note]').textContent =
+        mode === 'solo'
+          ? 'Open Blitz & Streak for your verified result.'
+          : active
+            ? 'Verifying your shots…'
+            : s.score
+              ? 'Every swish counts. Ready for another run?'
+              : 'Tap repeatedly to rise, then let the ball drop into the hoop.';
+      $('[data-again]').textContent =
+        mode === 'solo' ? 'Blitz & Streak' : mode === 'duel' ? 'Back to challenges' : 'Run it back →';
       $('[data-again]').disabled = !!active;
       show('over');
       $('[data-status]').textContent = `Run complete. ${s.score} points, ${s.clean} clean shots.`;
+      if (solo.active) solo.finish(game.run());
       if (active) finishOnline();
     }
     async function finishOnline() {
@@ -412,6 +437,7 @@ export default {
       if (['ready', 'playing', 'last', 'ending'].includes(phase)) renderer.draw(game.state, now, phase === 'ready');
     }
     function title() {
+      if (solo.active) return;
       mode = 'free';
       field.dataset.mode = mode;
       field
@@ -421,6 +447,7 @@ export default {
       renderer?.draw(game.state, performance.now(), true);
     }
     async function online() {
+      if (solo.busy) return;
       mode = 'duel';
       field.dataset.mode = mode;
       show('title');
@@ -544,7 +571,7 @@ export default {
       unlockAudio();
       phase === 'error' ? load() : begin();
     });
-    listen($('[data-again]'), 'click', () => (mode === 'duel' ? online() : begin()));
+    listen($('[data-again]'), 'click', () => (mode === 'solo' ? solo.open() : mode === 'duel' ? online() : begin()));
     listen($('[data-court]'), 'click', title);
     listen($('[data-back]'), 'click', title);
     listen($('[data-retry]'), 'click', recover);
@@ -621,6 +648,7 @@ export default {
         storage.remove(activeKey());
         duels.finish(run, emptyRun(game.state.version));
       }
+      solo.destroy();
       duels.destroy();
       document.documentElement.classList.remove('hoop-open');
       if (window.__ccHoop === inspect) delete window.__ccHoop;

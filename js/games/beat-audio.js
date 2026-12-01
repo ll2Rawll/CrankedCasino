@@ -1,4 +1,4 @@
-import { gameAudioContext, unlockAudio, soundOn, musicOn } from '../sound.js?v=deccc945738e';
+import { gameAudioContext, unlockAudio, soundOn, musicOn } from '../sound.js?v=941694560c8f';
 
 const base = new URL('../../assets/beat/', import.meta.url);
 let manifestPromise;

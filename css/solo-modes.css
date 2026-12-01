@@ -1,0 +1,482 @@
+.solo-launchers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0;
+  width: 100%;
+  font-family: var(--font-body, system-ui);
+}
+.solo-launchers > button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  padding: 16px 12px;
+  border: 1px solid #635172;
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(130deg, #332248, #181422);
+  cursor: pointer;
+  transition:
+    transform 0.18s,
+    border-color 0.18s;
+  min-width: 0;
+}
+.solo-launchers > button:nth-child(2) {
+  background: linear-gradient(130deg, #442c24, #211821);
+  border-color: #73503b;
+}
+.solo-launchers > button:hover {
+  transform: translateY(-2px);
+  border-color: #e0bbff;
+}
+.solo-launchers > button:active {
+  transform: scale(0.98);
+}
+.solo-launchers i {
+  font-size: 30px;
+  font-style: normal;
+  color: #d1a4ff;
+}
+.solo-launchers > button:nth-child(2) i {
+  color: #ffbe75;
+}
+.solo-launchers b {
+  display: block;
+  font-size: 18px;
+  letter-spacing: 0.01em;
+}
+.solo-launchers small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #d2c7de;
+}
+.solo-launchers em {
+  margin-left: auto;
+  font-style: normal;
+  color: #ab9ab9;
+}
+.solo-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #78618c;
+  border-radius: 28px;
+  width: min(600px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  background: #16111e;
+  color: #f8f1ff;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-family: var(--font-body, system-ui);
+  box-shadow: 0 24px 90px #000a;
+  touch-action: pan-y;
+}
+.solo-dialog::backdrop {
+  background: #080710dc;
+  backdrop-filter: blur(8px);
+}
+.solo-shell {
+  background: radial-gradient(ellipse at 90% -10%, #67329b55, transparent 55%), #16111e;
+  padding: 22px;
+}
+.solo-dialog[data-mode='streak'] .solo-shell {
+  background: radial-gradient(ellipse at 90% -10%, #c0652350, transparent 55%), #16111e;
+}
+.solo-shell > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #bfb0ce;
+  letter-spacing: 0.13em;
+  font-size: 11px;
+  font-weight: 700;
+}
+.solo-shell [data-close] {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #66576f;
+  background: #ffffff08;
+  border-radius: 50%;
+  font-size: 28px;
+  color: inherit;
+  cursor: pointer;
+}
+.solo-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 5px;
+  background: #0d0a12;
+  border-radius: 16px;
+  margin: 20px 0;
+  gap: 6px;
+}
+.solo-switch button {
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px;
+  color: #bcaace;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.solo-switch button[aria-pressed='true'] {
+  background: #bf91ff;
+  color: #190f26;
+  box-shadow: 0 2px 18px #a360ef25;
+}
+.solo-dialog[data-mode='streak'] .solo-switch button[aria-pressed='true'] {
+  background: #ffc17b;
+}
+.solo-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #d5b4f7;
+  margin: 24px 0 8px;
+}
+.solo-body h2 {
+  font-size: clamp(28px, 6vw, 38px);
+  letter-spacing: -0.04em;
+  margin: 0 0 10px;
+  line-height: 1.12;
+  color: #fff;
+}
+.solo-copy {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #c6bace;
+  margin: 10px 0 20px;
+}
+.solo-ladder {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin: 22px 0;
+}
+.solo-ladder > div {
+  min-width: 0;
+  padding: 16px 8px;
+  border-radius: 14px;
+  border: 1px solid #685677;
+  background: linear-gradient(155deg, #3c294d70, #211a2a);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+}
+.solo-ladder small {
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: #c7b0de;
+}
+.solo-ladder b {
+  font-size: 19px;
+  line-height: 1.25;
+}
+.solo-ladder b span {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  color: #bdaacb;
+}
+.solo-ladder strong {
+  font-size: 21px;
+  color: #d3a7ff;
+}
+.solo-ladder em {
+  font-size: 10px;
+  font-style: normal;
+  color: #e0cbed;
+  overflow-wrap: anywhere;
+}
+.solo-steps {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+  gap: 9px;
+}
+.solo-steps li {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #6b5145;
+  border-radius: 17px;
+  background: linear-gradient(150deg, #5f392b66, #211923);
+  padding: 16px 10px;
+}
+.solo-steps i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #c58e6b22;
+  color: #ffc588;
+  font-size: 15px;
+  font-style: normal;
+  margin-bottom: 14px;
+  border: 1px solid #d9976566;
+}
+.solo-steps small {
+  display: block;
+  color: #bc9f90;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+.solo-steps b {
+  display: block;
+  font-size: 23px;
+  margin-top: 5px;
+}
+.solo-steps b span {
+  display: block;
+  font-size: 11px;
+  color: #d2bbac;
+  font-weight: 400;
+}
+.solo-steps em {
+  font-style: normal;
+  color: #d9c9c0;
+  font-size: 10px;
+}
+.solo-steps .pass {
+  border-color: #60cfb1;
+  background: #15342f;
+}
+.solo-steps .pass i {
+  background: #55e6b9;
+  color: #063529;
+}
+.solo-steps .miss {
+  border-color: #d88095;
+}
+.solo-steps .miss i {
+  background: #d7788b;
+  color: #2b0b14;
+}
+.solo-prize {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 0;
+  border-top: 1px solid #ffffff15;
+  margin-top: 16px;
+}
+.solo-prize span {
+  color: #baaac7;
+  font-size: 12px;
+}
+.solo-prize strong {
+  display: block;
+  color: #fff;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.solo-prize small {
+  display: block;
+  font-size: 11px;
+  margin-top: 8px;
+}
+.solo-prize > b {
+  font-size: 38px;
+  color: #d9b6ff;
+}
+.solo-prize.is-win strong,
+.solo-prize.is-win > b {
+  color: #90ffd2;
+}
+.solo-dialog .solo-primary {
+  width: 100%;
+  padding: 17px;
+  border: 1px solid #f1dfff;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  color: #22102e;
+  background: linear-gradient(115deg, #edd6ff, #bd86ed);
+  cursor: pointer;
+  box-shadow: 0 5px 22px #b072eb22;
+  transition:
+    filter 0.15s,
+    transform 0.15s;
+}
+.solo-dialog[data-mode='streak'] .solo-primary {
+  background: linear-gradient(115deg, #ffebbb, #ffaf68);
+  border-color: #ffe7b6;
+  color: #331b13;
+}
+.solo-primary:hover {
+  filter: brightness(1.08);
+}
+.solo-primary:active {
+  transform: scale(0.985);
+}
+.solo-primary:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.solo-dialog .solo-text {
+  display: block;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 14px 8px;
+  color: #cfb9c7;
+  font-size: 12px;
+  cursor: pointer;
+}
+.solo-text[data-confirm='yes'] {
+  color: #ffa5af;
+}
+.solo-rules {
+  font-size: 12px;
+  color: #b6a6c5;
+  line-height: 1.65;
+  margin-top: 18px;
+}
+.solo-rules summary {
+  cursor: pointer;
+  color: #d8c7e6;
+}
+.solo-rules p {
+  margin: 10px 0;
+}
+.solo-status {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e3c9a7;
+  margin: 12px 0 0;
+}
+.solo-status:empty {
+  display: none;
+}
+.solo-hud {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  width: min(420px, calc(100% - 24px));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid #c6a6ef66;
+  border-radius: 16px;
+  padding: 10px 12px;
+  color: #fff;
+  background: #160e24ed;
+  box-shadow: 0 8px 28px #0005;
+  pointer-events: none;
+  font-family: var(--font-body, system-ui);
+}
+.solo-hud[hidden] {
+  display: none;
+}
+.solo-hud > div {
+  flex: 1;
+  min-width: 0;
+}
+.solo-hud small {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: #c9aadf;
+}
+.solo-hud b {
+  font-size: 19px;
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.solo-hud span {
+  display: block;
+  font-size: 9px;
+  color: #d1c3df;
+}
+.solo-hud button {
+  pointer-events: auto;
+  border: 1px solid #b993d7;
+  background: #b18bd329;
+  border-radius: 10px;
+  padding: 12px 10px;
+  color: #f6eaff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.solo-track {
+  height: 3px;
+  background: #ffffff15;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 7px;
+}
+.solo-track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #bb86ff, #ffcf88);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.15s ease-out;
+}
+.solo-playing .rr-bank,
+.solo-playing .rr-fab {
+  display: none !important;
+}
+.pc .solo-launchers {
+  margin: 10px 0;
+}
+.pc .solo-launchers button {
+  min-height: 0;
+}
+.hs-desktop-menu .solo-launchers {
+  grid-template-columns: 1fr;
+}
+.rr-dialog .solo-hud {
+  bottom: 90px;
+}
+.nf .solo-launchers {
+  margin-bottom: 20px;
+}
+@media (max-width: 390px) {
+  .solo-shell {
+    padding: 17px;
+  }
+  .solo-ladder {
+    gap: 5px;
+  }
+  .solo-ladder > div {
+    padding: 13px 5px;
+  }
+  .solo-ladder small {
+    font-size: 7px;
+  }
+  .solo-prize strong {
+    font-size: 23px;
+  }
+  .solo-launchers > button {
+    padding: 12px 8px;
+    gap: 6px;
+  }
+  .solo-launchers small {
+    font-size: 9px;
+  }
+  .solo-launchers i {
+    font-size: 25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .solo-launchers > button,
+  .solo-primary,
+  .solo-track i {
+    transition: none;
+  }
+}

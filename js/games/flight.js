@@ -9,23 +9,36 @@
 // the server hands out the seed that lays out the gates, replays the flaps, and pays
 // bet × that target's multiplier the moment the bird clears the last one.
 
+import { soloModes } from './solo-modes.js?v=941694560c8f';
 import {
-  flightCourse, FPS, VIEW_W, VIEW_H, FLOOR, BIRD_X, BIRD_W, BIRD_H, GATE_W, GAP, medalFor,
-} from './flight-course.js?v=deccc945738e';
-import { icon } from '../icons.js?v=deccc945738e';
-import { engine, errorText } from '../engine.js?v=deccc945738e';
-import { store, on } from '../store.js?v=deccc945738e';
-import { betInput, tryBet, toast, serverRefused, segmented } from '../ui.js?v=deccc945738e';
-import { NF_TARGETS, targetMult } from '../math.js?v=deccc945738e';
-import { soundOn, setSound, sfx, unlockAudio } from '../sound.js?v=deccc945738e';
-import { storage, reducedMotion, fmt, fmtFull, fmtMult, round2, esc } from '../util.js?v=deccc945738e';
-import { countTo } from '../fx.js?v=deccc945738e';
-import { duelPanel, duelOutcome } from './duels.js?v=deccc945738e';
+  flightCourse,
+  FPS,
+  VIEW_W,
+  VIEW_H,
+  FLOOR,
+  BIRD_X,
+  BIRD_W,
+  BIRD_H,
+  GATE_W,
+  GAP,
+  medalFor,
+} from './flight-course.js?v=941694560c8f';
+import { icon } from '../icons.js?v=941694560c8f';
+import { engine, errorText } from '../engine.js?v=941694560c8f';
+import { store, on } from '../store.js?v=941694560c8f';
+import { betInput, tryBet, toast, serverRefused, segmented } from '../ui.js?v=941694560c8f';
+import { NF_TARGETS, targetMult } from '../math.js?v=941694560c8f';
+import { soundOn, setSound, sfx, unlockAudio } from '../sound.js?v=941694560c8f';
+import { storage, reducedMotion, fmt, fmtFull, fmtMult, round2, esc } from '../util.js?v=941694560c8f';
+import { countTo } from '../fx.js?v=941694560c8f';
+import { duelPanel, duelOutcome } from './duels.js?v=941694560c8f';
 
 const BEST = 'cc:flight:best';
 const STEP = 1000 / FPS;
-const pauseIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
-const anchor = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M7.5 11h9M4.5 14.5a7.5 7.5 0 0 0 15 0M4.5 14.5l-1.6 1.7M19.5 14.5l1.6 1.7"/></svg>';
+const pauseIcon =
+  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const anchor =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M7.5 11h9M4.5 14.5a7.5 7.5 0 0 0 15 0M4.5 14.5l-1.6 1.7M19.5 14.5l1.6 1.7"/></svg>';
 const MEDAL_NAMES = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold', platinum: 'Platinum' };
 
 export default {
@@ -104,7 +117,9 @@ export default {
     let resumeTo = 'flying';
     let course = flightCourse();
     // Betting: a free flight, or a bet on clearing a number of gates.
-    let mode = ['bet', 'duel'].includes(storage.get('cc:flight:mode', 'free')) ? storage.get('cc:flight:mode', 'free') : 'free';
+    let mode = ['bet', 'duel'].includes(storage.get('cc:flight:mode', 'free'))
+      ? storage.get('cc:flight:mode', 'free')
+      : 'free';
     let target = Number(storage.get('cc:flight:target', 10)) || 10;
     if (!targetMult(NF_TARGETS, target)) target = 10;
     let ticket = null; // the bet riding on this flight, until it settles
@@ -131,7 +146,8 @@ export default {
     const gates = new Map();
     const pool = [];
     const events = new AbortController();
-    const listen = (target, name, handler, options = {}) => target.addEventListener(name, handler, { ...options, signal: events.signal });
+    const listen = (target, name, handler, options = {}) =>
+      target.addEventListener(name, handler, { ...options, signal: events.signal });
 
     const sy = (y) => (y - worldTop) * scale;
 
@@ -170,26 +186,45 @@ export default {
 
     // ---------------------------------------------------------- the bet panel
     const betBox = $('.nf-bet');
-    const modes = segmented([{ value: 'free', label: 'Free' }, { value: 'bet', label: 'Bet flight' }, { value: 'duel', label: '1v1' }], mode, (v) => {
-      mode = v;
-      storage.set('cc:flight:mode', v);
-      show(phase);
-    }, { label: 'Flight mode' });
+    const modes = segmented(
+      [
+        { value: 'free', label: 'Free' },
+        { value: 'bet', label: 'Bet flight' },
+        { value: 'duel', label: '1v1' },
+      ],
+      mode,
+      (v) => {
+        mode = v;
+        storage.set('cc:flight:mode', v);
+        show(phase);
+      },
+      { label: 'Flight mode' },
+    );
     const bet = betInput('flight', { rack: false });
-    const goals = segmented(NF_TARGETS.map(([g, m]) => ({ value: g, label: `${g} · ${m}×` })), target, (v) => {
-      target = Number(v);
-      storage.set('cc:flight:target', target);
-      show(phase);
-    }, { label: 'Gates to clear' });
+    const goals = segmented(
+      NF_TARGETS.map(([g, m]) => ({ value: g, label: `${g} · ${m}×` })),
+      target,
+      (v) => {
+        target = Number(v);
+        storage.set('cc:flight:target', target);
+        show(phase);
+      },
+      { label: 'Gates to clear' },
+    );
     const goalField = document.createElement('div');
     goalField.className = 'field';
-    goalField.innerHTML = '<div class="field-label"><span>Gates to clear</span><span class="dim">clear them all to win</span></div>';
+    goalField.innerHTML =
+      '<div class="field-label"><span>Gates to clear</span><span class="dim">clear them all to win</span></div>';
     goalField.append(goals.el);
     modes.el.classList.add('nf-modes');
     const duels = duelPanel({
-      game: 'flight', bet, unit: 'gates', label: 'fly',
+      game: 'flight',
+      bet,
+      unit: 'gates',
+      label: 'fly',
       canStart: () => !busy && (phase === 'title' || phase === 'over'),
       onStart: (active) => {
+        wasSolo = false;
         duelRun = active;
         ticket = null;
         goal = null;
@@ -200,6 +235,33 @@ export default {
     const winFor = (amount, gates) => round2(amount * targetMult(NF_TARGETS, gates));
     listen(bet.el, 'change', () => show(phase));
 
+    let wasSolo = false;
+    const soloRun = () => ({
+      start: course.state.start,
+      flaps: course.state.flaps.slice(),
+      frames: course.state.flown,
+    });
+    const solo = soloModes({
+      game: 'flight',
+      title: 'Night Flight',
+      unit: 'gates',
+      host: field,
+      canStart: () => !busy && !ticket && !duelRun && ['title', 'over'].includes(phase),
+      onStart: (seed) => {
+        wasSolo = true;
+        ticket = null;
+        goal = null;
+        getReady(seed);
+      },
+      getRun: soloRun,
+      onStop: () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(boardTimer);
+        showBoard(course.state.score, false, false);
+        solo.finish(soloRun());
+      },
+    });
+    betBox.prepend(solo.el);
     function updateSound() {
       sound.innerHTML = icon(soundOn() ? 'volume' : 'volumeOff');
       sound.setAttribute('aria-label', soundOn() ? 'Mute sound' : 'Enable sound');
@@ -211,9 +273,10 @@ export default {
       const playing = phase === 'flying' || phase === 'falling' || phase === 'over';
       panel.hidden = phase !== 'title' && phase !== 'paused';
       score.hidden = !(phase === 'flying' || phase === 'falling' || phase === 'won');
-      pause.hidden = phase !== 'flying';
+      pause.hidden = solo.active || phase !== 'flying';
       board.hidden = phase !== 'over';
-      const betting = mode === 'bet', dueling = mode === 'duel';
+      const betting = mode === 'bet',
+        dueling = mode === 'duel';
       field.classList.toggle('is-betting', betting || dueling);
       field.classList.toggle('is-dueling', dueling);
       betBox.hidden = phase !== 'title';
@@ -228,7 +291,11 @@ export default {
         record.hidden = false;
         record.lastElementChild.textContent = best;
         heading.innerHTML = 'Night<br><em>Flight</em>';
-        note.textContent = dueling ? 'Same harbor, hidden scores: more gates wins 2× its own bet.' : betting ? `Clear ${target} gates to win ${fmt(winFor(bet.value, target))}.` : 'Tap to flap. Slip through the harbor gates.';
+        note.textContent = dueling
+          ? 'Same harbor, hidden scores: more gates wins 2× its own bet.'
+          : betting
+            ? `Clear ${target} gates to win ${fmt(winFor(bet.value, target))}.`
+            : 'Tap to flap. Slip through the harbor gates.';
         startBtn.lastElementChild.textContent = betting ? `Bet ${fmt(bet.value)}` : 'Start flight';
         startBtn.disabled = busy;
       } else if (phase === 'paused') {
@@ -337,10 +404,20 @@ export default {
     function step() {
       snapshot();
       const happened = course.tick();
+      solo.update(course.state.score);
+      if (solo.active && course.state.flown >= 18000) {
+        showBoard(course.state.score, false, false);
+        solo.finish(soloRun());
+        return;
+      }
       for (const e of happened) {
         if (e === 'point') {
           score.firstElementChild.textContent = course.state.score;
-          if (!quiet) score.firstElementChild.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 160, easing: 'ease-out' });
+          if (!quiet)
+            score.firstElementChild.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], {
+              duration: 160,
+              easing: 'ease-out',
+            });
           sfx.point?.();
           if (goal && course.state.score >= goal) return reached();
         } else if (e === 'hit') crash();
@@ -378,6 +455,7 @@ export default {
       gates.clear();
       if (seed == null) {
         // a free flight
+        wasSolo = false;
         ticket = null;
         goal = null;
       }
@@ -388,7 +466,8 @@ export default {
       score.firstElementChild.textContent = '0';
       goalEl.hidden = !goal && !duelRun;
       if (goal) goalEl.textContent = `of ${goal} · win ${fmt(winFor(ticket.amount, goal))}`;
-      else if (duelRun) goalEl.textContent = `1v1 · ${fmt(duelRun.ticket.amount)}${duelRun.role === 'guest' ? ` vs ${duelRun.duel.host}` : ''}`;
+      else if (duelRun)
+        goalEl.textContent = `1v1 · ${fmt(duelRun.ticket.amount)}${duelRun.role === 'guest' ? ` vs ${duelRun.duel.host}` : ''}`;
       quiet = reducedMotion();
       unlockAudio();
       show('ready');
@@ -407,6 +486,7 @@ export default {
     }
     function crash() {
       show('falling');
+      if (solo.active) solo.finish(soloRun());
       if (ticket) settle();
       else if (duelRun) settleDuel();
       sfx.smack?.();
@@ -415,7 +495,13 @@ export default {
         void flash.offsetWidth;
         flash.classList.add('on');
         field.animate(
-          [{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(5px,-3px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(0,0)' }],
+          [
+            { transform: 'translate(0,0)' },
+            { transform: 'translate(-6px,3px)' },
+            { transform: 'translate(5px,-3px)' },
+            { transform: 'translate(-3px,2px)' },
+            { transform: 'translate(0,0)' },
+          ],
           { duration: 260, easing: 'ease-out' },
         );
       }
@@ -505,13 +591,21 @@ export default {
           status.textContent += r ? (r.payout > 0 ? ` Won ${fmt(r.payout)}.` : ' Bet lost.') : '';
         });
       }
-      againBtn.lastElementChild.textContent = duelSettlement ? 'Challenges' : betting ? `Bet again · ${fmt(bet.value)}` : 'Fly again';
+      againBtn.lastElementChild.textContent = wasSolo
+        ? 'Blitz & Streak'
+        : duelSettlement
+          ? 'Challenges'
+          : betting
+            ? `Bet again · ${fmt(bet.value)}`
+            : 'Fly again';
       changeBtn.hidden = !betting || !!duelSettlement;
       boardLobby.hidden = betting;
       const medal = medalFor(total);
       const medalEl = board.querySelector('[data-medal]');
       medalEl.className = `nf-medal ${medal || ''}`;
-      medalEl.innerHTML = medal ? `<span class="nf-medal-face">${anchor}</span><span class="sr-only">${MEDAL_NAMES[medal]} medal</span>` : '<span class="nf-medal-slot"></span>';
+      medalEl.innerHTML = medal
+        ? `<span class="nf-medal-face">${anchor}</span><span class="sr-only">${MEDAL_NAMES[medal]} medal</span>`
+        : '<span class="nf-medal-slot"></span>';
       board.querySelector('[data-best]').textContent = best;
       board.querySelector('.nf-new').hidden = !isBest;
       const totalEl = board.querySelector('[data-total]');
@@ -532,6 +626,8 @@ export default {
     }
     /** Place a bet and get the bird ready over the gates it lays out. */
     async function startBet() {
+      if (solo.busy) return;
+      wasSolo = false;
       if (busy || (phase !== 'title' && phase !== 'over')) return;
       const t = tryBet('flight', bet);
       if (!t) return;
@@ -568,6 +664,7 @@ export default {
       });
     }
     function hold() {
+      if (solo.active) return;
       if (phase !== 'flying' && phase !== 'ready') return;
       resumeTo = phase;
       cancelAnimationFrame(raf);
@@ -580,17 +677,31 @@ export default {
       run();
     }
     function primary() {
+      if (document.querySelector('.solo-dialog[open]')) return;
+      if (phase === 'over' && wasSolo) {
+        solo.open();
+        return;
+      }
       if (phase === 'title' || phase === 'over') {
         if (mode === 'duel') return; // a challenge is posted or accepted from its buttons only
         mode === 'bet' ? startBet() : getReady();
-      }
-      else if (phase === 'paused') resume();
+      } else if (phase === 'paused') resume();
       else if (phase === 'ready') takeOff();
       else if (phase === 'flying') flap();
     }
 
-    listen(startBtn, 'click', () => (phase === 'paused' ? resume() : mode === 'bet' ? startBet() : mode === 'duel' ? undefined : getReady()));
-    listen(againBtn, 'click', () => (mode === 'duel' ? (clearInterval(countTimer), show('title')) : mode === 'bet' ? startBet() : getReady()));
+    listen(startBtn, 'click', () =>
+      phase === 'paused' ? resume() : mode === 'bet' ? startBet() : mode === 'duel' ? undefined : getReady(),
+    );
+    listen(againBtn, 'click', () =>
+      wasSolo
+        ? solo.open()
+        : mode === 'duel'
+          ? (clearInterval(countTimer), show('title'))
+          : mode === 'bet'
+            ? startBet()
+            : getReady(),
+    );
     listen(changeBtn, 'click', () => {
       clearInterval(countTimer);
       show('title');
@@ -610,7 +721,8 @@ export default {
         getReady();
       }
     });
-    for (const name of ['gesturestart', 'gesturechange', 'contextmenu', 'dblclick']) listen(field, name, (e) => e.preventDefault(), { passive: false });
+    for (const name of ['gesturestart', 'gesturechange', 'contextmenu', 'dblclick'])
+      listen(field, name, (e) => e.preventDefault(), { passive: false });
     listen(document, 'keydown', (e) => {
       if (e.metaKey || e.altKey || e.ctrlKey || document.querySelector('.modal-root, .drawer.is-open')) return;
       if ((e.code === 'KeyP' || e.code === 'Escape') && (phase === 'flying' || phase === 'ready')) {
@@ -635,7 +747,18 @@ export default {
     run();
 
     // For automated play-tests.
-    globalThis.__ccFlight = () => ({ phase, mode, goal, betting: !!ticket, ...course.state, gates: course.state.gates.map((g) => ({ ...g })), flaps: course.state.flaps.slice(), scale, worldTop, colLeft });
+    globalThis.__ccFlight = () => ({
+      phase,
+      mode,
+      goal,
+      betting: !!ticket,
+      ...course.state,
+      gates: course.state.gates.map((g) => ({ ...g })),
+      flaps: course.state.flaps.slice(),
+      scale,
+      worldTop,
+      colLeft,
+    });
 
     // A bet flight left open by a reload can't be resumed: settle it.
     const left = store.takeRound('flight');
@@ -653,6 +776,7 @@ export default {
         forfeit();
         toast('You left the harbor, so that flight is over.', { iconName: 'info' });
       }
+      solo.destroy();
       duels.destroy();
       offBalance();
       offAccount();

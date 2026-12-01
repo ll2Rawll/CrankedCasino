@@ -1,12 +1,13 @@
-import { pulseCourse, W, H, HZ } from './pulse-course.js?v=deccc945738e';
-import { loadPulseArt, pulseRenderer } from './pulse-renderer.js?v=deccc945738e';
-import { createPulseAudio } from './pulse-audio.js?v=deccc945738e';
-import { unlockAudio, soundOn, setSound, musicOn, setMusic } from '../sound.js?v=deccc945738e';
-import { store, on } from '../store.js?v=deccc945738e';
-import { engine, MODE } from '../engine.js?v=deccc945738e';
-import { storage, reducedMotion } from '../util.js?v=deccc945738e';
-import { betInput } from '../ui.js?v=deccc945738e';
-import { duelPanel, duelOutcome } from './duels.js?v=deccc945738e';
+import { soloModes } from './solo-modes.js?v=941694560c8f';
+import { pulseCourse, W, H, HZ } from './pulse-course.js?v=941694560c8f';
+import { loadPulseArt, pulseRenderer } from './pulse-renderer.js?v=941694560c8f';
+import { createPulseAudio } from './pulse-audio.js?v=941694560c8f';
+import { unlockAudio, soundOn, setSound, musicOn, setMusic } from '../sound.js?v=941694560c8f';
+import { store, on } from '../store.js?v=941694560c8f';
+import { engine, MODE } from '../engine.js?v=941694560c8f';
+import { storage, reducedMotion } from '../util.js?v=941694560c8f';
+import { betInput } from '../ui.js?v=941694560c8f';
+import { duelPanel, duelOutcome } from './duels.js?v=941694560c8f';
 
 // Keep a pending result recoverable on the same page when browser storage is full.
 const pendingMemory = new Map();
@@ -74,7 +75,8 @@ export default {
       hasSlashed = false;
     let audioReady = false,
       writtenAt = 0,
-      wasOnline = false;
+      wasOnline = false,
+      wasSolo = false;
     const tabStorage = 'cc:pulse:tab';
     let tabId = crypto.randomUUID();
     try {
@@ -110,6 +112,24 @@ export default {
       },
     });
     $('[data-duels]').append(duels.el);
+    const solo = soloModes({
+      game: 'pulse',
+      title: 'Pulse Cut',
+      host: root,
+      canStart: () => ready && !active && !saving && ['title', 'over', 'online', 'help'].includes(phase),
+      onStart: (seed) => {
+        wasSolo = true;
+        begin(seed);
+      },
+      getRun: () => game.run(),
+      onStop: () => {
+        game.end('quit');
+        resetPointer();
+        audio.stop();
+        results();
+      },
+    });
+    $('[data-act=online]').before(solo.el);
     function show(next) {
       phase = next;
       root.dataset.phase = next;
@@ -125,7 +145,7 @@ export default {
       ]) {
         $(q).hidden = !visible;
       }
-      $('[data-act=pause]').hidden = !!active;
+      $('[data-act=pause]').hidden = !!active || solo.active;
       duels.show(next === 'online' && online);
       $('.pc-instruct').hidden = next !== 'play' || hasSlashed || game.s.tick > 180;
       $('[data-best]').textContent = storage.get(bestKey(), 0);
@@ -176,6 +196,7 @@ export default {
       };
     }
     function hud() {
+      solo.update(game.s.score);
       if (shownScore !== game.s.score) {
         const increased = shownScore >= 0 && game.s.score > shownScore;
         shownScore = game.s.score;
@@ -227,6 +248,8 @@ export default {
       schedule();
     }
     function practice() {
+      if (solo.busy) return;
+      wasSolo = false;
       begin(1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 2147483645));
     }
     function schedule() {
@@ -324,6 +347,7 @@ export default {
     }
     function results() {
       wasOnline = !!active;
+      wasSolo = solo.active;
       const oldBest = Number(storage.get(bestKey(), 0)) || 0,
         record = game.s.score > oldBest;
       if (record) storage.set(bestKey(), game.s.score);
@@ -338,13 +362,16 @@ export default {
         ['chain', game.s.bestCombo],
       ])
         $('[data-' + key + ']').textContent = value;
-      $('[data-act=again]').textContent = wasOnline ? 'Back to challenges' : 'Play again';
-      $('[data-status]').textContent = wasOnline
-        ? 'Submitting your score…'
-        : record
-          ? 'New personal best'
-          : 'Personal best · ' + oldBest;
+      $('[data-act=again]').textContent = wasSolo ? 'Blitz & Streak' : wasOnline ? 'Back to challenges' : 'Play again';
+      $('[data-status]').textContent = wasSolo
+        ? 'Open Blitz & Streak for your verified result.'
+        : wasOnline
+          ? 'Submitting your score…'
+          : record
+            ? 'New personal best'
+            : 'Personal best · ' + oldBest;
       $('[data-act=retry]').hidden = true;
+      if (solo.active) solo.finish(game.run());
       if (active) {
         const run = active;
         active = null;
@@ -414,7 +441,7 @@ export default {
       });
     listen(canvas, 'contextmenu', (e) => e.preventDefault());
     function pause() {
-      if (phase !== 'play' || active) return;
+      if (phase !== 'play' || active || solo.active) return;
       finishStroke();
       show('pause');
       audio.stop();
@@ -454,6 +481,10 @@ export default {
         service();
       }
       if (act === 'again') {
+        if (wasSolo) {
+          solo.open();
+          return;
+        }
         if (!wasOnline) practice();
         else {
           show('online');
@@ -575,6 +606,7 @@ export default {
         active = null;
         settle(run, owner);
       }
+      solo.destroy();
       duels.destroy();
       if (fullscreenOwned && document.fullscreenElement === root) document.exitFullscreen().catch(() => {});
       document.documentElement.classList.remove('pulse-open');

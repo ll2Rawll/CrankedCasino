@@ -1,5 +1,5 @@
-import { W, H } from './pulse-course.js?v=deccc945738e';
-import { clamp01, outCubic, outBack, pulsePose } from './pulse-motion.js?v=deccc945738e';
+import { W, H } from './pulse-course.js?v=941694560c8f';
+import { clamp01, outCubic, outBack, pulsePose } from './pulse-motion.js?v=941694560c8f';
 
 const colors = [
   '#ff7fb9',

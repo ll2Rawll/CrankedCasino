@@ -1,14 +1,14 @@
 // Lobby: neon marquee sign, searchlights, a hand of holographic game cards,
 // the cashier (stack, ad rewards, promo ticket), recent action, accounts, FAQ.
 
-import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=deccc945738e';
-import { icon } from '../icons.js?v=deccc945738e';
-import { store, on } from '../store.js?v=deccc945738e';
-import { engine, MODE } from '../engine.js?v=deccc945738e';
-import { sfx } from '../sound.js?v=deccc945738e';
-import { promoTicket } from '../ui.js?v=deccc945738e';
-import { openAccount } from '../account.js?v=deccc945738e';
-import { adButton, banner } from '../ads.js?v=deccc945738e';
+import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=941694560c8f';
+import { icon } from '../icons.js?v=941694560c8f';
+import { store, on } from '../store.js?v=941694560c8f';
+import { engine, MODE } from '../engine.js?v=941694560c8f';
+import { sfx } from '../sound.js?v=941694560c8f';
+import { promoTicket } from '../ui.js?v=941694560c8f';
+import { openAccount } from '../account.js?v=941694560c8f';
+import { adButton, banner } from '../ads.js?v=941694560c8f';
 
 const GAMES = [
   { id: 'beat', name: 'Beat Bloom', rank: 'A', suit: '♫', red: false, line: 'Two thumbs. A whole world of color.', tags: ['Rhythm arcade', 'Online 1v1'] },

@@ -7,9 +7,11 @@
 //
 // Calls run one at a time, in order, so balance updates always arrive in sequence.
 
-import { CONFIG } from './config.js?v=deccc945738e';
+import { CONFIG } from './config.js?v=941694560c8f';
 
-const url = String(CONFIG.supabaseUrl || '').trim().replace(/\/+$/, '');
+const url = String(CONFIG.supabaseUrl || '')
+  .trim()
+  .replace(/\/+$/, '');
 const key = String(CONFIG.supabaseKey || '').trim();
 export const MODE = url && key ? 'server' : 'device';
 
@@ -37,7 +39,7 @@ const emit = (type, data) => listeners.forEach((fn) => fn(type, data));
 let localApi = null;
 async function rpc(fn, args) {
   if (MODE === 'device') {
-    localApi ||= await import('./engine-local.js?v=deccc945738e');
+    localApi ||= await import('./engine-local.js?v=941694560c8f');
     return localApi.call(fn, args);
   }
   const headers = { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' };
@@ -46,9 +48,13 @@ async function rpc(fn, args) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 15000);
   try {
-    const pulseEndpoint = fn === 'pulseInfo' || fn === 'pulseFinish';
+    const pulseEndpoint = fn === 'pulseInfo' || fn === 'pulseFinish' || fn === 'soloPulseFinish';
     const beatEndpoint = ['beatInfo', 'beatFinish', 'beatSolo'].includes(fn);
-    const endpoint = beatEndpoint ? url + '/functions/v1/beat-score' : pulseEndpoint ? url + '/functions/v1/pulse-score' : `${url}/rest/v1/rpc/${fn}`;
+    const endpoint = beatEndpoint
+      ? url + '/functions/v1/beat-score'
+      : pulseEndpoint
+        ? url + '/functions/v1/pulse-score'
+        : `${url}/rest/v1/rpc/${fn}`;
     const res = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(args), signal: ctrl.signal });
     const text = await res.text();
     let body = null;
@@ -61,7 +67,12 @@ async function rpc(fn, args) {
       console.warn(`[casino] ${fn} → HTTP ${res.status}`, body || text);
       // A missing RPC can be one unapplied feature upgrade, even when the rest
       // of the casino is healthy. It does not imply the whole server is absent.
-      return { ok: false, error: res.status === 404 ? 'not_installed' : 'server', status: res.status, message: body?.message || text };
+      return {
+        ok: false,
+        error: res.status === 404 ? 'not_installed' : 'server',
+        status: res.status,
+        message: body?.message || text,
+      };
     }
     return body;
   } finally {
@@ -85,7 +96,8 @@ function call(fn, args = {}, { token = true, queue = true } = {}) {
       saveSession(null);
       emit('signedout', { expired: true });
     }
-    if (r && r.ok === false && (r.error === 'network' || r.error === 'server' || r.error === 'not_installed')) emit('offline', r);
+    if (r && r.ok === false && (r.error === 'network' || r.error === 'server' || r.error === 'not_installed'))
+      emit('offline', r);
     else emit('online');
     return r;
   };
@@ -142,7 +154,8 @@ export const engine = {
   // ---------------------------------------------------------------- games
   casesList: () => call('cc_cases_list'),
   casesGet: (id) => call('cc_cases_get', { p_id: id }),
-  casesCreate: (requestId, cases, visibility, bet = 50) => call('cc_cases_create', { p_request_id: requestId, p_cases: cases, p_visibility: visibility, p_bet: bet }),
+  casesCreate: (requestId, cases, visibility, bet = 50) =>
+    call('cc_cases_create', { p_request_id: requestId, p_cases: cases, p_visibility: visibility, p_bet: bet }),
   casesJoin: (id, bet = 50) => call('cc_cases_join', { p_id: id, p_bet: bet }),
   casesCancel: (id) => call('cc_cases_cancel', { p_id: id }),
   plinko: (bet, risk, rows) => call('cc_plinko', { p_bet: bet, p_risk: risk, p_rows: rows }),
@@ -151,7 +164,8 @@ export const engine = {
   minesStart: (bet, mines) => call('cc_mines_start', { p_bet: bet, p_mines: mines }),
   minesReveal: (tile) => call('cc_mines_reveal', { p_tile: tile }),
   minesCashout: () => call('cc_mines_cashout'),
-  crashStart: (bet, auto, delayMs) => call('cc_crash_start', { p_bet: bet, p_auto: auto ?? null, p_delay_ms: Math.round(delayMs || 0) }),
+  crashStart: (bet, auto, delayMs) =>
+    call('cc_crash_start', { p_bet: bet, p_auto: auto ?? null, p_delay_ms: Math.round(delayMs || 0) }),
   crashCashout: (at) => call('cc_crash_cashout', { p_at: at ?? null }),
   crashPoll: () => call('cc_crash_poll'),
   bjDeal: (bet) => call('cc_bj_deal', { p_bet: bet }),
@@ -169,6 +183,18 @@ export const engine = {
   beatFinish: (id, run) => call('beatFinish', { action: 'duel', p_id: id, p_run: run }),
   pulseInfo: () => call('pulseInfo', { action: 'info' }, { token: false, queue: false }),
   pulseFinish: (id, run) => call('pulseFinish', { p_id: id, p_run: run }),
+  soloLobby: (game) => call('cc_solo_lobby', { p_game: game }),
+  soloEnter: (offer, bet, id) => call('cc_solo_enter', { p_offer: offer, p_bet: bet, p_id: id }),
+  soloGet: (id) => call('cc_solo_get', { p_id: id }),
+  soloNext: (id, round) => call('cc_solo_next', { p_id: id, p_round: round }),
+  soloCancel: (id) => call('cc_solo_cancel', { p_id: id }),
+  soloFinish: (game, id, round, run) =>
+    call(game === 'pulse' ? 'soloPulseFinish' : 'cc_solo_finish', {
+      p_id: id,
+      p_round: round,
+      p_run: run,
+      ...(game === 'pulse' ? { action: 'solo' } : {}),
+    }),
   hoopInfo: () => call('cc_hoop_info', {}, { token: false, queue: false }),
   duelList: (game) => call('cc_duel_list', { p_game: game }, { queue: false }),
   duelGet: (id) => call('cc_duel_get', { p_id: id }, { queue: false }),

@@ -3,6 +3,8 @@
 // BROWSER=webkit selects Safari's engine. LIVE_QA_FILE=/absolute/private/file.json explicitly
 // enables a live BASE instead; it saves temporary accounts for owner-directed cleanup.
 import assert from 'node:assert/strict';
+import { rrHit, RR } from '../js/math.js';
+import { scoreLane } from '../js/games/rooster-course.js';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { resolve, join } from 'node:path';
@@ -116,7 +118,16 @@ async function amount(page, value) {
 }
 async function finishRoad(page, hop) {
   await page.waitForFunction(() => globalThis.__ccRooster?.().phase === 'run');
-  if (hop) await page.locator('.rr-view canvas').tap({ position: { x: 150, y: 220 } });
+  if (hop) {
+    // Random roads can put a car on the opening landing. Wait for a real safe gap,
+    // rather than expecting a fatal first hop to be awarded a point.
+    for (let i = 0; i < 80; i++) {
+      const s = await page.evaluate(() => __ccRooster());
+      if (rrHit(scoreLane(s.seed, 1), RR.START_COL, s.t + .08, s.t + .5, RR.HB_CLIENT + .06) < 0) break;
+      await page.waitForTimeout(60);
+    }
+    await page.locator('.rr-view canvas').tap({ position: { x: 150, y: 220 } });
+  }
   await page.waitForFunction(() => globalThis.__ccRooster?.().phase === 'over', { }, { timeout: 30000 });
   const state = await page.evaluate(() => __ccRooster());
   if (hop) assert(state.best >= 1, 'Forward tap must advance the rooster');

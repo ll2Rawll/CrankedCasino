@@ -21,6 +21,10 @@ A free fake-money casino with a neon "after hours" look. Every player picks a us
 
 The server decides every card, spin, bounce and crash with a cryptographic random number generator; the browser only animates the result. Road Rooster and Night Flight are skill games. Free runs and flights play locally. For a bet, the server hands out a seed that lays out the course, and before it pays it replays your hops (or your flaps, frame by frame) on that same course. The target multipliers were set with simulated players: a good player about breaks even, an average one loses slowly, and real skill wins.
 
+**Blitz & Streak** are solo chip modes in Pulse Cut, Hoop Shoot, Night Flight and Road Rooster. Blitz earns a score-based return up to 3×. Streak uses one bet for three consecutive targets and pays 3× after all three pass. Offers show the full targets and returns before entry, stay locked after entry, and unfinished Streak progress follows the account. [Rules, research and verification](docs/blitz-streak.md).
+
+Existing deployments: apply [`supabase/solo-modes.sql`](supabase/solo-modes.sql) and deploy the updated `pulse-score` Edge Function. Fresh installations include the SQL in `schema.sql`.
+
 **Also included**
 
 - **Accounts:** a username and password. They are remembered on each device, so players only log in again on a new browser.

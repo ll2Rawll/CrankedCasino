@@ -5,23 +5,24 @@
 // the server hands out the seed that lays out the course, replays the moves, and pays
 // bet × that target's multiplier if the rooster reached it.
 
-import { h, esc, fmt, fmtMult, round2, storage, clamp, reducedMotion } from '../util.js?v=deccc945738e';
-import { icon } from '../icons.js?v=deccc945738e';
-import { store } from '../store.js?v=deccc945738e';
-import { engine, errorText } from '../engine.js?v=deccc945738e';
-import { RR, rrHit, rrFront, RR_TARGETS, targetMult } from '../math.js?v=deccc945738e';
-import { sfx, haptic } from '../sound.js?v=deccc945738e';
-import { burst, PALETTES, coinRain } from '../fx.js?v=deccc945738e';
-import { gameFrame, betInput, tryBet, toast, serverRefused, segmented } from '../ui.js?v=deccc945738e';
-import { duelPanel, duelOutcome } from './duels.js?v=deccc945738e';
-import { scoreLane, onPlatform, chaseLine, LINE_GRACE, HOP_AIR } from './rooster-course.js?v=deccc945738e';
-import { landscape } from './rooster-landscape.js?v=deccc945738e';
-import { loadArt } from './rooster-art.js?v=deccc945738e';
+import { h, esc, fmt, fmtMult, round2, storage, clamp, reducedMotion } from '../util.js?v=941694560c8f';
+import { icon } from '../icons.js?v=941694560c8f';
+import { store } from '../store.js?v=941694560c8f';
+import { engine, errorText } from '../engine.js?v=941694560c8f';
+import { RR, rrHit, rrFront, RR_TARGETS, targetMult } from '../math.js?v=941694560c8f';
+import { sfx, haptic } from '../sound.js?v=941694560c8f';
+import { burst, PALETTES, coinRain } from '../fx.js?v=941694560c8f';
+import { gameFrame, betInput, tryBet, toast, serverRefused, segmented } from '../ui.js?v=941694560c8f';
+import { soloModes } from './solo-modes.js?v=941694560c8f';
+import { duelPanel, duelOutcome } from './duels.js?v=941694560c8f';
+import { scoreLane, onPlatform, chaseLine, LINE_GRACE, HOP_AIR } from './rooster-course.js?v=941694560c8f';
+import { landscape } from './rooster-landscape.js?v=941694560c8f';
+import { loadArt } from './rooster-art.js?v=941694560c8f';
 
 const HOP_MS = 110;
 // Keep the initial toe-off inside the occupied tile until a tap or swipe resolves.
-const TAKEOFF_FRACTION = .16;
-const SCORE_COURSE_SPEED = 0.90;
+const TAKEOFF_FRACTION = 0.16;
+const SCORE_COURSE_SPEED = 0.9;
 const SWIPE_PX = 10;
 const COUNTDOWN_MS = 1500;
 const BANK_HOLD_MS = 450;
@@ -47,7 +48,13 @@ const RULES = `
 export default {
   title: 'Road Rooster',
   mount(view) {
-    const frame = gameFrame(view, { game: 'rooster', title: 'Road Rooster', kicker: 'Original · skill game', tags: ['Score chase', `Bet runs up to ${RR_TARGETS.at(-1)[1]}×`], rules: RULES });
+    const frame = gameFrame(view, {
+      game: 'rooster',
+      title: 'Road Rooster',
+      kicker: 'Original · skill game',
+      tags: ['Score chase', `Bet runs up to ${RR_TARGETS.at(-1)[1]}×`],
+      rules: RULES,
+    });
     const { stage, controls } = frame;
     const modePicker = h(`<fieldset class="rr-modes"><legend class="sr-only">Road Rooster mode</legend>
       <label><input type="radio" name="rr-mode" value="score" checked> Score run</label>
@@ -89,16 +96,25 @@ export default {
     // ---------------------------------------------------------- controls
     controls.innerHTML = '';
     const bet = betInput('rooster');
-    const goal = h(`<div class="field"><div class="field-label"><span>Target row</span><span class="dim">reach it to win</span></div></div>`);
-    const goalPicker = segmented(RR_TARGETS.map(([g, m]) => ({ value: g, label: `${g} · ${m}×` })), target, (v) => {
-      target = Number(v);
-      storage.set('cc:rooster:target', target);
-      renderHud();
-      renderControls();
-    }, { label: 'Target row' });
+    const goal = h(
+      `<div class="field"><div class="field-label"><span>Target row</span><span class="dim">reach it to win</span></div></div>`,
+    );
+    const goalPicker = segmented(
+      RR_TARGETS.map(([g, m]) => ({ value: g, label: `${g} · ${m}×` })),
+      target,
+      (v) => {
+        target = Number(v);
+        storage.set('cc:rooster:target', target);
+        renderHud();
+        renderControls();
+      },
+      { label: 'Target row' },
+    );
     goalPicker.el.classList.add('rr-goals');
     goal.append(goalPicker.el);
-    const readout = h(`<div class="readout"><div><span>Reach row</span><strong data-goal>25</strong></div><div><span>To win</span><strong data-value>0.00</strong></div></div>`);
+    const readout = h(
+      `<div class="readout"><div><span>Reach row</span><strong data-goal>25</strong></div><div><span>To win</span><strong data-value>0.00</strong></div></div>`,
+    );
     const playBtn = h(`<button type="button" class="btn btn-primary btn-play"><span>Start run</span></button>`);
     const pad = h(`<div class="rr-pad" aria-label="Move">
       <button type="button" data-m="2" aria-label="Left">${icon('arrowRight')}</button>
@@ -107,7 +123,10 @@ export default {
       <button type="button" data-m="3" aria-label="Right">${icon('arrowRight')}</button>
     </div>`);
     const duels = duelPanel({
-      game: 'rooster', bet, unit: 'rows', label: 'run',
+      game: 'rooster',
+      bet,
+      unit: 'rows',
+      label: 'run',
       canStart: () => phase === 'idle' || phase === 'over',
       onStart: (active) => {
         duelRun = active;
@@ -117,7 +136,17 @@ export default {
       },
     });
     duels.el.hidden = true;
-    controls.append(bet.el, goal, readout, playBtn, duels.el, pad, h(`<p class="hint">Tap or <kbd>↑</kbd> hop · swipe or <kbd>←</kbd><kbd>→</kbd><kbd>↓</kbd> dodge · <kbd>C</kbd> bank a score run</p>`));
+    controls.append(
+      bet.el,
+      goal,
+      readout,
+      playBtn,
+      duels.el,
+      pad,
+      h(
+        `<p class="hint">Tap or <kbd>↑</kbd> hop · swipe or <kbd>←</kbd><kbd>→</kbd><kbd>↓</kbd> dodge · <kbd>C</kbd> bank a score run</p>`,
+      ),
+    );
     const gameDialog = h(`<dialog class="rr-dialog" aria-label="Road Rooster game view">
       <div class="rr-toolbar"><button type="button" data-exit aria-label="Exit game view">Exit</button></div>
     </dialog>`);
@@ -146,7 +175,14 @@ export default {
         window.scrollTo(returnScroll);
       }
     }
-    exitView.addEventListener('click', leaveGameView);
+    exitView.addEventListener('click', () => {
+      if (solo.active) {
+        endT = Math.max(0, worldT(performance.now()));
+        phase = 'over';
+        solo.finish(soloRun());
+      }
+      leaveGameView();
+    });
     gameDialog.addEventListener('cancel', (event) => {
       event.preventDefault();
       leaveGameView();
@@ -178,7 +214,16 @@ export default {
     let lastCheck = 0;
     let deathAt = null; // { t, cause, at, row, col, impactAt, struck }
     let cashedAt = null; // { t, mult, pay }
-    const chick = { fromRow: 0, fromCol: RR.START_COL, fromLift: 0, hopT0: -1e9, duration: HOP_MS, face: 1, bumpT0: -1e9, bumpDir: 0 };
+    const chick = {
+      fromRow: 0,
+      fromCol: RR.START_COL,
+      fromLift: 0,
+      hopT0: -1e9,
+      duration: HOP_MS,
+      face: 1,
+      bumpT0: -1e9,
+      bumpDir: 0,
+    };
     // Phones paint a lighter scene at a lower resolution (see resize and pace).
     const lite = matchMedia('(pointer: coarse)').matches;
     const scene = landscape(ctx, { lite });
@@ -187,7 +232,7 @@ export default {
     const trainsWarned = new Set();
     // Slow the course as a whole so visible gaps, log drift and collisions agree.
     // Input and hop animations still run on the real clock.
-    const worldT = (now) => (now - runT0) / 1000 * SCORE_COURSE_SPEED;
+    const worldT = (now) => ((now - runT0) / 1000) * SCORE_COURSE_SPEED;
 
     function resetRun() {
       endT = null;
@@ -227,7 +272,8 @@ export default {
       dpr = Math.min(resolution, window.devicePixelRatio || 1);
       W = viewEl.clientWidth;
       H = viewEl.clientHeight;
-      const width = Math.round(W * dpr), height = Math.round(H * dpr);
+      const width = Math.round(W * dpr),
+        height = Math.round(H * dpr);
       if (canvas.width !== width) canvas.width = width;
       if (canvas.height !== height) canvas.height = height;
       T = Math.min(W / 8, H / 9.6);
@@ -237,6 +283,35 @@ export default {
     resize();
 
     // ---------------------------------------------------------- HUD + controls
+    let soloMode = false;
+    const soloRun = () => ({
+      moves: moves.slice(),
+      end_ms: Math.max(0, Math.round((endT ?? Math.max(0, worldT(performance.now()))) * 1000)),
+    });
+    const solo = soloModes({
+      game: 'rooster',
+      title: 'Road Rooster',
+      unit: 'rows',
+      host: viewEl,
+      canStart: () => !ticket && !duelRun && (phase === 'idle' || phase === 'over'),
+      onStart: (value) => {
+        soloMode = true;
+        free = false;
+        duelMode = false;
+        seed = value;
+        goalRow = null;
+        begin();
+      },
+      getRun: soloRun,
+      onStop: () => {
+        endT = Math.max(0, worldT(performance.now()));
+        phase = 'ending';
+        clearGesture();
+        stopHold();
+        endRun(Math.round(endT * 1000), true);
+      },
+    });
+    modePicker.after(solo.el);
     const stakeMult = () => targetMult(RR_TARGETS, goalRow ?? target);
     const winValue = () => round2((ticket?.amount ?? bet.value) * stakeMult());
     function bankLabel() {
@@ -248,13 +323,13 @@ export default {
       viewEl.classList.toggle('rr-bet-mode', !free);
       viewEl.classList.toggle('rr-live', ['countdown', 'run', 'ending'].includes(phase));
       modePicker.disabled = phase !== 'idle' && phase !== 'over';
-      bet.el.hidden = free;
-      for (const field of [goal, readout]) field.hidden = free || duelMode;
+      bet.el.hidden = free || soloMode;
+      for (const field of [goal, readout]) field.hidden = free || duelMode || soloMode;
       viewEl.classList.toggle('rr-result', phase === 'over');
       if (phase !== 'run') stopHold();
       const live = phase === 'run' || phase === 'countdown';
       const ready = phase === 'idle' || phase === 'over';
-      playBtn.hidden = duelMode && ready;
+      playBtn.hidden = (duelMode || soloMode) && ready;
       playBtn.disabled = phase === 'starting' || phase === 'ending' || (live && (!free || best < 1));
       if (ready) {
         playBtn.className = 'btn btn-primary btn-play';
@@ -269,7 +344,10 @@ export default {
         playBtn.innerHTML = free ? '<span>Banking…</span>' : '<span>Settling…</span>';
       } else if (free) {
         playBtn.className = best >= 1 ? 'btn btn-play is-cash' : 'btn btn-outline btn-play';
-        playBtn.innerHTML = best >= 1 ? `<span>Bank score</span><span class="sub">${bankLabel()}</span>` : '<span>Hop to start scoring</span>';
+        playBtn.innerHTML =
+          best >= 1
+            ? `<span>Bank score</span><span class="sub">${bankLabel()}</span>`
+            : '<span>Hop to start scoring</span>';
       } else if (duelRun) {
         playBtn.className = 'btn btn-outline btn-play';
         playBtn.innerHTML = `<span>Row ${best}</span><span class="sub">1v1 · ${duelRun.role === 'guest' ? `vs ${esc(duelRun.duel.host)}` : 'score hidden until accepted'}</span>`;
@@ -286,7 +364,16 @@ export default {
       if (ready) {
         fab.hidden = false;
         fab.className = 'rr-fab';
-        fab.innerHTML = phase === 'over' && gameDialog.open ? 'Continue' : free ? (phase === 'over' ? 'Run again' : 'Start run') : duelMode ? `1v1 <span>${fmt(bet.value)}</span>` : `Bet <span>${fmt(bet.value)}</span>`;
+        fab.innerHTML =
+          phase === 'over' && gameDialog.open
+            ? 'Continue'
+            : free
+              ? phase === 'over'
+                ? 'Run again'
+                : 'Start run'
+              : duelMode
+                ? `1v1 <span>${fmt(bet.value)}</span>`
+                : `Bet <span>${fmt(bet.value)}</span>`;
       } else if (free && live && best >= 1) {
         fab.hidden = false;
         fab.classList.add('is-cash');
@@ -294,8 +381,15 @@ export default {
       } else fab.hidden = true;
     }
     function renderHud() {
-      scoreEl.textContent = free || duelMode ? String(best) : `${best} / ${goalRow ?? target}`;
-      multEl.textContent = free ? `Best ${record}` : duelMode ? `1v1 · ${fmt(duelRun?.ticket.amount ?? bet.value)}` : `Win ${fmt(winValue())}`;
+      solo.update(best);
+      scoreEl.textContent = free || duelMode || soloMode ? String(best) : `${best} / ${goalRow ?? target}`;
+      multEl.textContent = soloMode
+        ? 'Solo challenge'
+        : free
+          ? `Best ${record}`
+          : duelMode
+            ? `1v1 · ${fmt(duelRun?.ticket.amount ?? bet.value)}`
+            : `Win ${fmt(winValue())}`;
       goalEl.textContent = String(target);
       valueEl.textContent = fmt(round2(bet.value * targetMult(RR_TARGETS, target)));
     }
@@ -307,6 +401,11 @@ export default {
     // ---------------------------------------------------------- run flow
     async function start() {
       if (phase !== 'idle' && phase !== 'over') return;
+      if (soloMode) {
+        if (gameDialog.open) leaveGameView();
+        return solo.open();
+      }
+      if (solo.busy) return;
       if (duelMode) {
         // From the road itself (the FAB or a tap): post a challenge.
         if (phase === 'over' && gameDialog.open) return leaveGameView();
@@ -343,7 +442,8 @@ export default {
       phase = 'countdown';
       enterGameView();
       const vr = viewEl.getBoundingClientRect();
-      if (!gameDialog.open && (vr.top < 0 || vr.bottom > window.innerHeight)) viewEl.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+      if (!gameDialog.open && (vr.top < 0 || vr.bottom > window.innerHeight))
+        viewEl.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
       center('<b>Ready…</b>', 'big');
       sfx.cluck();
       renderControls();
@@ -375,6 +475,22 @@ export default {
       if (L.kind === 'river' ? !onPlatform(L, col, t) : rrHit(L, col, t, t, RR.HB_CLIENT) >= 0) {
         die(t, L.kind === 'river' ? 'river' : L.kind);
         return true;
+      }
+      if (row > best) {
+        best = row;
+        if (best % 64 === 0) {
+          for (const cachedRow of lanes.keys()) if (cachedRow < best - 64) lanes.delete(cachedRow);
+        }
+        renderHud();
+        if (!free || best === 1) renderControls();
+        else {
+          const label = bankLabel();
+          fab.lastElementChild.textContent = label;
+          playBtn.lastElementChild.textContent = label;
+        }
+        floats.push({ r: row, c: col, t0: performance.now() });
+        if (best % 25 === 0) sfx.chime?.();
+        // A bet run is won when this hop lands safely (touchDown).
       }
       if (!free && goalRow != null && best >= goalRow) {
         win(t);
@@ -444,23 +560,10 @@ export default {
       // Wood or water underfoot when the hop lands.
       const ground = lane(row);
       if (ground.kind === 'river') {
-        setTimeout(() => !destroyed && phase === 'run' && (ground.pads ? sfx.padLand?.() : sfx.logLand?.()), chick.duration);
-      }
-      if (row > best) {
-        best = row;
-        if (best % 64 === 0) {
-          for (const cachedRow of lanes.keys()) if (cachedRow < best - 64) lanes.delete(cachedRow);
-        }
-        renderHud();
-        if (!free || best === 1) renderControls();
-        else {
-          const label = bankLabel();
-          fab.lastElementChild.textContent = label;
-          playBtn.lastElementChild.textContent = label;
-        }
-        floats.push({ r: row, c: col, t0: now });
-        if (best % 25 === 0) sfx.chime?.();
-        // A bet run is won when this hop lands safely (touchDown).
+        setTimeout(
+          () => !destroyed && phase === 'run' && (ground.pads ? sfx.padLand?.() : sfx.logLand?.()),
+          chick.duration,
+        );
       }
     }
 
@@ -499,8 +602,19 @@ export default {
         // Burst up and out, then flutter down and settle on the ground around the rooster.
         const a = -Math.PI * (0.08 + 0.84 * Math.random());
         const v = (2 + Math.random() * 4.5) * power;
-        particles.push({ kind: 'feather', x, y: y - T * 0.25, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
-          sway: Math.random() * 6, floor: y + T * (Math.random() * 0.5 - 0.12), life: 150 + Math.random() * 60, c: i % 3 ? '#fff6e6' : '#e9d6b4' });
+        particles.push({
+          kind: 'feather',
+          x,
+          y: y - T * 0.25,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v,
+          rot: Math.random() * 6,
+          vr: (Math.random() - 0.5) * 0.3,
+          sway: Math.random() * 6,
+          floor: y + T * (Math.random() * 0.5 - 0.12),
+          life: 150 + Math.random() * 60,
+          c: i % 3 ? '#fff6e6' : '#e9d6b4',
+        });
       }
     }
 
@@ -509,8 +623,17 @@ export default {
       for (let i = 0; i < 22; i++) {
         const a = -Math.PI * (0.12 + 0.76 * Math.random());
         const v = 1.6 + Math.random() * 4.2;
-        particles.push({ kind: 'drop', x: x + (Math.random() - 0.5) * T * 0.3, y, vx: Math.cos(a) * v * 0.7, vy: Math.sin(a) * v,
-          floor: y + T * Math.random() * 0.18, life: 70, size: 0.025 + Math.random() * 0.03, c: i % 3 ? '#e9fbff' : '#a9dfee' });
+        particles.push({
+          kind: 'drop',
+          x: x + (Math.random() - 0.5) * T * 0.3,
+          y,
+          vx: Math.cos(a) * v * 0.7,
+          vy: Math.sin(a) * v,
+          floor: y + T * Math.random() * 0.18,
+          life: 70,
+          size: 0.025 + Math.random() * 0.03,
+          c: i % 3 ? '#e9fbff' : '#a9dfee',
+        });
       }
     }
 
@@ -537,26 +660,48 @@ export default {
       endRun(Math.round(t * 1000), true);
     }
 
-    const CAUSES = { line: 'Caught by the red line', river: 'Fell in the river', road: 'Hit by a car', bus: 'Hit by a bus', train: 'Hit by a train' };
+    const CAUSES = {
+      line: 'Caught by the red line',
+      river: 'Fell in the river',
+      road: 'Hit by a car',
+      bus: 'Hit by a bus',
+      train: 'Hit by a train',
+    };
     async function endRun(endMs, cashout) {
       // Let the splash, the flattening or the bank register before the result covers it.
       const due = performance.now() + (cashout ? RESULT_BANK_MS : RESULT_DEATH_MS);
-      const reveal = (show) => setTimeout(() => {
-        if (destroyed || phase !== 'ending') return;
-        phase = 'over';
-        show();
-        renderHud();
-        renderControls();
-      }, Math.max(0, due - performance.now()));
+      const reveal = (show) =>
+        setTimeout(
+          () => {
+            if (destroyed || phase !== 'ending') return;
+            phase = 'over';
+            show();
+            renderHud();
+            renderControls();
+          },
+          Math.max(0, due - performance.now()),
+        );
       const badge = (happy) => {
         const illustration = happy ? art?.happy : art?.flat;
         return illustration ? `<img class="rr-result-art" alt="" src="${illustration.src}">` : '';
       };
+      if (solo.active) {
+        reveal(() => {
+          center(`<strong>Run complete</strong><b>${best} rows</b>`, 'win');
+          solo.finish({ moves: moves.slice(), end_ms: endMs });
+        });
+        return;
+      }
       if (free) {
         const points = cashout ? best : 0;
         record = Math.max(record, points, Number(storage.get('cc:rooster:score', 0)) || 0);
         storage.set('cc:rooster:score', record);
-        reveal(() => center(`${badge(cashout)}<strong>${cashout ? 'Score banked' : CAUSES[deathAt?.cause] || 'Run ended'}</strong><b>${points}</b><small>Best ${record} · reached row ${best}</small>`, cashout ? 'win' : 'lose'));
+        reveal(() =>
+          center(
+            `${badge(cashout)}<strong>${cashout ? 'Score banked' : CAUSES[deathAt?.cause] || 'Run ended'}</strong><b>${points}</b><small>Best ${record} · reached row ${best}</small>`,
+            cashout ? 'win' : 'lose',
+          ),
+        );
         return;
       }
       if (duelRun) {
@@ -564,17 +709,34 @@ export default {
         duelRun = null;
         const d = await duels.finish(active, { moves: moves.slice(), end_ms: endMs });
         if (destroyed) return;
-        if (!d) return reveal(() => center(`${badge(false)}<strong>Not sent</strong><b>${best}</b><small>The challenge didn’t get your run. Check your challenges.</small>`, 'lose'));
+        if (!d)
+          return reveal(() =>
+            center(
+              `${badge(false)}<strong>Not sent</strong><b>${best}</b><small>The challenge didn’t get your run. Check your challenges.</small>`,
+              'lose',
+            ),
+          );
         const o = duelOutcome(d, 'rows');
         reveal(() => {
-          if (o.kind === 'posted') center(`${badge(true)}<strong>${o.title}</strong><b>${o.mine} ${o.mine === 1 ? 'row' : 'rows'}</b><small>${esc(o.line)}</small>`, 'win');
+          if (o.kind === 'posted')
+            center(
+              `${badge(true)}<strong>${o.title}</strong><b>${o.mine} ${o.mine === 1 ? 'row' : 'rows'}</b><small>${esc(o.line)}</small>`,
+              'win',
+            );
           else if (o.kind === 'win') {
-            center(`${badge(true)}<strong>${esc(o.title)}</strong><b>+${fmt(o.pay)}</b><small>${esc(o.line)}</small>`, 'win');
+            center(
+              `${badge(true)}<strong>${esc(o.title)}</strong><b>+${fmt(o.pay)}</b><small>${esc(o.line)}</small>`,
+              'win',
+            );
             const { x, y } = chickScreen(performance.now());
             const rc = canvas.getBoundingClientRect();
             burst(rc.left + x, rc.top + y, { count: 70, colors: PALETTES.gold, speed: [4, 12], kind: 'coin' });
             sfx.win(2);
-          } else center(`${badge(o.kind === 'tie')}<strong>${esc(o.title)}</strong><b>${o.kind === 'tie' ? fmt(o.stake) : `−${fmt(o.stake)}`}</b><small>${esc(o.line)}</small>`, o.kind === 'tie' ? 'win' : 'lose');
+          } else
+            center(
+              `${badge(o.kind === 'tie')}<strong>${esc(o.title)}</strong><b>${o.kind === 'tie' ? fmt(o.stake) : `−${fmt(o.stake)}`}</b><small>${esc(o.line)}</small>`,
+              o.kind === 'tie' ? 'win' : 'lose',
+            );
         });
         return;
       }
@@ -595,18 +757,36 @@ export default {
       if (destroyed) return;
       if (r.payout > 0) {
         reveal(() => {
-          center(`${badge(true)}<strong>Row ${goalWas} reached</strong><b>+${fmt(r.payout)}</b><small>${fmtMult(r.mult)} on a ${fmt(t.amount)} bet</small>`, 'win');
+          center(
+            `${badge(true)}<strong>Row ${goalWas} reached</strong><b>+${fmt(r.payout)}</b><small>${fmtMult(r.mult)} on a ${fmt(t.amount)} bet</small>`,
+            'win',
+          );
           const { x, y } = chickScreen(performance.now());
           const rc = canvas.getBoundingClientRect();
-          burst(rc.left + x, rc.top + y, { count: r.mult >= 2 ? 80 : 40, colors: PALETTES.gold, speed: [4, 12], kind: 'coin' });
+          burst(rc.left + x, rc.top + y, {
+            count: r.mult >= 2 ? 80 : 40,
+            colors: PALETTES.gold,
+            speed: [4, 12],
+            kind: 'coin',
+          });
           if (r.mult >= 5) coinRain(r.mult >= 20 ? 120 : 60);
           sfx.win(r.mult >= 3 ? 2 : 1);
         });
       } else if (cashout) {
         // The game saw the target reached, but the server's replay didn't.
-        reveal(() => center(`${badge(false)}<strong>Not counted</strong><b>${fmt(0)}</b><small>The replay caught the rooster before row ${goalWas}</small>`, 'lose'));
+        reveal(() =>
+          center(
+            `${badge(false)}<strong>Not counted</strong><b>${fmt(0)}</b><small>The replay caught the rooster before row ${goalWas}</small>`,
+            'lose',
+          ),
+        );
       } else {
-        reveal(() => center(`${badge(false)}<strong>${CAUSES[deathAt?.cause] || 'Run ended'}</strong><b>−${fmt(t.amount)}</b><small>Row ${best} of ${goalWas} · bet lost</small>`, 'lose'));
+        reveal(() =>
+          center(
+            `${badge(false)}<strong>${CAUSES[deathAt?.cause] || 'Run ended'}</strong><b>−${fmt(t.amount)}</b><small>Row ${best} of ${goalWas} · bet lost</small>`,
+            'lose',
+          ),
+        );
       }
     }
 
@@ -658,7 +838,13 @@ export default {
     fab.addEventListener('pointermove', (event) => {
       if (event.pointerId !== bankPointer) return;
       const rect = fab.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) stopHold();
+      if (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      )
+        stopHold();
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
       fab.addEventListener(type, (event) => {
@@ -669,7 +855,9 @@ export default {
     // A completed hold can settle before the finger lifts. Only a press begun
     // on Start/Run again may start a new wager when its click arrives.
     let startPress = false;
-    fab.addEventListener('pointerdown', () => { startPress = phase === 'idle' || phase === 'over'; });
+    fab.addEventListener('pointerdown', () => {
+      startPress = phase === 'idle' || phase === 'over';
+    });
     fab.addEventListener('click', (event) => {
       if (event.detail === 0 || startPress) {
         if (phase === 'over' && gameDialog.open) {
@@ -682,7 +870,17 @@ export default {
       const b = e.target.closest('[data-m]');
       if (b) move(Number(b.dataset.m));
     });
-    const KEYS = { ArrowUp: 0, KeyW: 0, Space: 0, ArrowDown: 1, KeyS: 1, ArrowLeft: 2, KeyA: 2, ArrowRight: 3, KeyD: 3 };
+    const KEYS = {
+      ArrowUp: 0,
+      KeyW: 0,
+      Space: 0,
+      ArrowDown: 1,
+      KeyS: 1,
+      ArrowLeft: 2,
+      KeyA: 2,
+      ArrowRight: 3,
+      KeyD: 3,
+    };
     const onKey = (e) => {
       if (document.querySelector('.modal-root, .drawer.is-open')) return;
       if (e.target.closest?.('button, a') && ['Space', 'Enter'].includes(e.code)) return;
@@ -727,7 +925,10 @@ export default {
       const at = event.timeStamp > 0 && event.timeStamp <= now ? event.timeStamp : now;
       const nextCol = Math.round(ridingCol(worldT(now)));
       touch = {
-        x: event.clientX, y: event.clientY, id: event.pointerId, at,
+        x: event.clientX,
+        y: event.clientY,
+        id: event.pointerId,
+        at,
         canAdvance: !lane(row + 1).blocked.includes(nextCol),
       };
     });
@@ -758,8 +959,8 @@ export default {
       const u = clamp((now - chick.hopT0) / chick.duration, 0, 1);
       const travel = u * (2 - u);
       const arc = 4 * u * (1 - u);
-      const peak = reducedMotion() ? .04 : .32;
-      const lift = peak * arc + (u < .5 ? chick.fromLift * (1 - arc) : 0);
+      const peak = reducedMotion() ? 0.04 : 0.32;
+      const lift = peak * arc + (u < 0.5 ? chick.fromLift * (1 - arc) : 0);
       // Ease towards the edge of the tile. Quick taps blend straight into the
       // full hop, and a slower swipe can still steer from the displayed pose.
       const held = gesture?.canAdvance && phase === 'run' ? Math.max(0, now - gesture.at) : 0;
@@ -793,14 +994,14 @@ export default {
     // Every point uses the same glowing glyph. Rasterize it at the board's
     // density once instead of filtering text on the playfield during every hop.
     function scoreLabel() {
-      const size = Math.max(1, Math.round(T * .3));
+      const size = Math.max(1, Math.round(T * 0.3));
       if (pointLabel?.size === size && pointLabel.dpr === dpr) return pointLabel;
       const image = document.createElement('canvas');
       const padding = 24; // backing pixels, including the blur
       const halfWidth = Math.ceil(size * dpr) + padding;
       const baseline = Math.ceil(size * dpr) + padding;
       image.width = 2 * halfWidth;
-      image.height = baseline + padding + Math.ceil(size * dpr * .4);
+      image.height = baseline + padding + Math.ceil(size * dpr * 0.4);
       const g = image.getContext('2d');
       g.setTransform(dpr, 0, 0, dpr, halfWidth, baseline);
       g.font = `800 ${size}px Bricolage, system-ui, sans-serif`;
@@ -829,7 +1030,15 @@ export default {
           ctx.globalAlpha = Math.min(1, p.life / 20);
           ctx.fillStyle = p.c;
           ctx.beginPath();
-          ctx.ellipse(p.x, p.y, T * p.size, T * p.size * (1 + Math.min(1.5, Math.abs(p.vy) * 0.12)), Math.atan2(p.vy, p.vx) - Math.PI / 2, 0, Math.PI * 2);
+          ctx.ellipse(
+            p.x,
+            p.y,
+            T * p.size,
+            T * p.size * (1 + Math.min(1.5, Math.abs(p.vy) * 0.12)),
+            Math.atan2(p.vy, p.vx) - Math.PI / 2,
+            0,
+            Math.PI * 2,
+          );
           ctx.fill();
           ctx.globalAlpha = 1;
           continue;
@@ -868,8 +1077,7 @@ export default {
         ctx.globalAlpha = 1 - k;
         const label = scoreLabel();
         const p = scene.point(f.c, f.r, 0.9 + k * 0.7);
-        ctx.drawImage(label.image, p.x - label.x, p.y - label.y,
-          label.image.width / dpr, label.image.height / dpr);
+        ctx.drawImage(label.image, p.x - label.x, p.y - label.y, label.image.width / dpr, label.image.height / dpr);
         ctx.globalAlpha = 1;
       }
     }
@@ -924,6 +1132,11 @@ export default {
       lastNow = now;
       if (!W || !H) return;
       const t = endT ?? worldT(now);
+      if (phase === 'run' && solo.active && t >= 600) {
+        endT = 600;
+        phase = 'ending';
+        endRun(600000, true);
+      }
       if (phase === 'run') checkDeath(t);
       const line = chaseLine(t);
       const warning = phase === 'run' && t > LINE_GRACE;
@@ -948,24 +1161,51 @@ export default {
         strike(deathAt.cause, now);
       }
       const bump = clamp((now - chick.bumpT0) / 160, 0, 1);
-      const nudge = Math.sin(bump * Math.PI) * .12;
+      const nudge = Math.sin(bump * Math.PI) * 0.12;
       const player = pose(now);
       const vr = player.row + (chick.bumpDir === 0 ? nudge : chick.bumpDir === 1 ? -nudge : 0);
       const vc = player.col + (chick.bumpDir === 3 ? nudge : chick.bumpDir === 2 ? -nudge : 0);
       const touchdownAt = chick.hopT0 + chick.duration;
       const landing = clamp((now - touchdownAt) / 75, 0, 1);
-      const squash = reducedMotion() ? 0 : 0.10 * Math.sin(Math.PI * landing);
-      if (phase === 'run' && !reducedMotion() && now >= touchdownAt && now - touchdownAt < 500 &&
-          lastTouchdown?.at !== touchdownAt) {
+      const squash = reducedMotion() ? 0 : 0.1 * Math.sin(Math.PI * landing);
+      if (
+        phase === 'run' &&
+        !reducedMotion() &&
+        now >= touchdownAt &&
+        now - touchdownAt < 500 &&
+        lastTouchdown?.at !== touchdownAt
+      ) {
         const L = lane(row);
         const x = ridingCol(worldT(touchdownAt));
         const platform = L.kind === 'river' ? Math.round((col - L.offset - L.speed * landedAt) / L.period) : null;
         lastTouchdown = { at: touchdownAt, row, x, platform };
       }
-      scene.draw({ W, H, dpr, dt, seed, lane, t, now, vr, vc, hop: player.lift, squash, touchdown: phase === 'run' ? lastTouchdown : null,
-        facing: chick.face, death: deathAt, banked: cashedAt, score: true, target: goalRow, phase, line, art, trainWarning });
+      scene.draw({
+        W,
+        H,
+        dpr,
+        dt,
+        seed,
+        lane,
+        t,
+        now,
+        vr,
+        vc,
+        hop: player.lift,
+        squash,
+        touchdown: phase === 'run' ? lastTouchdown : null,
+        facing: chick.face,
+        death: deathAt,
+        banked: cashedAt,
+        score: true,
+        target: goalRow,
+        phase,
+        line,
+        art,
+        trainWarning,
+      });
       if (phase === 'countdown') scoreLabel();
-      drawParticles(Math.min(.05, dt));
+      drawParticles(Math.min(0.05, dt));
     }
     let raf = requestAnimationFrame(tick);
 
@@ -992,13 +1232,17 @@ export default {
     modePicker.addEventListener('change', () => {
       if (modePicker.disabled) return;
       const picked = modePicker.querySelector(':checked').value;
+      soloMode = false;
       free = picked === 'score';
       duelMode = picked === 'duel';
       duels.show(duelMode);
       goalRow = null;
       phase = 'idle';
       resetRun();
-      center(`<b>Road Rooster</b><small>${free ? 'Cross lanes and bank your points' : duelMode ? 'Post a challenge or accept one · same road, higher score wins' : 'Pick a bet and a row to reach'}</small>`, 'intro');
+      center(
+        `<b>Road Rooster</b><small>${free ? 'Cross lanes and bank your points' : duelMode ? 'Post a challenge or accept one · same road, higher score wins' : 'Pick a bet and a row to reach'}</small>`,
+        'intro',
+      );
       renderControls();
       renderHud();
     });
@@ -1026,6 +1270,7 @@ export default {
         forfeit();
         toast('You left the road, so that run is over.', { iconName: 'info' });
       }
+      solo.destroy();
       duels.destroy();
       frame.destroy();
     };

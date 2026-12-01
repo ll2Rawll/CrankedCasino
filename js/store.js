@@ -12,8 +12,8 @@
 //
 // Shown balance = server balance − chips the server hasn't taken yet − wins not yet revealed.
 
-import { round2 } from './util.js?v=deccc945738e';
-import { engine } from './engine.js?v=deccc945738e';
+import { round2 } from './util.js?v=941694560c8f';
+import { engine } from './engine.js?v=941694560c8f';
 
 export const GAMES = ['blackjack', 'roulette', 'slots', 'crash', 'plinko', 'mines', 'rooster', 'flight', 'hoop', 'cases', 'pulse', 'beat'];
 const HISTORY_MAX = 40;

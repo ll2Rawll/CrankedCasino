@@ -52,6 +52,26 @@ Deno.serve(async (req) => {
     if (typeof p_token !== 'string' || p_token.length > 256) return reply(fail('auth'));
     if (typeof p_id !== 'string' || !/^[a-f\d]{8}(-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(p_id))
       return reply(fail('duel_missing'));
+    if (body.action === 'solo') {
+      if (!Number.isInteger(body.p_round) || body.p_round < 1 || body.p_round > 3) return reply(fail('bad_round'));
+      const snapshot = await rpc('cc_solo_get', { p_token, p_id });
+      if (!snapshot.ok) return reply(snapshot);
+      const s = snapshot.series;
+      if (s.game !== 'pulse') return reply(fail('solo_missing'));
+      const round = s.rounds.find((r: { number: number }) => r.number === body.p_round);
+      if (!round) return reply(fail('bad_round'));
+      if (round.score !== null || s.state !== 'playing') return reply(snapshot);
+      if (s.round !== body.p_round) return reply(fail('bad_round'));
+      const score = replayPulse(s.seed, p_run);
+      if (score === null) return reply(fail('bad_run'));
+      return reply(
+        await rpc(
+          'cc_solo_pulse_verified',
+          { p_token, p_id, p_round: body.p_round, p_ticks: p_run.ticks, p_score: score },
+          true,
+        ),
+      );
+    }
     const snapshot = await rpc('cc_duel_get', { p_token, p_id });
     if (!snapshot.ok) return reply(snapshot);
     const d = snapshot.duel;
