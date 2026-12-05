@@ -1,14 +1,14 @@
 // Profile: account, lifetime stats, per-game breakdown, history, ad rewards, promo codes.
 
-import { esc, fmt, fmtMult, signed, timeAgo, storage } from '../util.js?v=62c5a341c120';
-import { icon } from '../icons.js?v=62c5a341c120';
-import { store, on, GAMES } from '../store.js?v=62c5a341c120';
-import { MODE } from '../engine.js?v=62c5a341c120';
-import { confirmDialog, promoTicket } from '../ui.js?v=62c5a341c120';
-import { openAccount, signOut } from '../account.js?v=62c5a341c120';
-import { adButton } from '../ads.js?v=62c5a341c120';
+import { esc, fmt, fmtMult, signed, timeAgo, storage } from '../util.js?v=7c13a70844e6';
+import { icon } from '../icons.js?v=7c13a70844e6';
+import { store, on, GAMES } from '../store.js?v=7c13a70844e6';
+import { MODE } from '../engine.js?v=7c13a70844e6';
+import { confirmDialog, promoTicket } from '../ui.js?v=7c13a70844e6';
+import { openAccount, signOut } from '../account.js?v=7c13a70844e6';
+import { adButton } from '../ads.js?v=7c13a70844e6';
 
-const TITLES = { blackjack: 'Blackjack', roulette: 'Roulette', mines: 'Mines', plinko: 'Plinko', slots: 'Slots', crash: 'Crash', rooster: 'Road Rooster', flight: 'Night Flight', beat: 'Beat Bloom', pulse: 'Pulse Cut', hoop: 'Hoop Shoot', cases: 'Case Battles' };
+const TITLES = { blackjack: 'Blackjack', roulette: 'Roulette', mines: 'Mines', plinko: 'Plinko', slots: 'Slots', crash: 'Crash', rooster: 'Road Rooster', flight: 'Night Flight', beat: 'Beat Bloom', chaos: 'Chaos Cum', pulse: 'Pulse Cut', hoop: 'Hoop Shoot', cases: 'Case Battles' };
 const since = (t) => (t ? new Date(t).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '');
 
 export default {
@@ -70,6 +70,7 @@ export default {
               return `<a class="pg" href="#/${g}" style="--accent:var(--${g})">
                 <h3>${TITLES[g]}</h3>
                 <dl>
+                  ${g === 'chaos' ? `<dt>Pool record · this device</dt><dd>${Number(storage.get(`cc:chaos:best:${s.username}`, 0)) || 0} pts</dd>` : ''}
                   ${g === 'hoop' ? `<dt>Court record · this device</dt><dd>${Number(storage.get(`cc:hoop:best:${s.username}`, 0)) || 0} pts</dd>` : ''}
                   <dt>Bets</dt><dd>${(x.bets || 0).toLocaleString('en-US')}</dd>
                   <dt>Wagered</dt><dd>${fmt(x.wagered)}</dd>

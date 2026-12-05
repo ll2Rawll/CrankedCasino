@@ -9,7 +9,7 @@
 // the server hands out the seed that lays out the gates, replays the flaps, and pays
 // bet × that target's multiplier the moment the bird clears the last one.
 
-import { soloModes } from './solo-modes.js?v=62c5a341c120';
+import { soloModes } from './solo-modes.js?v=7c13a70844e6';
 import {
   flightCourse,
   FPS,
@@ -22,16 +22,16 @@ import {
   GATE_W,
   GAP,
   medalFor,
-} from './flight-course.js?v=62c5a341c120';
-import { icon } from '../icons.js?v=62c5a341c120';
-import { engine, errorText } from '../engine.js?v=62c5a341c120';
-import { store, on } from '../store.js?v=62c5a341c120';
-import { betInput, tryBet, toast, serverRefused, segmented } from '../ui.js?v=62c5a341c120';
-import { NF_TARGETS, targetMult } from '../math.js?v=62c5a341c120';
-import { soundOn, setSound, sfx, unlockAudio } from '../sound.js?v=62c5a341c120';
-import { storage, reducedMotion, fmt, fmtFull, fmtMult, round2, esc } from '../util.js?v=62c5a341c120';
-import { countTo } from '../fx.js?v=62c5a341c120';
-import { duelPanel, duelOutcome } from './duels.js?v=62c5a341c120';
+} from './flight-course.js?v=7c13a70844e6';
+import { icon } from '../icons.js?v=7c13a70844e6';
+import { engine, errorText } from '../engine.js?v=7c13a70844e6';
+import { store, on } from '../store.js?v=7c13a70844e6';
+import { betInput, tryBet, toast, serverRefused, segmented } from '../ui.js?v=7c13a70844e6';
+import { NF_TARGETS, targetMult } from '../math.js?v=7c13a70844e6';
+import { soundOn, setSound, sfx, unlockAudio } from '../sound.js?v=7c13a70844e6';
+import { storage, reducedMotion, fmt, fmtFull, fmtMult, round2, esc } from '../util.js?v=7c13a70844e6';
+import { countTo } from '../fx.js?v=7c13a70844e6';
+import { duelPanel, duelOutcome } from './duels.js?v=7c13a70844e6';
 
 const BEST = 'cc:flight:best';
 const STEP = 1000 / FPS;

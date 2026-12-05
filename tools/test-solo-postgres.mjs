@@ -108,7 +108,7 @@ async function finish(s, f) {
 for (const game of ['pulse', 'hoop', 'flight', 'rooster']) {
   const before = await bal();
   let s = await enter(game);
-  assert.equal(await bal(), before - 12.5);
+  assert.equal(await bal(), Math.round((before - 12.5)*100)/100);
   const foreign = await rpc('cc_solo_get', { p_token: b.token, p_id: s.id });
   assert.equal(foreign.error, 'solo_missing');
   s = await next(s);
@@ -120,7 +120,7 @@ for (const game of ['pulse', 'hoop', 'flight', 'rooster']) {
   assert.equal(results[0].series.rounds[0].score, f.score, game);
   const payout = await sql(`select to_jsonb(cc.solo_return(${q(s.terms)},${f.score},12.5));`);
   assert.equal(results[0].series.payout, payout);
-  assert.equal(await bal(), before - 12.5 + payout);
+  assert.equal(await bal(), Math.round((before - 12.5 + payout)*100)/100);
   assert.equal(
     await sql(
       `select to_jsonb(count(*)) from cc.bets where player_id=(select id from cc.players where username=${q(a.me.username)}) and game=${q(game)};`,

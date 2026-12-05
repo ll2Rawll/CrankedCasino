@@ -3,7 +3,7 @@
 begin;
 create table if not exists cc.solo_offers (
   player_id uuid not null references cc.players(id) on delete cascade,
-  game text not null check(game in ('pulse','hoop','flight','rooster')),
+  game text not null check(game in ('pulse','hoop','flight','rooster','chaos')),
   kind text not null check(kind in ('blitz','streak')),
   id uuid not null unique default extensions.gen_random_uuid(),
   terms jsonb not null,
@@ -13,7 +13,7 @@ create table if not exists cc.solo_offers (
 create table if not exists cc.solo_series (
   id uuid primary key,
   player_id uuid not null references cc.players(id) on delete cascade,
-  game text not null check(game in ('pulse','hoop','flight','rooster')),
+  game text not null check(game in ('pulse','hoop','flight','rooster','chaos')),
   kind text not null check(kind in ('blitz','streak')),
   bet numeric not null check(bet>0),
   terms jsonb not null,
@@ -79,9 +79,9 @@ language plpgsql volatile security definer set search_path='' as $$
 declare pid uuid:=cc.auth(p_token); k text; baseline integer; ref integer; samples integer; v_terms jsonb; active_id uuid; offers jsonb;
 begin
   if pid is null then return cc.err('auth'); end if;
-  if p_game is null or p_game not in ('pulse','hoop','flight','rooster') then return cc.err('bad_game'); end if;
+  if p_game is null or p_game not in ('pulse','hoop','flight','rooster','chaos') then return cc.err('bad_game'); end if;
   perform 1 from cc.players where id=pid for update;
-  baseline:=case p_game when 'pulse' then 600 when 'hoop' then 10 when 'flight' then 10 else 20 end;
+  baseline:=case p_game when 'chaos' then 200 when 'pulse' then 600 when 'hoop' then 10 when 'flight' then 10 else 20 end;
   -- Only this mode's last 20 positive, server-verified scores influence future offers.
   select greatest(baseline,coalesce(ceil(percentile_cont(.75) within group(order by score))::integer,baseline)),count(*)
     into ref,samples from (select score from cc.solo_rounds where player_id=pid and game=p_game and score>0 order by completed_at desc limit 20) q;
@@ -224,7 +224,7 @@ begin
   select * into r from cc.solo_rounds where series_id=s.id and number=p_round;
   if r.series_id is null then return cc.err('bad_round'); end if;
   if r.score is not null or s.state<>'playing' then return cc.solo_reply(s.id,pid); end if;
-  if s.game='pulse' then return cc.err('verified_replay_required'); end if;
+  if s.game in('pulse','chaos') then return cc.err('verified_replay_required'); end if;
   elapsed:=floor(extract(epoch from(clock_timestamp()-r.started_at))*1000)::bigint;
   if elapsed>86400000 then score:=0; else score:=cc.solo_score(s.game,r.seed,p_run,elapsed); end if;
   if score is null then return cc.err('bad_run'); end if;
@@ -276,3 +276,22 @@ revoke all on function public.cc_solo_pulse_verified(text,uuid,integer,integer,i
 grant execute on function public.cc_solo_pulse_verified(text,uuid,integer,integer,integer) to service_role;
 notify pgrst,'reload schema';
 commit;
+
+create or replace function public.cc_solo_chaos_verified(p_token text,p_id uuid,p_round integer,p_ticks integer,p_score integer) returns jsonb
+language plpgsql volatile security definer set search_path='' as $$
+declare pid uuid:=cc.auth(p_token); s cc.solo_series; r cc.solo_rounds; elapsed bigint;
+begin
+  if pid is null then return cc.err('auth'); end if;
+  perform 1 from cc.players where id=pid for update;
+  select * into s from cc.solo_series where id=p_id and player_id=pid for update;
+  if s.id is null then return cc.err('solo_missing'); end if;
+  select * into r from cc.solo_rounds where series_id=s.id and number=p_round;
+  if s.game<>'chaos' or r.series_id is null then return cc.err('bad_round'); end if;
+  if r.score is not null or s.state<>'playing' then return cc.solo_reply(s.id,pid); end if;
+  elapsed:=floor(extract(epoch from(clock_timestamp()-r.started_at))*1000)::bigint;
+  if p_ticks is null or p_ticks not between 0 and 21600 or p_score is null or p_score not between 0 and 86400 or p_ticks::bigint*1000>(elapsed+1500)*120 then return cc.err('bad_run'); end if;
+  perform cc.solo_settle(s.id,p_round,case when elapsed>86400000 then 0 else p_score end);
+  return cc.solo_reply(s.id,pid);
+end $$;
+revoke all on function public.cc_solo_chaos_verified(text,uuid,integer,integer,integer) from public,anon,authenticated;
+grant execute on function public.cc_solo_chaos_verified(text,uuid,integer,integer,integer) to service_role;

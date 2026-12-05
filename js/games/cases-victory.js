@@ -1,7 +1,7 @@
-import { esc, fmt, reducedMotion } from '../util.js?v=62c5a341c120';
-import { soundOn, setSound, haptic } from '../sound.js?v=62c5a341c120';
-import { caseItem, CASE_ROUND_MS } from './cases-data.js?v=62c5a341c120';
-import { caseVictorySound } from './cases-audio.js?v=62c5a341c120';
+import { esc, fmt, reducedMotion } from '../util.js?v=7c13a70844e6';
+import { soundOn, setSound, haptic } from '../sound.js?v=7c13a70844e6';
+import { caseItem, CASE_ROUND_MS } from './cases-data.js?v=7c13a70844e6';
+import { caseVictorySound } from './cases-audio.js?v=7c13a70844e6';
 
 // A decisive score victory, independent of wager size or which player is watching.
 export function dominantWin(scores) {

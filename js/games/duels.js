@@ -7,14 +7,15 @@
 //
 // duelPanel() is the list beside the game; the game asks it to start (post/accept) and hands it
 // the finished run. It never touches the game's canvas.
-import { engine, errorText, MODE } from '../engine.js?v=62c5a341c120';
-import { store } from '../store.js?v=62c5a341c120';
-import { tryBet, serverRefused, toast } from '../ui.js?v=62c5a341c120';
-import { needAccount } from '../account.js?v=62c5a341c120';
-import { esc, fmt } from '../util.js?v=62c5a341c120';
-import { sfx } from '../sound.js?v=62c5a341c120';
+import { engine, errorText, MODE } from '../engine.js?v=7c13a70844e6';
+import { store } from '../store.js?v=7c13a70844e6';
+import { tryBet, serverRefused, toast } from '../ui.js?v=7c13a70844e6';
+import { needAccount } from '../account.js?v=7c13a70844e6';
+import { esc, fmt, storage } from '../util.js?v=7c13a70844e6';
+import { sfx } from '../sound.js?v=7c13a70844e6';
 
 const POLL_MS = 9000;
+const admissionMemory = new Map();
 const ago = (ms) => {
   const s = Math.max(0, Math.round(ms / 1000));
   return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)}m ago` : `${Math.floor(s / 3600)}h ago`;
@@ -143,33 +144,53 @@ export function duelPanel({ game, roomGame = game, bet, unit, onStart, onAbandon
     if (busy || !canStart()) return;
     if (!online) return toast(errorText({ error: 'multiplayer_unavailable' }));
     if (!needAccount()) return;
-    const t = tryBet(game, bet);
+    const owner = store.username;
+    const requestKey = `cc:chaos:admission:${owner}`;
+    let previous = game === 'chaos' ? (storage.get(requestKey, null) || admissionMemory.get(requestKey)) : null;
+    if (previous && (!/^[0-9a-f-]{36}$/i.test(previous.id) || !Number.isFinite(previous.amount) || previous.amount <= 0 || (previous.target !== null && !/^[0-9a-f-]{36}$/i.test(previous.target)))) {
+      previous = null; storage.remove(requestKey); admissionMemory.delete(requestKey);
+    }
+    if (previous) { target = previous.target; bet.value = previous.amount; }
+    const t = previous ? store.resume(game, previous.amount) : tryBet(game, bet);
     if (!t) return;
+    const request = previous || { id: crypto.randomUUID(), amount: t.amount, target: target || null };
+    if (game === 'chaos') { admissionMemory.set(requestKey, request); storage.set(requestKey, request); }
     busy = true;
     render();
-    const r = target ? await engine.duelJoin(target, t.amount) : await engine.duelCreate(roomGame, t.amount);
+    const r = game === 'chaos'
+      ? target ? await engine.chaosJoin(target, t.amount) : await engine.chaosCreate(t.amount, request.id)
+      : target ? await engine.duelJoin(target, t.amount) : await engine.duelCreate(roomGame, t.amount);
     busy = false;
     if (!r?.ok) {
+      if (game === 'chaos' && owner !== store.username) { store.cancel(t); return; }
+      if (game === 'chaos' && !['network','server','not_installed'].includes(r?.error)) { storage.remove(requestKey); admissionMemory.delete(requestKey); }
       serverRefused(t, r, bet);
       render();
       refresh();
       return;
     }
+    if (game === 'chaos') { storage.remove(requestKey); admissionMemory.delete(requestKey); }
+    if (game === 'chaos' && owner !== store.username) { store.cancel(t); onAbandon?.({duel:r.duel,ticket:t,owner}); return; }
     store.confirm(t, r, { debited: t.amount });
+    if (game === 'chaos' && r.duel.seed == null) {
+      store.confirm(t,r,{paid:Number(r.duel.payout)||0});store.finish(t,r.duel.entry);
+      toast('This challenge is already saved.');refresh();return;
+    }
     known.set(r.duel.id, r.duel.state);
     render();
     if (destroyed) {
       // The page went away while the server answered: the run is given up (score 0).
-      if (onAbandon) { onAbandon({ duel:r.duel, ticket:t }); return; }
+      if (onAbandon) { onAbandon({ duel:r.duel, ticket:t, owner }); return; }
       finish({ duel: r.duel, ticket: t }, game === 'rooster' ? { moves: [], end_ms: 0 } : game === 'hoop' ? { version: r.duel.game === 'hoop2' ? 2 : 1, taps: [], frames: 0 } : { start: 0, flaps: [], frames: 0 });
       return;
     }
-    onStart({ duel: r.duel, ticket: t, role: target ? 'guest' : 'host' });
+    onStart({ duel: r.duel, ticket: t, owner, role: target ? 'guest' : 'host' });
   }
 
   /** Send a finished run. Resolves to the challenge as the server now sees it (or null). */
   async function finish(active, run) {
-    const r = await (game === 'beat' ? engine.beatFinish : game === 'pulse' ? engine.pulseFinish : engine.duelFinish)(active.duel.id, run);
+    const r = await (game === 'chaos' ? engine.chaosFinish : game === 'beat' ? engine.beatFinish : game === 'pulse' ? engine.pulseFinish : engine.duelFinish)(active.duel.id, run);
+    if (game === 'chaos' && active.owner !== store.username) { store.cancel(active.ticket); return r?.ok ? r.duel : null; }
     if (!r?.ok) {
       store.cancel(active.ticket);
       if (r?.error !== 'auth') toast(errorText(r), { type: 'loss' });

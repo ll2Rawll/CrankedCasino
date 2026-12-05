@@ -1,6 +1,6 @@
 // Predecoded Foley and two synchronized original score stems. There is no timing
 // dependency between a sound finishing and the next input being accepted.
-import { decodeSample, gameAudioContext, playSample, soundOn } from '../sound.js?v=62c5a341c120';
+import { decodeSample, gameAudioContext, playSample, soundOn } from '../sound.js?v=7c13a70844e6';
 
 const mapUrl = new URL('../../assets/pulse/cue-map.json?v=ca559ffebf8e', import.meta.url);
 const cutsUrl = new URL('../../assets/pulse/cuts.flac?v=3651ef5d3e64', import.meta.url);

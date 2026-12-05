@@ -5,7 +5,7 @@
 // and the scoring window all come from whole-frame steps, so the browser renders between
 // frames instead of changing the physics.
 
-import { hash01 } from '../math.js?v=62c5a341c120';
+import { hash01 } from '../math.js?v=7c13a70844e6';
 
 export const FPS = 30;
 export const VIEW_W = 288;

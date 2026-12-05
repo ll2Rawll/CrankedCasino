@@ -1,16 +1,17 @@
 // Lobby: neon marquee sign, searchlights, a hand of holographic game cards,
 // the cashier (stack, ad rewards, promo ticket), recent action, accounts, FAQ.
 
-import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=62c5a341c120';
-import { icon } from '../icons.js?v=62c5a341c120';
-import { store, on } from '../store.js?v=62c5a341c120';
-import { engine, MODE } from '../engine.js?v=62c5a341c120';
-import { sfx } from '../sound.js?v=62c5a341c120';
-import { promoTicket } from '../ui.js?v=62c5a341c120';
-import { openAccount } from '../account.js?v=62c5a341c120';
-import { adButton, banner } from '../ads.js?v=62c5a341c120';
+import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=7c13a70844e6';
+import { icon } from '../icons.js?v=7c13a70844e6';
+import { store, on } from '../store.js?v=7c13a70844e6';
+import { engine, MODE } from '../engine.js?v=7c13a70844e6';
+import { sfx } from '../sound.js?v=7c13a70844e6';
+import { promoTicket } from '../ui.js?v=7c13a70844e6';
+import { openAccount } from '../account.js?v=7c13a70844e6';
+import { adButton, banner } from '../ads.js?v=7c13a70844e6';
 
 const GAMES = [
+  { id: 'chaos', name: 'Chaos Cum', rank: 'A', suit: '◉', red: false, line: 'Serious aim. Questionable equipment.', tags: ['After-hours arcade', 'Blitz · Streak · 1v1'] },
   { id: 'beat', name: 'Beat Bloom', rank: 'A', suit: '♫', red: false, line: 'Two thumbs. A whole world of color.', tags: ['Rhythm arcade', 'Online 1v1'] },
   { id: 'pulse', name: 'Pulse Cut', rank: 'A', suit: '♦', red: true, line: 'Cut the line. Dodge the bomb.', tags: ['Swipe to slice', 'Online 1v1'] },
   { id: 'hoop', name: 'Hoop Shoot', rank: 'A', suit: '♠', red: false, line: 'One ball. Own the night.', tags: ['Tap to shoot', 'Online 1v1'] },
@@ -25,7 +26,7 @@ const GAMES = [
   { id: 'rooster', name: 'Road Rooster', rank: '8', suit: '♦', red: true, line: 'Cross the river. Bet on the row you reach.', tags: ['Free score run', 'Bet runs up to 9×'] },
 ];
 
-const TICKER = ['New: Hoop Shoot — one ball, own the night', 'Case Battles: choose your bet, win the combined pot', 'New: Night Flight, tap to fly through the harbor', 'Road Rooster, reach row 200 for 9×', 'Blackjack pays 3 to 2', 'Roulette straight up 35 to 1', 'Crash up to 10,000×', 'Plinko up to 1,000×', 'Watch an ad, get +1,000 chips', 'Free spins at double pay', 'Got a promo code? Cash it in', 'One username, any browser'];
+const TICKER = ['New: Chaos Cum — poolside pops, Blitz, Streak and 1v1', 'New: Hoop Shoot — one ball, own the night', 'Case Battles: choose your bet, win the combined pot', 'New: Night Flight, tap to fly through the harbor', 'Road Rooster, reach row 200 for 9×', 'Blackjack pays 3 to 2', 'Roulette straight up 35 to 1', 'Crash up to 10,000×', 'Plinko up to 1,000×', 'Watch an ad, get +1,000 chips', 'Free spins at double pay', 'Got a promo code? Cash it in', 'One username, any browser'];
 
 const FAQ = [
   ['Is this real money?', 'No. Chips are pretend and have no cash value. You can’t buy them, win anything real, or withdraw. New players start with 1,000 chips.'],
@@ -332,7 +333,7 @@ export default {
         ? rows
             .map(
               (r) => `<li style="--c:var(--${esc(r.g)})">
-                <span class="rg"><i></i>${esc(r.g === 'cases' ? 'case battles' : r.g === 'rooster' ? 'road rooster' : r.g === 'flight' ? 'night flight' : r.g === 'beat' ? 'beat bloom' : r.g === 'pulse' ? 'pulse cut' : r.g === 'hoop' ? 'hoop shoot' : r.g)}</span>
+                <span class="rg"><i></i>${esc(r.g === 'cases' ? 'case battles' : r.g === 'rooster' ? 'road rooster' : r.g === 'flight' ? 'night flight' : r.g === 'beat' ? 'beat bloom' : r.g === 'chaos' ? 'chaos cum' : r.g === 'pulse' ? 'pulse cut' : r.g === 'hoop' ? 'hoop shoot' : r.g)}</span>
                 <span class="rm ${r.m >= 1 ? 'win-text' : 'dim'}">${fmtMult(r.m)}</span>
                 <span class="rp ${r.p > r.a ? 'win-text' : 'dim'}">${r.p > r.a ? signed(r.p - r.a) : r.p === r.a ? 'push' : '−' + fmt(r.a - r.p)}</span>
                 <span class="rt dim">${timeAgo(r.t)}</span>

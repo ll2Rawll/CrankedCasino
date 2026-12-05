@@ -7,7 +7,7 @@
 //
 // Calls run one at a time, in order, so balance updates always arrive in sequence.
 
-import { CONFIG } from './config.js?v=62c5a341c120';
+import { CONFIG } from './config.js?v=7c13a70844e6';
 
 const url = String(CONFIG.supabaseUrl || '')
   .trim()
@@ -39,7 +39,7 @@ const emit = (type, data) => listeners.forEach((fn) => fn(type, data));
 let localApi = null;
 async function rpc(fn, args) {
   if (MODE === 'device') {
-    localApi ||= await import('./engine-local.js?v=62c5a341c120');
+    localApi ||= await import('./engine-local.js?v=7c13a70844e6');
     return localApi.call(fn, args);
   }
   const headers = { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' };
@@ -49,8 +49,9 @@ async function rpc(fn, args) {
   const timer = setTimeout(() => ctrl.abort(), 15000);
   try {
     const pulseEndpoint = fn === 'pulseInfo' || fn === 'pulseFinish' || fn === 'soloPulseFinish';
+    const chaosEndpoint = ['chaosInfo','chaosFinish','soloChaosFinish'].includes(fn);
     const beatEndpoint = ['beatInfo', 'beatFinish', 'beatSolo'].includes(fn);
-    const endpoint = beatEndpoint
+    const endpoint = chaosEndpoint ? url + '/functions/v1/chaos-score' : beatEndpoint
       ? url + '/functions/v1/beat-score'
       : pulseEndpoint
         ? url + '/functions/v1/pulse-score'
@@ -181,6 +182,10 @@ export const engine = {
   beatBegin: (chart, kind, id) => call('cc_beat_begin', { p_chart: chart, p_kind: kind, p_request_id: id }),
   beatSolo: (id, run) => call('beatSolo', { action: 'solo', p_id: id, p_run: run }),
   beatFinish: (id, run) => call('beatFinish', { action: 'duel', p_id: id, p_run: run }),
+  chaosInfo: () => call('chaosInfo', { action: 'info' }, { token: false, queue: false }),
+  chaosFinish: (id, run) => call('chaosFinish', { p_id: id, p_run: run }),
+  chaosCreate: (bet, id) => call('cc_chaos_duel_create', { p_bet: bet, p_id: id }),
+  chaosJoin: (id, bet) => call('cc_chaos_duel_join', { p_id: id, p_bet: bet }),
   pulseInfo: () => call('pulseInfo', { action: 'info' }, { token: false, queue: false }),
   pulseFinish: (id, run) => call('pulseFinish', { p_id: id, p_run: run }),
   soloLobby: (game) => call('cc_solo_lobby', { p_game: game }),
@@ -189,11 +194,11 @@ export const engine = {
   soloNext: (id, round) => call('cc_solo_next', { p_id: id, p_round: round }),
   soloCancel: (id) => call('cc_solo_cancel', { p_id: id }),
   soloFinish: (game, id, round, run) =>
-    call(game === 'pulse' ? 'soloPulseFinish' : 'cc_solo_finish', {
+    call(game === 'chaos' ? 'soloChaosFinish' : game === 'pulse' ? 'soloPulseFinish' : 'cc_solo_finish', {
       p_id: id,
       p_round: round,
       p_run: run,
-      ...(game === 'pulse' ? { action: 'solo' } : {}),
+      ...(['pulse','chaos'].includes(game) ? { action: 'solo' } : {}),
     }),
   hoopInfo: () => call('cc_hoop_info', {}, { token: false, queue: false }),
   duelList: (game) => call('cc_duel_list', { p_game: game }, { queue: false }),
