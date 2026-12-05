@@ -39,7 +39,7 @@ await sql(
   `update cc.duels set seed=1,host_started=clock_timestamp()-interval '5 minutes' where id=${lit(id)};`,
 );
 function run(seconds) {
-  const c = chaosCourse(1);
+  const c = chaosCourse(1, 1);
   while (c.s.tick < seconds * 120 && !c.s.end) c.step();
   if (!c.s.end) c.end("quit");
   return { run: c.run(), score: c.s.score };
@@ -205,7 +205,7 @@ assert.equal(
 );
 // Real production targets, completed by a valid deterministic input trace.
 s = await enter("streak");
-const skilled = pilot(16);
+const skilled = pilot(16, "careful", 1);
 assert(skilled.s.score >= s.terms.targets.at(-1));
 for (let i = 1; i <= 3; i++) {
   s = await next(s, 16);

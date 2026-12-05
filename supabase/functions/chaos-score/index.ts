@@ -1,5 +1,5 @@
 // The casino uses opaque session tokens. The database authenticates each participant.
-import { replayChaos } from "./rules.js";
+import { replayChaos, VERSION } from "./rules.js";
 const headers = {
   "access-control-allow-origin": "*",
   "access-control-allow-headers": "apikey, authorization, content-type",
@@ -58,7 +58,8 @@ Deno.serve(async (req) => {
   if (!body || typeof body !== "object" || Array.isArray(body))
     return reply(fail("bad_run"), 400);
   try {
-    if (body.action === "info") return reply(await rpc("cc_chaos_info", {}));
+    if (body.action === "info")
+      return reply({ ...(await rpc("cc_chaos_info", {})), physics: VERSION });
     if (body.action && !["solo", "duel"].includes(body.action))
       return reply(fail("action"), 400);
     const { p_token, p_id, p_run } = body;
@@ -79,7 +80,7 @@ Deno.serve(async (req) => {
       const snapshot = await rpc("cc_solo_get", { p_token, p_id });
       if (!snapshot.ok) return reply(snapshot);
       const s = snapshot.series;
-      if (s.game !== "chaos" || s.terms.physics !== 1)
+      if (s.game !== "chaos" || ![1, VERSION].includes(s.terms.physics))
         return reply(fail("solo_missing"));
       const round = s.rounds.find(
         (r: { number: number }) => r.number === body.p_round,
@@ -87,7 +88,7 @@ Deno.serve(async (req) => {
       if (!round) return reply(fail("bad_round"));
       if (round.score !== null || s.state !== "playing") return reply(snapshot);
       if (s.round !== body.p_round) return reply(fail("bad_round"));
-      const score = replayChaos(s.seed, p_run);
+      const score = replayChaos(s.seed, p_run, s.terms.physics);
       if (score === null) return reply(fail("bad_run"));
       return reply(
         await rpc(
@@ -108,7 +109,7 @@ Deno.serve(async (req) => {
     const d = snapshot.duel;
     if (d.game !== "chaos" || d.seat < 0) return reply(fail("duel_missing"));
     if (d.seed === null) return reply(snapshot); // idempotent retry after settlement
-    const score = replayChaos(d.seed, p_run);
+    const score = replayChaos(d.seed, p_run, d.physics || 1);
     if (score === null) return reply(fail("bad_run"));
     return reply(
       await rpc(

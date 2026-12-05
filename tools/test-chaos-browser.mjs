@@ -57,7 +57,9 @@ await p.addInitScript(() => {
   localStorage.setItem("cc:seen", "true");
   const orig = crypto.getRandomValues.bind(crypto);
   crypto.getRandomValues = (a) =>
-    a instanceof Uint32Array && a.length === 1 ? ((a[0] = 0), a) : orig(a);
+    a instanceof Uint32Array && a.length === 1
+      ? ((a[0] = 1200011), a)
+      : orig(a);
 });
 try {
   await p.clock.install();
@@ -122,15 +124,13 @@ try {
     await p.clock.runFor(80);
     await p.mouse.up();
     // A secondary pointer cannot replace the captured primary pointer or zoom the page.
-    await p
-      .locator(".cg-field canvas")
-      .dispatchEvent("pointerdown", {
-        pointerId: 42,
-        isPrimary: false,
-        button: 0,
-        clientX: 100,
-        clientY: 200,
-      });
+    await p.locator(".cg-field canvas").dispatchEvent("pointerdown", {
+      pointerId: 42,
+      isPrimary: false,
+      button: 0,
+      clientX: 100,
+      clientY: 200,
+    });
   }
   await p.screenshot({ path: `${out}/game-${kind}-${desktop}.png` });
   assert.equal(await p.evaluate(() => visualViewport.scale), 1);

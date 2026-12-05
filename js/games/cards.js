@@ -1,7 +1,7 @@
 // Playing cards: SVG faces (ivory stock, real pip layouts, art-deco court cards),
 // lacquered backs, and a crypto-shuffled multi-deck shoe.
 
-import { randInt } from '../rng.js?v=fa1a2ba55a1e';
+import { randInt } from '../rng.js?v=036f6822449d';
 
 export const SUITS = ['spade', 'heart', 'diamond', 'club'];
 export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];

@@ -2,7 +2,7 @@
 // its own hash (hash01, shared with the server); an earlier generator stepped linearly from
 // one row to the next and lined whole stretches of road up in the same direction. The
 // server mirrors every function here in SQL (supabase/schema.sql, cc.rs_*).
-import { RR, rrHit, hash01 } from '../math.js?v=fa1a2ba55a1e';
+import { RR, rrHit, hash01 } from '../math.js?v=036f6822449d';
 
 /** Uniform in [0, 1) for (seed, row, slot). */
 export const scoreRand = hash01;

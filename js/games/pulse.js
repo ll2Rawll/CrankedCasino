@@ -1,14 +1,14 @@
-import { soloModes } from './solo-modes.js?v=fa1a2ba55a1e';
-import { pulseCourse, W, H, HZ } from './pulse-course.js?v=fa1a2ba55a1e';
-import { loadPulseArt, pulseRenderer } from './pulse-renderer.js?v=fa1a2ba55a1e';
-import { spring } from './pulse-motion.js?v=fa1a2ba55a1e';
-import { createPulseAudio } from './pulse-audio.js?v=fa1a2ba55a1e';
-import { unlockAudio, soundOn, setSound, musicOn, setMusic } from '../sound.js?v=fa1a2ba55a1e';
-import { store, on } from '../store.js?v=fa1a2ba55a1e';
-import { engine, MODE } from '../engine.js?v=fa1a2ba55a1e';
-import { storage, reducedMotion } from '../util.js?v=fa1a2ba55a1e';
-import { betInput } from '../ui.js?v=fa1a2ba55a1e';
-import { duelPanel, duelOutcome } from './duels.js?v=fa1a2ba55a1e';
+import { soloModes } from './solo-modes.js?v=036f6822449d';
+import { pulseCourse, W, H, HZ } from './pulse-course.js?v=036f6822449d';
+import { loadPulseArt, pulseRenderer } from './pulse-renderer.js?v=036f6822449d';
+import { spring } from './pulse-motion.js?v=036f6822449d';
+import { createPulseAudio } from './pulse-audio.js?v=036f6822449d';
+import { unlockAudio, soundOn, setSound, musicOn, setMusic } from '../sound.js?v=036f6822449d';
+import { store, on } from '../store.js?v=036f6822449d';
+import { engine, MODE } from '../engine.js?v=036f6822449d';
+import { storage, reducedMotion } from '../util.js?v=036f6822449d';
+import { betInput } from '../ui.js?v=036f6822449d';
+import { duelPanel, duelOutcome } from './duels.js?v=036f6822449d';
 
 // Keep a pending result recoverable on the same page when browser storage is full.
 const pendingMemory = new Map();

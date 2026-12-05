@@ -4,15 +4,15 @@
 // (sooner once every seat is in), players act in seat order with 20 s per decision, then the
 // dealer plays and every hand settles with the solo game's rules and payouts. This module polls
 // the table about once a second, deals the new cards it sees, and sends your bet and moves.
-import { h, fmt, esc, reducedMotion } from '../util.js?v=fa1a2ba55a1e';
-import { engine, errorText, MODE } from '../engine.js?v=fa1a2ba55a1e';
-import { store, BetError } from '../store.js?v=fa1a2ba55a1e';
-import { needAccount } from '../account.js?v=fa1a2ba55a1e';
-import { parseCard } from '../math.js?v=fa1a2ba55a1e';
-import { sfx, haptic } from '../sound.js?v=fa1a2ba55a1e';
-import { burstAt, PALETTES } from '../fx.js?v=fa1a2ba55a1e';
-import { tryBet, serverRefused, toast, betError, chipClass } from '../ui.js?v=fa1a2ba55a1e';
-import { cardEl, reveal, setFace } from './cards.js?v=fa1a2ba55a1e';
+import { h, fmt, esc, reducedMotion } from '../util.js?v=036f6822449d';
+import { engine, errorText, MODE } from '../engine.js?v=036f6822449d';
+import { store, BetError } from '../store.js?v=036f6822449d';
+import { needAccount } from '../account.js?v=036f6822449d';
+import { parseCard } from '../math.js?v=036f6822449d';
+import { sfx, haptic } from '../sound.js?v=036f6822449d';
+import { burstAt, PALETTES } from '../fx.js?v=036f6822449d';
+import { tryBet, serverRefused, toast, betError, chipClass } from '../ui.js?v=036f6822449d';
+import { cardEl, reveal, setFace } from './cards.js?v=036f6822449d';
 
 const POLL_MS = 900;
 const LOBBY_MS = 4000;

@@ -2,17 +2,18 @@
 export const W = 360,
   H = 780,
   HZ = 120,
-  FLOOR = 616,
-  MUZZLE = 508;
+  FLOOR = 680,
+  MUZZLE = 572;
 export const MAX_TICKS = HZ * 180,
   MAX_POINTS = 86400,
-  VERSION = 1;
+  VERSION = 2;
 export const POWER = Object.freeze({
   shield: 1320,
   triple: 840,
   laser: 600,
   freeze: 720,
 });
+export const GRAVITY = 595;
 export const RADII = [23, 35, 52];
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const q = (n) => Math.round(n * 10000) / 10000;
@@ -52,7 +53,7 @@ function box(x, y, dx, dy, x0, y0, x1, y1) {
   }
   return lo <= hi && lo <= 1 ? lo : Infinity;
 }
-function cannonContact(t, px, x) {
+function cannonContact(t, px, x, floor) {
   const rx = t.px - px,
     ry = t.py;
   const dx = t.x - t.px - (x - px),
@@ -60,22 +61,30 @@ function cannonContact(t, px, x) {
   const a = t.r + 18,
     b = t.r + 12;
   return Math.min(
-    box(rx, ry, dx, dy, -13, 598 - a, 13, 598 + a),
-    segmentCircle(rx + 13, ry - 598, dx, dy, a),
-    segmentCircle(rx - 13, ry - 598, dx, dy, a),
-    box(rx, ry, dx, dy, -b, 520, b, 576),
-    segmentCircle(rx, ry - 520, dx, dy, b),
-    segmentCircle(rx, ry - 576, dx, dy, b),
+    box(rx, ry, dx, dy, -13, floor - 18 - a, 13, floor - 18 + a),
+    segmentCircle(rx + 13, ry - (floor - 18), dx, dy, a),
+    segmentCircle(rx - 13, ry - (floor - 18), dx, dy, a),
+    box(rx, ry, dx, dy, -b, floor - 96, b, floor - 40),
+    segmentCircle(rx, ry - (floor - 96), dx, dy, b),
+    segmentCircle(rx, ry - (floor - 40), dx, dy, b),
   );
 }
 
-export function chaosCourse(seed = 1) {
+export function chaosCourse(seed = 1, version = VERSION) {
+  if (![1, VERSION].includes(version))
+    throw new RangeError("Unsupported Chaos physics");
+  const floor = version === 1 ? 616 : FLOOR;
+  const muzzle = version === 1 ? 508 : MUZZLE;
+  const gravity = version === 1 ? 700 : GRAVITY;
   seed = Number.isInteger(seed) && seed > 0 && seed <= 2147483645 ? seed : 1;
   const rng = random(seed),
     commands = [];
   const s = {
-    version: VERSION,
+    version,
     seed,
+    floor,
+    muzzle,
+    gravity,
     tick: 0,
     time: MAX_TICKS,
     x: 180,
@@ -154,7 +163,7 @@ export function chaosCourse(seed = 1) {
   function end(reason = "quit") {
     if (s.end) return;
     s.end = ["collision", "clock", "quit"].includes(reason) ? reason : "quit";
-    emit("end", { reason: s.end, x: s.x, y: FLOOR - 55 });
+    emit("end", { reason: s.end, x: s.x, y: floor - 55 });
   }
   function move(x) {
     if (s.end || !Number.isFinite(x)) return false;
@@ -201,7 +210,7 @@ export function chaosCourse(seed = 1) {
           tier,
           r,
           x: clamp(x, r, W - r),
-          y: Math.min(FLOOR - r, y),
+          y: Math.min(floor - r, y),
           vx: q(direction * (95 + 15 * tier) + t.vx * 0.24),
           vy: Math.min(-180, t.vy * 0.3 - 150),
           hp: Math.ceil(t.maxHP / 2),
@@ -255,8 +264,8 @@ export function chaosCourse(seed = 1) {
             id: ++shotId,
             x: s.x + offset,
             px: s.x + offset,
-            y: MUZZLE,
-            py: MUZZLE,
+            y: muzzle,
+            py: muzzle,
             r: 2.5,
             frozen: s.effects.freeze > s.tick,
             dead: false,
@@ -264,7 +273,7 @@ export function chaosCourse(seed = 1) {
       }
       emit("shot", {
         x: s.x,
-        y: MUZZLE,
+        y: muzzle,
         type: laser ? "laser" : triple ? "triple" : "shot",
       });
     }
@@ -272,7 +281,7 @@ export function chaosCourse(seed = 1) {
       t.px = t.x;
       t.py = t.y;
       if (t.frozenUntil > s.tick) continue;
-      t.vy = q(t.vy + 700 / HZ);
+      t.vy = q(t.vy + gravity / HZ);
       t.x = q(t.x + t.vx / HZ);
       t.y = q(t.y + t.vy / HZ);
       if (!t.entered && t.x >= t.r && t.x <= W - t.r) t.entered = true;
@@ -286,18 +295,18 @@ export function chaosCourse(seed = 1) {
           t.vx = -Math.abs(t.vx);
         }
       }
-      if (t.y > FLOOR - t.r) {
-        t.y = FLOOR - t.r;
+      if (t.y > floor - t.r) {
+        t.y = floor - t.r;
         t.vy = -650;
-        emit("bounce", { x: t.x, y: FLOOR, id: t.id, tier: t.tier });
+        emit("bounce", { x: t.x, y: floor, id: t.id, tier: t.tier });
       }
     }
     for (const p of s.pickups) {
       p.px = p.x;
       p.py = p.y;
       p.vy = q(p.vy + 400 / HZ);
-      p.y = q(Math.min(FLOOR - p.r, p.y + p.vy / HZ));
-      if (p.y === FLOOR - p.r) p.vy = 0;
+      p.y = q(Math.min(floor - p.r, p.y + p.vy / HZ));
+      if (p.y === floor - p.r) p.vy = 0;
     }
     const candidates = [],
       children = [],
@@ -324,15 +333,15 @@ export function chaosCourse(seed = 1) {
     }
     if (laser && (s.tick - 1) % 6 === 0)
       for (const t of s.targets)
-        if (Math.abs(t.x - s.x) <= t.r + 3 && t.y - t.r < MUZZLE)
+        if (Math.abs(t.x - s.x) <= t.r + 3 && t.y - t.r < muzzle)
           candidates.push({ at: 1, order: 0, t, id: t.id });
     for (const t of s.targets) {
-      const at = cannonContact(t, s.px, s.x);
+      const at = cannonContact(t, s.px, s.x, floor);
       if (at !== Infinity) candidates.push({ at, order: 2, t, id: t.id });
       else t.shieldContact = false;
     }
     for (const p of s.pickups) {
-      const at = cannonContact(p, s.px, s.x);
+      const at = cannonContact(p, s.px, s.x, floor);
       if (at !== Infinity) candidates.push({ at, order: 1, p, id: p.id });
     }
     candidates.sort((a, b) => a.at - b.at || a.order - b.order || a.id - b.id);
@@ -345,12 +354,12 @@ export function chaosCourse(seed = 1) {
       } else if (e.order === 1 && !e.p.dead) {
         e.p.dead = true;
         s.effects[e.p.type] = s.tick + POWER[e.p.type];
-        emit("pickup", { type: e.p.type, x: s.x, y: FLOOR - 50 });
+        emit("pickup", { type: e.p.type, x: s.x, y: floor - 50 });
       } else if (e.order === 2 && !e.t.dead) {
         if (s.effects.shield > s.tick) {
           if (!e.t.shieldContact) {
             s.blocked++;
-            emit("block", { x: s.x, y: FLOOR - 55 });
+            emit("block", { x: s.x, y: floor - 55 });
             e.t.shieldContact = true;
           }
         } else {
@@ -377,7 +386,7 @@ export function chaosCourse(seed = 1) {
     step,
     end,
     run: () => ({
-      version: VERSION,
+      version,
       ticks: s.tick,
       moves: commands.filter((m) => m[0] < s.tick).map((m) => [...m]),
       reason: s.end || "quit",
@@ -385,13 +394,14 @@ export function chaosCourse(seed = 1) {
   };
 }
 
-export function replayChaos(seed, run) {
+export function replayChaos(seed, run, expectedVersion = run?.version) {
   if (
     !Number.isInteger(seed) ||
     seed < 1 ||
     seed > 2147483645 ||
     !run ||
-    run.version !== VERSION ||
+    ![1, VERSION].includes(run.version) ||
+    run.version !== expectedVersion ||
     !Number.isInteger(run.ticks) ||
     run.ticks < 0 ||
     run.ticks > MAX_TICKS ||
@@ -416,7 +426,7 @@ export function replayChaos(seed, run) {
       return null;
     previous = m[0];
   }
-  const c = chaosCourse(seed);
+  const c = chaosCourse(seed, run.version);
   let index = 0;
   while (c.s.tick < run.ticks && !c.s.end) {
     if (run.moves[index]?.[0] === c.s.tick) c.move(run.moves[index++][1] / 100);

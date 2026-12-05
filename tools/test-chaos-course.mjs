@@ -3,33 +3,39 @@ import {
   chaosCourse,
   replayChaos,
   MAX_TICKS,
+  FLOOR,
   POWER,
   segmentCircle,
 } from "../supabase/functions/chaos-score/rules.js";
-const body = (extra = {}) => ({
-  id: 9,
-  root: 1,
-  node: 1,
-  tier: 0,
-  r: 23,
-  x: 180,
-  y: 450,
-  px: 180,
-  py: 450,
-  vx: 0,
-  vy: 0,
-  hp: 9,
-  maxHP: 9,
-  skin: 0,
-  spin: 1,
-  angle: 0,
-  entered: true,
-  frozenUntil: 0,
-  dead: false,
-  drop: null,
-  dropNode: 1,
-  ...extra,
-});
+const body = (extra = {}) => {
+  const t = {
+    id: 9,
+    root: 1,
+    node: 1,
+    tier: 0,
+    r: 23,
+    x: 180,
+    y: 450,
+    px: 180,
+    py: 450,
+    vx: 0,
+    vy: 0,
+    hp: 9,
+    maxHP: 9,
+    skin: 0,
+    spin: 1,
+    angle: 0,
+    entered: true,
+    frozenUntil: 0,
+    dead: false,
+    drop: null,
+    dropNode: 1,
+    ...extra,
+  };
+  t.y += FLOOR - 616;
+  t.py += FLOOR - 616;
+  return t;
+};
 const c = chaosCourse(1);
 c.s.targets = [body({ tier: 2, r: 52, hp: 1, maxHP: 10 })];
 c.step();
@@ -49,7 +55,16 @@ assert.equal(triple.s.popped, 1);
 const shield = chaosCourse();
 shield.s.targets = [body({ y: 560 })];
 shield.s.pickups = [
-  { id: 99, type: "shield", x: 180, px: 180, y: 520, py: 520, vy: 0, r: 12 },
+  {
+    id: 99,
+    type: "shield",
+    x: 180,
+    px: 180,
+    y: FLOOR - 96,
+    py: FLOOR - 96,
+    vy: 0,
+    r: 12,
+  },
 ];
 shield.step();
 assert.equal(shield.s.end, null, "simultaneous pickup protects");
@@ -132,7 +147,7 @@ for (let seed = 1; seed <= 512; seed++) {
   assert.equal(replayChaos(seed, a.run()), a.s.score);
   golden.push([seed, a.s.tick, a.s.score]);
   assert.equal(replayChaos(seed, { ...a.run(), ticks: a.s.tick + 1 }), null);
-  assert.equal(replayChaos(seed, { ...a.run(), version: 2 }), null);
+  assert.equal(replayChaos(seed, { ...a.run(), version: 99 }), null);
 }
 // A protected stress fixture exercises all 21,600 ticks; it is deliberately not a valid paid replay.
 const marathon = chaosCourse(41);

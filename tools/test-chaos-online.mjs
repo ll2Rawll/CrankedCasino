@@ -54,9 +54,9 @@ async function client(label) {
       if (fn === "cc_chaos_duel_create" && r.ok) {
         c.created = r.duel.id;
         await sql(
-          `update cc.duels set seed=1,host_started=clock_timestamp()-interval '4 minutes' where id=${lit(r.duel.id)};`,
+          `update cc.duels set seed=1200012,host_started=clock_timestamp()-interval '4 minutes' where id=${lit(r.duel.id)};`,
         );
-        if (r.duel.seed !== null) r.duel.seed = 1;
+        if (r.duel.seed !== null) r.duel.seed = 1200012;
         if (c.dropCreate) {
           c.dropCreate = false;
           return route.abort();

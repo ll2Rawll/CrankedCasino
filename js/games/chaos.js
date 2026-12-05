@@ -1,24 +1,31 @@
-import { powerIcon } from "./chaos-icons.js?v=fa1a2ba55a1e";
-import { soloModes } from "./solo-modes.js?v=fa1a2ba55a1e";
-import { chaosCourse, W, H, HZ, POWER } from "./chaos-course.js?v=fa1a2ba55a1e";
+import { powerIcon } from "./chaos-icons.js?v=036f6822449d";
+import { soloModes } from "./solo-modes.js?v=036f6822449d";
+import {
+  chaosCourse,
+  W,
+  H,
+  HZ,
+  POWER,
+  VERSION,
+} from "./chaos-course.js?v=036f6822449d";
 import {
   loadChaosArt,
   chaosRenderer,
-} from "./chaos-renderer.js?v=fa1a2ba55a1e";
-import { spring } from "./chaos-motion.js?v=fa1a2ba55a1e";
-import { createChaosAudio } from "./chaos-audio.js?v=fa1a2ba55a1e";
+} from "./chaos-renderer.js?v=036f6822449d";
+import { spring } from "./chaos-motion.js?v=036f6822449d";
+import { createChaosAudio } from "./chaos-audio.js?v=036f6822449d";
 import {
   unlockAudio,
   soundOn,
   setSound,
   musicOn,
   setMusic,
-} from "../sound.js?v=fa1a2ba55a1e";
-import { store, on } from "../store.js?v=fa1a2ba55a1e";
-import { engine, MODE } from "../engine.js?v=fa1a2ba55a1e";
-import { storage, reducedMotion } from "../util.js?v=fa1a2ba55a1e";
-import { betInput } from "../ui.js?v=fa1a2ba55a1e";
-import { duelPanel, duelOutcome } from "./duels.js?v=fa1a2ba55a1e";
+} from "../sound.js?v=036f6822449d";
+import { store, on } from "../store.js?v=036f6822449d";
+import { engine, MODE } from "../engine.js?v=036f6822449d";
+import { storage, reducedMotion } from "../util.js?v=036f6822449d";
+import { betInput } from "../ui.js?v=036f6822449d";
+import { duelPanel, duelOutcome } from "./duels.js?v=036f6822449d";
 
 // Keep a pending result recoverable on the same page when browser storage is full.
 const pendingMemory = new Map();
@@ -35,7 +42,12 @@ const pendingStore = {
     storage.remove(key);
   },
 };
-const freshRun = () => ({ version: 1, ticks: 0, moves: [], reason: "quit" });
+const freshRun = (version = VERSION) => ({
+  version,
+  ticks: 0,
+  moves: [],
+  reason: "quit",
+});
 export default {
   title: "Chaos Cum",
   mount(view) {
@@ -162,7 +174,7 @@ export default {
         const name = run.owner || user();
         pendingStore.set(pendingKey(name), {
           id: run.duel.id,
-          run: freshRun(),
+          run: freshRun(run.duel.physics || 1),
         });
         settle(run, name);
       },
@@ -171,11 +183,11 @@ export default {
         owner = run.owner || user();
         pendingStore.set(pendingKey(owner), {
           id: run.duel.id,
-          run: freshRun(),
+          run: freshRun(run.duel.physics || 1),
           tabId,
           liveUntil: Date.now() + 25000,
         });
-        begin(run.duel.seed);
+        begin(run.duel.seed, run.duel.physics || 1);
       },
     });
     $("[data-duels]").append(duels.el);
@@ -188,9 +200,9 @@ export default {
         !active &&
         !saving &&
         ["title", "over", "online", "help"].includes(phase),
-      onStart: (seed) => {
+      onStart: (seed, physics) => {
         wasSolo = true;
-        begin(seed);
+        begin(seed, physics);
       },
       getRun: () => game.run(),
       onStop: () => {
@@ -348,7 +360,7 @@ export default {
         )
         .join("");
     }
-    function begin(seed) {
+    function begin(seed, physics = VERSION) {
       unlockAudio();
       if (!audioReady)
         audio.prepare().then((ok) => {
@@ -356,7 +368,7 @@ export default {
         });
       runKind = active ? "duel" : wasSolo ? "solo" : "practice";
       runUser = user();
-      game = chaosCourse(seed);
+      game = chaosCourse(seed, physics);
       for (const animation of uiAnimations.values()) animation.cancel();
       uiAnimations.clear();
       renderer.reset();
@@ -645,7 +657,7 @@ export default {
     }
     function action(act) {
       if (act === "same" && !wasOnline && !wasSolo && !solo.busy)
-        begin(game.s.seed);
+        begin(game.s.seed, game.s.version);
       if (act === "finish" && phase === "play") {
         game.end("quit");
         process();

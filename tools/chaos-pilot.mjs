@@ -2,10 +2,11 @@
 import {
   chaosCourse,
   replayChaos,
-  FLOOR,
-  MUZZLE,
+  VERSION,
 } from "../supabase/functions/chaos-score/rules.js";
 export function aim(s) {
+  const FLOOR = s.floor,
+    MUZZLE = s.muzzle;
   const shield = s.effects.shield > s.tick + 120;
   const paths = s.targets.map((t) => {
     let x = t.x,
@@ -16,7 +17,7 @@ export function aim(s) {
     for (let i = 0; i < 12; i++) {
       const dt = 0.075;
       if (t.frozenUntil <= s.tick + i * 9) {
-        vy += 700 * dt;
+        vy += s.gravity * dt;
         x += vx * dt;
         y += vy * dt;
         if (x < t.r && t.entered) {
@@ -76,8 +77,8 @@ export function aim(s) {
   }
   return best;
 }
-export function pilot(seed = 1, mode = "careful") {
-  const c = chaosCourse(seed);
+export function pilot(seed = 1, mode = "careful", version = VERSION) {
+  const c = chaosCourse(seed, version);
   while (!c.s.end) {
     if (c.s.tick % 12 === 0) {
       if (mode === "careful") c.move(aim(c.s));

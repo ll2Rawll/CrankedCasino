@@ -1,4 +1,4 @@
-import { sectionAt } from '../../supabase/functions/beat-score/charts.js?v=fa1a2ba55a1e';
+import { sectionAt } from '../../supabase/functions/beat-score/charts.js?v=036f6822449d';
 
 export const BW = 360,
   BH = 720;

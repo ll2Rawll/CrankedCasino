@@ -7,7 +7,7 @@
 //
 // Calls run one at a time, in order, so balance updates always arrive in sequence.
 
-import { CONFIG } from './config.js?v=fa1a2ba55a1e';
+import { CONFIG } from './config.js?v=036f6822449d';
 
 const url = String(CONFIG.supabaseUrl || '')
   .trim()
@@ -39,7 +39,7 @@ const emit = (type, data) => listeners.forEach((fn) => fn(type, data));
 let localApi = null;
 async function rpc(fn, args) {
   if (MODE === 'device') {
-    localApi ||= await import('./engine-local.js?v=fa1a2ba55a1e');
+    localApi ||= await import('./engine-local.js?v=036f6822449d');
     return localApi.call(fn, args);
   }
   const headers = { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' };
@@ -184,14 +184,14 @@ export const engine = {
   beatFinish: (id, run) => call('beatFinish', { action: 'duel', p_id: id, p_run: run }),
   chaosInfo: () => call('chaosInfo', { action: 'info' }, { token: false, queue: false }),
   chaosFinish: (id, run) => call('chaosFinish', { p_id: id, p_run: run }),
-  chaosCreate: (bet, id) => call('cc_chaos_duel_create', { p_bet: bet, p_id: id }),
-  chaosJoin: (id, bet) => call('cc_chaos_duel_join', { p_id: id, p_bet: bet }),
+  chaosCreate: (bet, id) => call('cc_chaos_duel_create', { p_bet: bet, p_id: id, p_physics: 2 }),
+  chaosJoin: (id, bet) => call('cc_chaos_duel_join', { p_id: id, p_bet: bet, p_physics: 2 }),
   pulseInfo: () => call('pulseInfo', { action: 'info' }, { token: false, queue: false }),
   pulseFinish: (id, run) => call('pulseFinish', { p_id: id, p_run: run }),
-  soloLobby: (game) => call('cc_solo_lobby', { p_game: game }),
-  soloEnter: (offer, bet, id) => call('cc_solo_enter', { p_offer: offer, p_bet: bet, p_id: id }),
+  soloLobby: (game) => call('cc_solo_lobby', { p_game: game, ...(game === 'chaos' ? { p_physics: 2 } : {}) }),
+  soloEnter: (offer, bet, id, physics) => call('cc_solo_enter', { p_offer: offer, p_bet: bet, p_id: id, ...(physics ? { p_physics: physics } : {}) }),
   soloGet: (id) => call('cc_solo_get', { p_id: id }),
-  soloNext: (id, round) => call('cc_solo_next', { p_id: id, p_round: round }),
+  soloNext: (id, round, physics) => call('cc_solo_next', { p_id: id, p_round: round, ...(physics ? { p_physics: physics } : {}) }),
   soloCancel: (id) => call('cc_solo_cancel', { p_id: id }),
   soloFinish: (game, id, round, run) =>
     call(game === 'chaos' ? 'soloChaosFinish' : game === 'pulse' ? 'soloPulseFinish' : 'cc_solo_finish', {
@@ -218,6 +218,8 @@ export const engine = {
 /** Friendly text for the error codes the server sends back. */
 export function errorText(r, fallback = 'Something went wrong. Try again.') {
   switch (r?.error) {
+    case 'update_required':
+      return 'Refresh the game to load the updated rules.';
     case 'battle_missing':
       return 'This battle is unavailable. Check the invite or return to the lobby.';
     case 'battle_full':

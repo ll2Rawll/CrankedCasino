@@ -1,4 +1,4 @@
-import { POWER_PATHS } from "./chaos-icons.js?v=fa1a2ba55a1e";
+import { POWER_PATHS } from "./chaos-icons.js?v=036f6822449d";
 import {
   W,
   H,
@@ -6,12 +6,12 @@ import {
   MUZZLE,
   HZ,
   POWER,
-} from "./chaos-course.js?v=fa1a2ba55a1e";
+} from "./chaos-course.js?v=036f6822449d";
 import {
   damp,
   boundedPush,
   springStep,
-} from "./chaos-motion.js?v=fa1a2ba55a1e";
+} from "./chaos-motion.js?v=036f6822449d";
 const colors = ["#8fe5cc", "#ffad99", "#c9b2ff", "#9cdaff"];
 
 const powerColors = {
@@ -97,6 +97,8 @@ function token(type) {
   });
 }
 export function chaosRenderer(canvas, art, reduced = false) {
+  let floor = FLOOR,
+    muzzle = MUZZLE;
   const [cannon, targets, terrace, cannonParts] = art,
     c = canvas.getContext("2d", { alpha: false });
   const glows = colors.map(glow),
@@ -174,6 +176,21 @@ export function chaosRenderer(canvas, art, reduced = false) {
   const flex = { value: 0, velocity: 0 },
     suspension = { value: 0, velocity: 0 },
     rotations = new Map();
+  const foam = surface(48, 48, (ctx) => {
+    const g = ctx.createRadialGradient(18, 15, 2, 25, 26, 21);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.45, "#f8faf3");
+    g.addColorStop(0.82, "#d2e6e2");
+    g.addColorStop(1, "#86b7b7");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(24, 24, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffffdc";
+    ctx.beginPath();
+    ctx.ellipse(18, 15, 6, 3, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
   const tokens = Object.fromEntries(
     Object.keys(POWER).map((k) => [k, token(k)]),
   );
@@ -381,10 +398,10 @@ export function chaosRenderer(canvas, art, reduced = false) {
   function drawTarget(t, alpha, tick = 0) {
     const x = t.px == null ? t.x : t.px + (t.x - t.px) * alpha,
       y = t.py == null ? t.y : t.py + (t.y - t.py) * alpha;
-    const height = FLOOR - y - t.r;
+    const height = floor - y - t.r;
     if (height < 110) {
       c.globalAlpha = Math.max(0, 1 - height / 110) * 0.3;
-      c.drawImage(shadow, x - t.r, FLOOR - 3, t.r * 2, 12);
+      c.drawImage(shadow, x - t.r, floor - 3, t.r * 2, 12);
       c.globalAlpha = 1;
     }
     let rotation = rotations.get(t.id);
@@ -473,6 +490,8 @@ export function chaosRenderer(canvas, art, reduced = false) {
   }
   function draw(s, now, alpha = 1, menu = false) {
     if (disposed) return;
+    floor = s.floor ?? FLOOR;
+    muzzle = s.muzzle ?? MUZZLE;
     const start = performance.now(),
       dt = Math.min(0.05, Math.max(0, (now - (last || now)) / 1000));
     last = now;
@@ -585,12 +604,12 @@ export function chaosRenderer(canvas, art, reduced = false) {
       1 - Math.exp(-7 * fall) * (Math.cos(9 * fall) + 0.2 * Math.sin(9 * fall));
     const fallDirection = x > W / 2 ? -1 : 1;
     c.globalAlpha = 0.6;
-    c.drawImage(shadow, x - 52, FLOOR - 4, 104, 25);
+    c.drawImage(shadow, x - 52, floor - 4, 104, 25);
     c.globalAlpha = 1;
     {
       c.save();
       c.globalAlpha = 0.12 * (1 - fall * 0.4);
-      c.translate(x, FLOOR + 3);
+      c.translate(x, floor + 3);
       c.scale(1, -0.25);
       c.drawImage(cannon, -40, -112, 80, 112);
       c.restore();
@@ -599,7 +618,7 @@ export function chaosRenderer(canvas, art, reduced = false) {
       const pw = cannonParts.width,
         ph = cannonParts.height / 2;
       c.save();
-      c.translate(x, FLOOR - (reduced ? 0 : suspension.value));
+      c.translate(x, floor - (reduced ? 0 : suspension.value));
       c.rotate(
         fallDirection *
           (0.055 * settle + 0.07 * Math.exp(-6 * fall) * Math.sin(19 * fall)),
@@ -643,25 +662,25 @@ export function chaosRenderer(canvas, art, reduced = false) {
       c.restore();
       if (!menu && !s.end && recoil > 0.2) {
         c.globalAlpha = Math.min(0.62, recoil * 0.3);
-        c.drawImage(warmGlow, x - 9, MUZZLE - 13, 18, 18);
+        c.drawImage(warmGlow, x - 9, muzzle - 13, 18, 18);
         c.globalAlpha = 1;
       }
       // Small indicator lamps keep the whimsical chassis grounded in the product design.
       c.globalAlpha = 0.1 + (reduced ? 0 : recoil * 0.025);
       for (const xx of [-21, 21])
-        c.drawImage(mintGlow, x + xx - 5, FLOOR - 20, 10, 10);
+        c.drawImage(mintGlow, x + xx - 5, floor - 20, 10, 10);
       c.globalAlpha = 1;
     }
     if (!menu && s.effects.shield > s.tick) {
       const remaining = (s.effects.shield - s.tick) / HZ;
       c.globalAlpha =
         remaining < 2 && !reduced ? 0.55 + 0.25 * Math.sin(time * 9) : 0.75;
-      c.drawImage(bubble, x - 76, FLOOR - 145, 152, 152);
+      c.drawImage(bubble, x - 76, floor - 145, 152, 152);
       c.globalAlpha = 1;
     }
     for (const p of s.pickups) {
       const y = p.py + (p.y - p.py) * alpha;
-      c.drawImage(shadow, p.x - 17, FLOOR - 1, 34, 9);
+      c.drawImage(shadow, p.x - 17, floor - 1, 34, 9);
       c.save();
       c.translate(p.x, y + (reduced ? 0 : Math.sin(time * 3 + p.id) * 1.4));
       c.rotate(reduced ? 0 : Math.sin(time * 2 + p.id) * 0.08);
@@ -671,23 +690,29 @@ export function chaosRenderer(canvas, art, reduced = false) {
     if (!menu && s.effects.laser > s.tick && !s.end) {
       c.globalAlpha = 0.24;
       c.fillStyle = "#c3a7ff";
-      c.fillRect(x - 7, 0, 14, MUZZLE);
+      c.fillRect(x - 7, 0, 14, muzzle);
       c.globalAlpha = 0.8;
       c.fillStyle = "#bfa2ff";
-      c.fillRect(x - 2.5, 0, 5, MUZZLE);
+      c.fillRect(x - 2.5, 0, 5, muzzle);
       c.fillStyle = "#fff5ff";
-      c.fillRect(x - 0.75, 0, 1.5, MUZZLE);
+      c.fillRect(x - 0.75, 0, 1.5, muzzle);
       c.globalAlpha = 1;
     }
     for (const b of s.shots) {
       if (s.end && time - deathAt > 0.3) continue;
       const y =
         b.py + (b.y - b.py) * alpha - (s.end ? (time - deathAt) * 1100 : 0);
-      c.drawImage(b.frozen ? mintGlow : warmGlow, b.x - 5, y - 9, 10, 18);
-      c.fillStyle = b.frozen ? "#d9fffa" : "#fff4d3";
-      c.beginPath();
-      c.ellipse(b.x, y, 1.8, 3.8, 0, 0, Math.PI * 2);
-      c.fill();
+      c.globalAlpha = 0.26;
+      c.drawImage(b.frozen ? mintGlow : warmGlow, b.x - 5, y - 5, 10, 10);
+      c.globalAlpha = 1;
+      c.drawImage(foam, b.x - 3.1, y - 3.1, 6.2, 6.2);
+      if (!reduced) {
+        c.globalAlpha = 0.38;
+        c.drawImage(foam, b.x - 1.4, y + 4, 2.8, 2.8);
+        c.globalAlpha = 0.16;
+        c.drawImage(foam, b.x - 0.8, y + 8, 1.6, 1.6);
+        c.globalAlpha = 1;
+      }
     }
     if (menu) {
       for (const [i, xx, yy, r] of [
@@ -720,7 +745,10 @@ export function chaosRenderer(canvas, art, reduced = false) {
               ...t,
               px: undefined,
               x: Math.max(t.r, Math.min(W - t.r, xx)),
-              y: Math.min(FLOOR - t.r, t.y + t.vy * a + 350 * a * a),
+              y: Math.min(
+                floor - t.r,
+                t.y + t.vy * a + (s.gravity ?? 595) * 0.5 * a * a,
+              ),
             },
             1,
             s.tick,
@@ -865,6 +893,7 @@ export function chaosRenderer(canvas, art, reduced = false) {
       reset();
       for (const im of [
         water,
+        foam,
         rimLight,
         frost,
         ...films,
