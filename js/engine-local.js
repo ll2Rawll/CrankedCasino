@@ -1,4 +1,4 @@
-import { caseApi } from './cases-local.js?v=7c13a70844e6';
+import { caseApi } from './cases-local.js?v=fa1a2ba55a1e';
 // On-device casino server.
 //
 // Used only when js/config.js has no Supabase project. It answers the same calls as
@@ -6,10 +6,10 @@ import { caseApi } from './cases-local.js?v=7c13a70844e6';
 // accounts live in this browser's localStorage. Connect Supabase for accounts that
 // follow players to any browser and can't be reset by clearing site data.
 
-import { random, randInt, sample, weightedPick } from './rng.js?v=7c13a70844e6';
-import { PLINKO, SLOT_WEIGHTS, SLOT_TOTAL_W, slotEvaluate, unflatGrid, ROULETTE_KEY, rouletteMult, colorOf, minesMult, CRASH_K, crashPoint, FS_MULT, RR_TARGETS, NF_TARGETS, targetMult } from './math.js?v=7c13a70844e6';
-import { scoreReplay } from './games/rooster-course.js?v=7c13a70844e6';
-import { flightReplay, FPS } from './games/flight-course.js?v=7c13a70844e6';
+import { random, randInt, sample, weightedPick } from './rng.js?v=fa1a2ba55a1e';
+import { PLINKO, SLOT_WEIGHTS, SLOT_TOTAL_W, slotEvaluate, unflatGrid, ROULETTE_KEY, rouletteMult, colorOf, minesMult, CRASH_K, crashPoint, FS_MULT, RR_TARGETS, NF_TARGETS, targetMult } from './math.js?v=fa1a2ba55a1e';
+import { scoreReplay } from './games/rooster-course.js?v=fa1a2ba55a1e';
+import { flightReplay, FPS } from './games/flight-course.js?v=fa1a2ba55a1e';
 
 const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const err = (error, extra = {}) => ({ ok: false, error, ...extra });

@@ -127,6 +127,8 @@ try {
       result.maxBullets <= 128 &&
       result.maxVoices <= 24,
   );
+  assert(result.drawP95 < 8, "rendering exceeds the 8 ms CPU budget");
+  assert(result.updateP95 < 4, "simulation/audio exceeds the 4 ms CPU budget");
   assert.equal(result.voicesAfterStop, 0);
   assert(result.audioDecoded);
   assert.deepEqual(errors, []);

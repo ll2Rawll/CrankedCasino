@@ -27,7 +27,7 @@ html.chaos-open body {
   font-family: var(--font-ui, system-ui);
   background:
     linear-gradient(90deg, #07151bec, #0c1d2bbe 40%, #142335bc 60%, #07151bea),
-    url("../assets/chaos/terrace.webp?v=91b41de8b7da") center 60% / cover;
+    url("../assets/chaos/terrace.webp?v=5574fe636394") center 60% / cover;
   --cg-mint: #b5efdb;
   --cg-peach: #ffd2af;
   --cg-line: #c8f4ee24;
@@ -384,7 +384,7 @@ html.chaos-open body {
   position: absolute;
   width: 65px;
   height: 65px;
-  background: url("../assets/chaos/targets.webp?v=a0e65bf4b8df") left
+  background: url("../assets/chaos/targets.webp?v=fa271133f942") left
     center/400% 100%;
   z-index: 0;
   opacity: 0.95;
@@ -977,4 +977,53 @@ html[data-motion="off"] .cg * {
 .cg .solo-shell [data-close] {
   min-width: 44px;
   min-height: 44px;
+}
+/* Soft ceramic accents and etched glass match the less glossy scene materials. */
+.cg-panel {
+  border-color: #d9e6db35;
+  background: linear-gradient(145deg, #20383ef5, #142a30f7 62%, #192d34f7);
+  box-shadow:
+    inset 0 1px 0 #f2f3df14,
+    inset 0 0 0 4px #c7d5c702,
+    0 22px 60px #0006;
+}
+.cg-keyart:after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: 12%;
+  right: 12%;
+  height: 16px;
+  background: radial-gradient(ellipse, #b7d3c51d, transparent 68%);
+  pointer-events: none;
+}
+.cg-orbit {
+  border-color: #d8dfca25;
+  box-shadow:
+    0 0 0 9px #c5dbcb03,
+    0 0 0 24px #c5dbcb02;
+}
+.cg-sticker {
+  border-color: #d9c9a54a;
+  color: #dfc9a8;
+  background: #bba78309;
+  box-shadow: inset 0 1px 0 #fff1;
+}
+.cg .cg-primary {
+  background: linear-gradient(125deg, #e2e9cb, #b6d7c3 55%, #95c7b7);
+  box-shadow:
+    inset 0 1px 0 #ffffeb8c,
+    0 6px 22px #a8c8b015;
+}
+.cg-power-guide > div,
+.cg-stats > div {
+  background: linear-gradient(145deg, #d3e5d50a, #20373620);
+  box-shadow: inset 0 1px 0 #e4eada09;
+}
+.cg-score b {
+  color: #f1f5e8;
+  text-shadow: 0 2px 12px #071b1f66;
+}
+.cg-hero-pop {
+  filter: drop-shadow(0 8px 5px #0515192e);
 }

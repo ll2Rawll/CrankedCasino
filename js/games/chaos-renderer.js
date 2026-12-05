@@ -1,4 +1,4 @@
-import { POWER_PATHS } from "./chaos-icons.js?v=7c13a70844e6";
+import { POWER_PATHS } from "./chaos-icons.js?v=fa1a2ba55a1e";
 import {
   W,
   H,
@@ -6,8 +6,12 @@ import {
   MUZZLE,
   HZ,
   POWER,
-} from "./chaos-course.js?v=7c13a70844e6";
-import { damp, boundedPush } from "./chaos-motion.js?v=7c13a70844e6";
+} from "./chaos-course.js?v=fa1a2ba55a1e";
+import {
+  damp,
+  boundedPush,
+  springStep,
+} from "./chaos-motion.js?v=fa1a2ba55a1e";
 const colors = ["#8fe5cc", "#ffad99", "#c9b2ff", "#9cdaff"];
 
 const powerColors = {
@@ -17,9 +21,13 @@ const powerColors = {
   freeze: "#acdeff",
 };
 const urls = [
-  new URL("../../assets/chaos/cannon.webp?v=a3cd7565e3c5", import.meta.url),
-  new URL("../../assets/chaos/targets.webp?v=a0e65bf4b8df", import.meta.url),
-  new URL("../../assets/chaos/terrace.webp?v=91b41de8b7da", import.meta.url),
+  new URL("../../assets/chaos/cannon.webp?v=d1fa3543c17a", import.meta.url),
+  new URL("../../assets/chaos/targets.webp?v=fa271133f942", import.meta.url),
+  new URL("../../assets/chaos/terrace.webp?v=5574fe636394", import.meta.url),
+  new URL(
+    "../../assets/chaos/cannon-parts.webp?v=9198d410030e",
+    import.meta.url,
+  ),
 ];
 export async function loadChaosArt() {
   return Promise.all(
@@ -89,11 +97,83 @@ function token(type) {
   });
 }
 export function chaosRenderer(canvas, art, reduced = false) {
-  const [cannon, targets, terrace] = art,
+  const [cannon, targets, terrace, cannonParts] = art,
     c = canvas.getContext("2d", { alpha: false });
   const glows = colors.map(glow),
     warmGlow = glow("#ffc5a0"),
     mintGlow = glow("#9bf0d3");
+  const films = colors.map((color) =>
+    surface(128, 128, (ctx) => {
+      const g = ctx.createLinearGradient(26, 20, 105, 115);
+      g.addColorStop(0, "#edf5e8");
+      g.addColorStop(0.26, color);
+      g.addColorStop(0.65, color + "80");
+      g.addColorStop(1, "#132b35");
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 13;
+      ctx.beginPath();
+      ctx.moveTo(22, 85);
+      ctx.bezierCurveTo(18, 18, 97, 26, 92, 68);
+      ctx.bezierCurveTo(85, 110, 37, 100, 61, 64);
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#f5fff6b8";
+      ctx.beginPath();
+      ctx.moveTo(18, 82);
+      ctx.bezierCurveTo(16, 22, 95, 28, 87, 69);
+      ctx.stroke();
+    }),
+  );
+  const rimLight = surface(256, 256, (ctx) => {
+    const g = ctx.createRadialGradient(128, 128, 89, 128, 128, 123);
+    g.addColorStop(0, "#d3e5e000");
+    g.addColorStop(0.72, "#d3e5e000");
+    g.addColorStop(0.91, "#c1e4e42b");
+    g.addColorStop(1, "#c1e4e400");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = "#f0f5de5c";
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.ellipse(90, 89, 55, 69, 0.65, Math.PI * 0.8, Math.PI * 1.45);
+    ctx.stroke();
+  });
+  const frost = surface(256, 256, (ctx) => {
+    const g = ctx.createRadialGradient(128, 128, 65, 128, 128, 125);
+    g.addColorStop(0, "#ddf6ff00");
+    g.addColorStop(0.6, "#ddf6ff12");
+    g.addColorStop(0.9, "#d7f3ff74");
+    g.addColorStop(1, "#d7f3ff00");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = "#e8faffb0";
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 18; i++) {
+      const a = (i * Math.PI * 2) / 18,
+        r = 102 + (i % 3) * 4,
+        x = 128 + Math.cos(a) * r,
+        y = 128 + Math.sin(a) * r;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.moveTo(12, 0);
+      ctx.lineTo(-12 - (i % 4) * 2, 0);
+      ctx.moveTo(-4, 0);
+      ctx.lineTo(-11, -5);
+      ctx.moveTo(3, 0);
+      ctx.lineTo(-4, 5);
+      ctx.stroke();
+      ctx.restore();
+    }
+  });
+  const flex = { value: 0, velocity: 0 },
+    suspension = { value: 0, velocity: 0 },
+    rotations = new Map();
   const tokens = Object.fromEntries(
     Object.keys(POWER).map((k) => [k, token(k)]),
   );
@@ -217,7 +297,12 @@ export function chaosRenderer(canvas, art, reduced = false) {
       return;
     }
     if (e.kind === "pop") {
-      if (!reduced) boundedPush(shells, { ...e, born: time }, 6);
+      if (!reduced)
+        boundedPush(
+          shells,
+          { ...e, angle: rotations.get(e.id)?.angle || 0, born: time },
+          6,
+        );
       const col = colors[e.skin];
       ring(e.x, e.y, col, e.r);
       ripple(e.x, e.tier ? 0.9 : 0.5);
@@ -237,6 +322,7 @@ export function chaosRenderer(canvas, art, reduced = false) {
               angle: a,
               born: time,
               col,
+              skin: e.skin,
               size: 3 + (i % 3) * 1.5,
             },
             48,
@@ -290,22 +376,6 @@ export function chaosRenderer(canvas, art, reduced = false) {
       shake = reduced ? 0 : 1.5;
       ring(e.x, e.y, "#ddc5ff", 60);
       ripple(e.x, 1.4);
-      for (let i = 0; i < 6 && !reduced; i++)
-        boundedPush(
-          fragments,
-          {
-            x: e.x + ((i % 2) - 0.5) * 34,
-            y: e.y - 40 + Math.floor(i / 2) * 30,
-            vx: (i % 2 ? 1 : -1) * (45 + i * 14),
-            vy: -130 - i * 14,
-            spin: (i % 2 ? 1 : -1) * 3,
-            angle: 0,
-            born: time,
-            piece: i,
-            size: 24,
-          },
-          48,
-        );
     }
   }
   function drawTarget(t, alpha, tick = 0) {
@@ -317,26 +387,38 @@ export function chaosRenderer(canvas, art, reduced = false) {
       c.drawImage(shadow, x - t.r, FLOOR - 3, t.r * 2, 12);
       c.globalAlpha = 1;
     }
-    const angle = t.angle + (reduced ? 0 : time * t.spin),
-      since = time - (bounces.get(t.id) ?? -100),
-      bounce =
-        !reduced && since < 0.13
-          ? Math.sin((since / 0.13) * Math.PI) * 0.08
-          : 0;
+    let rotation = rotations.get(t.id);
+    if (!rotation) {
+      rotation = { angle: t.angle, last: time };
+      rotations.set(t.id, rotation);
+    }
+    const age = time - rotation.last;
+    if (!reduced && !(t.frozenUntil > tick)) rotation.angle += t.spin * age;
+    rotation.last = time;
+    const angle = reduced ? t.angle : rotation.angle;
+    const since = time - (bounces.get(t.id) ?? -100),
+      hitAge = time - (hits.get(t.id) ?? -100);
+    const bounce =
+      !reduced && since < 0.35
+        ? Math.exp(-since * 17) * Math.sin(since * 36) * 0.11
+        : 0;
+    const tension = !reduced ? Math.min(0.017, Math.abs(t.vy || 0) / 40000) : 0;
+    const impact =
+      !reduced && hitAge < 0.12 ? Math.exp(-hitAge * 30) * 0.018 : 0;
     c.save();
     c.translate(x, y);
+    c.scale(1 + bounce - tension + impact, 1 - bounce + tension - impact);
     c.rotate(angle);
-    c.scale(1 + bounce, 1 - bounce);
     c.drawImage(
       targets,
       t.skin * 384,
       0,
       384,
       384,
-      -t.r * 1.22,
-      -t.r * 1.24,
-      t.r * 2.44,
-      t.r * 2.44,
+      -t.r * 1.3,
+      -t.r * 1.37,
+      t.r * 2.6,
+      t.r * 2.6,
     );
     if (t.hp < t.maxHP) {
       c.globalAlpha = (1 - t.hp / t.maxHP) * 0.32;
@@ -349,15 +431,26 @@ export function chaosRenderer(canvas, art, reduced = false) {
       c.globalAlpha = 1;
     }
     c.restore();
-    if (t.frozenUntil > 0 && t.frozenUntil > tick) {
-      c.save();
-      c.strokeStyle = "#c6efffaa";
-      c.lineWidth = 1.4;
-      c.setLineDash([3, 5]);
-      c.beginPath();
-      c.arc(x, y, t.r + 0.5, 0, Math.PI * 2);
-      c.stroke();
-      c.restore();
+    // The soft sky reflection stays in world space as the thin film rotates.
+    c.globalAlpha = 0.4;
+    c.drawImage(
+      rimLight,
+      x - t.r * 1.04,
+      y - t.r * 1.04,
+      t.r * 2.08,
+      t.r * 2.08,
+    );
+    c.globalAlpha = 1;
+    if (t.frozenUntil > tick) {
+      c.globalAlpha = Math.min(0.8, (t.frozenUntil - tick) / 24);
+      c.drawImage(
+        frost,
+        x - t.r * 1.03,
+        y - t.r * 1.03,
+        t.r * 2.06,
+        t.r * 2.06,
+      );
+      c.globalAlpha = 1;
     }
     const hit = time - (hits.get(t.id) ?? -100);
     if (hit < 0.08) {
@@ -388,22 +481,29 @@ export function chaosRenderer(canvas, art, reduced = false) {
     recoil = damp(recoil, 0, 22, moving);
     shake = damp(shake, 0, 24, moving);
     light = damp(light, 0, 2.7, moving);
-    lean = damp(
-      lean,
-      Math.max(-0.055, Math.min(0.055, (s.x - lastX) * 0.005)),
-      18,
+    const speed =
+      moving > 0 ? Math.max(-1600, Math.min(1600, (s.x - lastX) / moving)) : 0;
+    lean = springStep(
+      flex,
+      reduced ? 0 : (-speed / 1600) * 2.8,
+      3.7,
+      0.67,
+      moving,
+    );
+    springStep(
+      suspension,
+      reduced ? 0 : (Math.abs(speed) / 1600) * 0.35,
+      7,
+      0.72,
       moving,
     );
     if (Math.abs(s.x - lastX) > 2 && time - (ripples.at(-1)?.born ?? -10) > 0.2)
       ripple(s.x, 0.25);
     lastX = s.x;
     c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
-    parallax = damp(
-      parallax,
-      menu ? parallaxAim : (s.x - 180) / 142,
-      2,
-      moving,
-    );
+    parallax = reduced
+      ? 0
+      : damp(parallax, menu ? parallaxAim : (s.x - 180) / 142, 2, moving);
     c.drawImage(backplate, -2 + parallax, -2, W + 4, H + 4);
     // Calm water motion is bounded and never enters the collision simulation.
     if (!reduced) {
@@ -415,12 +515,16 @@ export function chaosRenderer(canvas, art, reduced = false) {
         wc.scale(2, 2);
         wc.strokeStyle = "#b8ffed";
         wc.lineWidth = 0.45;
-        for (let i = 0; i < 12; i++) {
-          const y = 5 + i * 6,
-            x = 55 + Math.sin(time * 0.35 + i) * 8;
+        for (let i = 0; i < 11; i++) {
+          const y = 7 + i * 6,
+            x = 55 + Math.sin(time * 0.26 + i) * 5;
           wc.beginPath();
           wc.moveTo(x, y);
-          wc.bezierCurveTo(120, y - 1.2, 230, y + 1.2, 305 - x * 0.2, y);
+          for (let j = 1; j <= 9; j++) {
+            const xx = x + j * 25,
+              yy = y + Math.sin(j * 1.6 + i * 0.4 + time * 0.32) * 1.2;
+            wc.lineTo(xx, yy);
+          }
           wc.stroke();
         }
         wc.restore();
@@ -472,55 +576,81 @@ export function chaosRenderer(canvas, art, reduced = false) {
       sy = reduced ? 0 : Math.cos(time * 67) * shake * 0.65;
     c.save();
     c.translate(sx, sy);
-    const x = menu ? 180 : s.x,
-      idle = menu && !reduced ? Math.sin(time * 1.7) * 0.7 : 0;
+    const x = menu ? 180 : s.x;
+    const fall =
+      !menu && s.end === "collision" && !reduced
+        ? Math.min(1, Math.max(0, (time - deathAt) / 0.5))
+        : 0;
+    const settle =
+      1 - Math.exp(-7 * fall) * (Math.cos(9 * fall) + 0.2 * Math.sin(9 * fall));
+    const fallDirection = x > W / 2 ? -1 : 1;
     c.globalAlpha = 0.6;
     c.drawImage(shadow, x - 52, FLOOR - 4, 104, 25);
     c.globalAlpha = 1;
-    if (menu || s.end !== "collision") {
+    {
       c.save();
-      c.globalAlpha = 0.12;
+      c.globalAlpha = 0.12 * (1 - fall * 0.4);
       c.translate(x, FLOOR + 3);
       c.scale(1, -0.25);
       c.drawImage(cannon, -40, -112, 80, 112);
       c.restore();
     }
-    if (menu || s.end !== "collision") {
+    {
+      const pw = cannonParts.width,
+        ph = cannonParts.height / 2;
       c.save();
-      c.translate(x, FLOOR + idle);
-      c.rotate(reduced ? 0 : lean);
-      c.scale(1, 1 - (reduced ? 0 : recoil * 0.005));
-      c.drawImage(cannon, -40, -112, 80, 112);
+      c.translate(x, FLOOR - (reduced ? 0 : suspension.value));
+      c.rotate(
+        fallDirection *
+          (0.055 * settle + 0.07 * Math.exp(-6 * fall) * Math.sin(19 * fall)),
+      );
+      c.drawImage(cannonParts, 0, 0, pw, ph, -40, -112, 80, 112);
+      const bend = reduced
+        ? 0
+        : lean +
+          (menu ? Math.sin(time * 1.4) * 0.45 : 0) +
+          fallDirection * 22 * settle;
+      const squash = reduced ? 1 : 1 - recoil * 0.006 - fall * 0.08;
+      // Affine strips share a curved centerline so the soft barrel bends without stepped edges.
+      c.translate(0, -19);
+      c.scale(1, squash);
+      c.translate(0, 19);
+      const strips = 16;
+      for (let i = 0; i < strips; i++) {
+        const y = (i * ph) / strips,
+          h = Math.min(ph - y, ph / strips + 3);
+        const t = (i + 0.5) / strips,
+          curve = Math.max(0, 1 - t / 0.82),
+          shift = bend * curve * curve;
+        const slope = (-2 * bend * curve) / (0.82 * 112),
+          destY = -112 + (i * 112) / strips;
+        const centerY = destY + 56 / strips;
+        c.save();
+        c.transform(1, 0, slope, 1, shift - slope * centerY, 0);
+        c.drawImage(
+          cannonParts,
+          0,
+          ph + y,
+          pw,
+          h,
+          -40,
+          destY,
+          80,
+          (h / ph) * 112,
+        );
+        c.restore();
+      }
       c.restore();
       if (!menu && !s.end && recoil > 0.2) {
-        c.globalAlpha = Math.min(1, recoil * 0.5);
-        c.drawImage(warmGlow, x - 10, MUZZLE - 14, 20, 20);
+        c.globalAlpha = Math.min(0.62, recoil * 0.3);
+        c.drawImage(warmGlow, x - 9, MUZZLE - 13, 18, 18);
         c.globalAlpha = 1;
       }
-      // A tiny pair of eyes on the bumper gives the machine a mildly worried personality.
-      const blink = reduced ? 1 : time % 4.7 < 0.12 ? 0.18 : 1;
-      c.save();
-      c.fillStyle = "#eefcf4";
-      for (const xx of [-5, 5]) {
-        c.beginPath();
-        c.ellipse(x + xx, FLOOR - 25, 2.6, 3.0 * blink, 0, 0, Math.PI * 2);
-        c.fill();
-      }
-      c.fillStyle = "#223343";
-      for (const xx of [-5, 5]) {
-        c.beginPath();
-        c.ellipse(
-          x + xx + lean * 12,
-          FLOOR - 25,
-          1.1,
-          1.5 * blink,
-          0,
-          0,
-          Math.PI * 2,
-        );
-        c.fill();
-      }
-      c.restore();
+      // Small indicator lamps keep the whimsical chassis grounded in the product design.
+      c.globalAlpha = 0.1 + (reduced ? 0 : recoil * 0.025);
+      for (const xx of [-21, 21])
+        c.drawImage(mintGlow, x + xx - 5, FLOOR - 20, 10, 10);
+      c.globalAlpha = 1;
     }
     if (!menu && s.effects.shield > s.tick) {
       const remaining = (s.effects.shield - s.tick) / HZ;
@@ -553,7 +683,7 @@ export function chaosRenderer(canvas, art, reduced = false) {
       if (s.end && time - deathAt > 0.3) continue;
       const y =
         b.py + (b.y - b.py) * alpha - (s.end ? (time - deathAt) * 1100 : 0);
-      c.drawImage(b.frozen ? mintGlow : warmGlow, b.x - 7, y - 10, 14, 20);
+      c.drawImage(b.frozen ? mintGlow : warmGlow, b.x - 5, y - 9, 10, 18);
       c.fillStyle = b.frozen ? "#d9fffa" : "#fff4d3";
       c.beginPath();
       c.ellipse(b.x, y, 1.8, 3.8, 0, 0, Math.PI * 2);
@@ -602,16 +732,17 @@ export function chaosRenderer(canvas, art, reduced = false) {
       c.save();
       c.globalAlpha = 0.22;
       c.translate(sh.x, sh.y);
+      c.rotate(sh.angle);
       c.drawImage(
         targets,
         sh.skin * 384,
         0,
         384,
         384,
-        -sh.r * 1.22,
-        -sh.r * 1.24,
-        sh.r * 2.44,
-        sh.r * 2.44,
+        -sh.r * 1.3,
+        -sh.r * 1.37,
+        sh.r * 2.6,
+        sh.r * 2.6,
       );
       c.restore();
     }
@@ -634,28 +765,14 @@ export function chaosRenderer(canvas, art, reduced = false) {
       c.globalAlpha = Math.min(1, (1.2 - a) * 2);
       c.translate(f.x + f.vx * a, f.y + f.vy * a + 180 * a * a);
       c.rotate(f.angle + f.spin * a);
-      if (f.piece != null) {
-        const sw = cannon.width / 2,
-          sh = cannon.height / 3;
-        c.drawImage(
-          cannon,
-          (f.piece % 2) * sw,
-          Math.floor(f.piece / 2) * sh,
-          sw,
-          sh,
-          -20,
-          -18,
-          40,
-          37,
-        );
-      } else {
-        c.strokeStyle = f.col;
-        c.lineWidth = 2;
-        c.beginPath();
-        c.moveTo(-f.size, 0);
-        c.bezierCurveTo(-f.size, -f.size, f.size, f.size, f.size, 0);
-        c.stroke();
-      }
+      c.scale(Math.cos(a * f.spin) * 0.42 + 0.58, 1);
+      c.drawImage(
+        films[f.skin || 0],
+        -f.size * 1.5,
+        -f.size * 1.5,
+        f.size * 3,
+        f.size * 3,
+      );
       c.restore();
     }
     for (const f of sparks) {
@@ -688,7 +805,9 @@ export function chaosRenderer(canvas, art, reduced = false) {
     ripples = ripples.filter((r) => time - r.born < 2);
     sparks = sparks.filter((f) => time - f.born < 0.22);
     for (const [id, t] of hits) if (time - t > 0.1) hits.delete(id);
-    for (const [id, t] of bounces) if (time - t > 0.15) bounces.delete(id);
+    for (const [id, t] of bounces) if (time - t > 0.4) bounces.delete(id);
+    for (const [id, v] of rotations)
+      if (time - v.last > 0.5) rotations.delete(id);
     stats.frames++;
     stats.drawMs = performance.now() - start;
     stats.maxEffects = Math.max(
@@ -704,6 +823,8 @@ export function chaosRenderer(canvas, art, reduced = false) {
     sparks = [];
     hits.clear();
     bounces.clear();
+    rotations.clear();
+    flex.value = flex.velocity = suspension.value = suspension.velocity = 0;
     deathAt = -100;
     noticeAt = -100;
     shake = 0;
@@ -744,6 +865,9 @@ export function chaosRenderer(canvas, art, reduced = false) {
       reset();
       for (const im of [
         water,
+        rimLight,
+        frost,
+        ...films,
         backplate,
         bubble,
         shadow,

@@ -7,3 +7,23 @@ export function boundedPush(list, value, cap) {
   if (list.length >= cap) list.shift();
   list.push(value);
 }
+
+// Analytic damped spring; stable across refresh rates and brief rendering stalls.
+export function springStep(state, target, frequency, damping, dt) {
+  if (!(dt > 0)) return state.value;
+  const omega = frequency * Math.PI * 2,
+    decay = damping * omega;
+  const damped = omega * Math.sqrt(1 - damping * damping),
+    angle = damped * dt;
+  const y = state.value - target,
+    v = state.velocity,
+    e = Math.exp(-decay * dt);
+  state.value =
+    target +
+    e * (y * Math.cos(angle) + ((v + decay * y) / damped) * Math.sin(angle));
+  state.velocity =
+    e *
+    (v * Math.cos(angle) -
+      ((decay * v + omega * omega * y) / damped) * Math.sin(angle));
+  return state.value;
+}

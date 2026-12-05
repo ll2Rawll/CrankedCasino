@@ -1,24 +1,24 @@
-import { powerIcon } from "./chaos-icons.js?v=7c13a70844e6";
-import { soloModes } from "./solo-modes.js?v=7c13a70844e6";
-import { chaosCourse, W, H, HZ, POWER } from "./chaos-course.js?v=7c13a70844e6";
+import { powerIcon } from "./chaos-icons.js?v=fa1a2ba55a1e";
+import { soloModes } from "./solo-modes.js?v=fa1a2ba55a1e";
+import { chaosCourse, W, H, HZ, POWER } from "./chaos-course.js?v=fa1a2ba55a1e";
 import {
   loadChaosArt,
   chaosRenderer,
-} from "./chaos-renderer.js?v=7c13a70844e6";
-import { spring } from "./chaos-motion.js?v=7c13a70844e6";
-import { createChaosAudio } from "./chaos-audio.js?v=7c13a70844e6";
+} from "./chaos-renderer.js?v=fa1a2ba55a1e";
+import { spring } from "./chaos-motion.js?v=fa1a2ba55a1e";
+import { createChaosAudio } from "./chaos-audio.js?v=fa1a2ba55a1e";
 import {
   unlockAudio,
   soundOn,
   setSound,
   musicOn,
   setMusic,
-} from "../sound.js?v=7c13a70844e6";
-import { store, on } from "../store.js?v=7c13a70844e6";
-import { engine, MODE } from "../engine.js?v=7c13a70844e6";
-import { storage, reducedMotion } from "../util.js?v=7c13a70844e6";
-import { betInput } from "../ui.js?v=7c13a70844e6";
-import { duelPanel, duelOutcome } from "./duels.js?v=7c13a70844e6";
+} from "../sound.js?v=fa1a2ba55a1e";
+import { store, on } from "../store.js?v=fa1a2ba55a1e";
+import { engine, MODE } from "../engine.js?v=fa1a2ba55a1e";
+import { storage, reducedMotion } from "../util.js?v=fa1a2ba55a1e";
+import { betInput } from "../ui.js?v=fa1a2ba55a1e";
+import { duelPanel, duelOutcome } from "./duels.js?v=fa1a2ba55a1e";
 
 // Keep a pending result recoverable on the same page when browser storage is full.
 const pendingMemory = new Map();
@@ -49,7 +49,7 @@ export default {
     </div>
     <aside class="cg-side"><span class="cg-kicker">THE AFTER HOURS COLLECTION</span><b>CHAOS<br><i>CUM</i></b><p>Keep your cool.<br>Pop absolutely everything.</p><dl><dt>Move</dt><dd>A D / ← →</dd><dt>Pause practice</dt><dd>Esc</dd><dt>Sound</dt><dd>M</dd><dt>Fullscreen</dt><dd>F</dd></dl><span class="cg-side-note">A little absurd.<br>A lot of aim.</span></aside>
     <section class="cg-panel" aria-label="Game menu"><div class="cg-intro"><p class="cg-kicker">CRANKED ORIGINALS / AFTER HOURS</p><h1>Chaos <em>Cum</em></h1><p class="cg-tagline">Serious aim. Questionable equipment.</p>
-      <div class="cg-keyart" aria-hidden="true"><div class="cg-orbit"></div><img src="${new URL("../../assets/chaos/cannon.webp?v=a3cd7565e3c5", import.meta.url).href}" alt=""><span class="cg-sticker">HANDLE<br>WITH CARE</span><i class="cg-hero-pop cg-hero-pop-a"></i><i class="cg-hero-pop cg-hero-pop-b"></i></div>
+      <div class="cg-keyart" aria-hidden="true"><div class="cg-orbit"></div><img src="${new URL("../../assets/chaos/cannon.webp?v=d1fa3543c17a", import.meta.url).href}" alt=""><span class="cg-sticker">HANDLE<br>WITH CARE</span><i class="cg-hero-pop cg-hero-pop-a"></i><i class="cg-hero-pop cg-hero-pop-b"></i></div>
       <div class="cg-tags"><span>⇄ MOVE & DODGE</span><span>3 MINUTES</span><span>4 POWER-UPS</span></div>
       <div class="cg-record"><span>Your personal best</span><strong data-best>0</strong><small>POINTS</small></div>
       <button class="cg-primary" data-act="play" disabled>Preparing poolside…</button><button data-act="online" disabled>Online 1v1 <span>›</span></button><button class="cg-link" data-act="help">How to play & power-ups</button></div>

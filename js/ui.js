@@ -1,12 +1,12 @@
 // Shared UI: toasts, modals, bet input, segmented controls, game page frame.
 
-import { h, esc, fmt, round2, storage, signed, fmtMult } from './util.js?v=7c13a70844e6';
-import { icon } from './icons.js?v=7c13a70844e6';
-import { store, on, BetError } from './store.js?v=7c13a70844e6';
-import { sfx } from './sound.js?v=7c13a70844e6';
-import { needAccount } from './account.js?v=7c13a70844e6';
-import { banner } from './ads.js?v=7c13a70844e6';
-import { errorText } from './engine.js?v=7c13a70844e6';
+import { h, esc, fmt, round2, storage, signed, fmtMult } from './util.js?v=fa1a2ba55a1e';
+import { icon } from './icons.js?v=fa1a2ba55a1e';
+import { store, on, BetError } from './store.js?v=fa1a2ba55a1e';
+import { sfx } from './sound.js?v=fa1a2ba55a1e';
+import { needAccount } from './account.js?v=fa1a2ba55a1e';
+import { banner } from './ads.js?v=fa1a2ba55a1e';
+import { errorText } from './engine.js?v=fa1a2ba55a1e';
 
 // ---------------------------------------------------------------- toasts
 const toastRoot = document.getElementById('toasts');
@@ -355,7 +355,7 @@ export function promoTicket({ title = 'Promo code', sub = 'Got a code? Cash it i
       el.insertAdjacentHTML('beforeend', '<span class="stamp">Redeemed</span>');
       input.value = '';
       sfx.jackpot();
-      import('./fx.js?v=7c13a70844e6').then(({ coinRain, burstAt, PALETTES }) => {
+      import('./fx.js?v=fa1a2ba55a1e').then(({ coinRain, burstAt, PALETTES }) => {
         coinRain(120);
         burstAt(el, { count: 90, colors: PALETTES.gold, speed: [5, 15] });
       });

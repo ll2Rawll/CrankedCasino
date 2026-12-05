@@ -1,9 +1,9 @@
-import { engine, errorText, MODE } from '../engine.js?v=7c13a70844e6';
-import { store, on } from '../store.js?v=7c13a70844e6';
-import { betInput, toast } from '../ui.js?v=7c13a70844e6';
-import { needAccount } from '../account.js?v=7c13a70844e6';
-import { esc, fmt, storage } from '../util.js?v=7c13a70844e6';
-import { sfx, unlockAudio } from '../sound.js?v=7c13a70844e6';
+import { engine, errorText, MODE } from '../engine.js?v=fa1a2ba55a1e';
+import { store, on } from '../store.js?v=fa1a2ba55a1e';
+import { betInput, toast } from '../ui.js?v=fa1a2ba55a1e';
+import { needAccount } from '../account.js?v=fa1a2ba55a1e';
+import { esc, fmt, storage } from '../util.js?v=fa1a2ba55a1e';
+import { sfx, unlockAudio } from '../sound.js?v=fa1a2ba55a1e';
 
 const memory = new Map();
 const read = (key) => storage.get(key, null) ?? memory.get(key);

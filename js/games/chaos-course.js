@@ -11,4 +11,4 @@ export {
   POWER,
   RADII,
   VERSION,
-} from "../../supabase/functions/chaos-score/rules.js?v=7c13a70844e6";
+} from "../../supabase/functions/chaos-score/rules.js?v=fa1a2ba55a1e";

@@ -1,7 +1,7 @@
-import { RR, rrFront } from '../math.js?v=7c13a70844e6';
-import { courseMaterials } from './rooster-materials.js?v=7c13a70844e6';
-import { plane, stamp, prepareSprites, logTop, padTop } from './rooster-models.js?v=7c13a70844e6';
-import { meadow, variation, wildTree, rasterLayers } from './rooster-layers.js?v=7c13a70844e6';
+import { RR, rrFront } from '../math.js?v=fa1a2ba55a1e';
+import { courseMaterials } from './rooster-materials.js?v=fa1a2ba55a1e';
+import { plane, stamp, prepareSprites, logTop, padTop } from './rooster-models.js?v=fa1a2ba55a1e';
+import { meadow, variation, wildTree, rasterLayers } from './rooster-layers.js?v=fa1a2ba55a1e';
 
 // lite: phones. Skip the river reflections and paint flat ground (see rasterLayers).
 export function landscape(ctx, { lite = false } = {}) {
