@@ -1,12 +1,12 @@
 // Profile: account, lifetime stats, per-game breakdown, history, ad rewards, promo codes.
 
-import { esc, fmt, fmtMult, signed, timeAgo, storage } from '../util.js?v=036f6822449d';
-import { icon } from '../icons.js?v=036f6822449d';
-import { store, on, GAMES } from '../store.js?v=036f6822449d';
-import { MODE } from '../engine.js?v=036f6822449d';
-import { confirmDialog, promoTicket } from '../ui.js?v=036f6822449d';
-import { openAccount, signOut } from '../account.js?v=036f6822449d';
-import { adButton } from '../ads.js?v=036f6822449d';
+import { esc, fmt, fmtMult, signed, timeAgo, storage } from '../util.js?v=4aaa06f6ea9c';
+import { icon } from '../icons.js?v=4aaa06f6ea9c';
+import { store, on, GAMES } from '../store.js?v=4aaa06f6ea9c';
+import { MODE } from '../engine.js?v=4aaa06f6ea9c';
+import { confirmDialog, promoTicket } from '../ui.js?v=4aaa06f6ea9c';
+import { openAccount, signOut } from '../account.js?v=4aaa06f6ea9c';
+import { adButton } from '../ads.js?v=4aaa06f6ea9c';
 
 const TITLES = { blackjack: 'Blackjack', roulette: 'Roulette', mines: 'Mines', plinko: 'Plinko', slots: 'Slots', crash: 'Crash', rooster: 'Road Rooster', flight: 'Night Flight', beat: 'Beat Bloom', chaos: 'Chaos Cum', pulse: 'Pulse Cut', hoop: 'Hoop Shoot', cases: 'Case Battles' };
 const since = (t) => (t ? new Date(t).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '');

@@ -1,12 +1,12 @@
 // Shared UI: toasts, modals, bet input, segmented controls, game page frame.
 
-import { h, esc, fmt, round2, storage, signed, fmtMult } from './util.js?v=036f6822449d';
-import { icon } from './icons.js?v=036f6822449d';
-import { store, on, BetError } from './store.js?v=036f6822449d';
-import { sfx } from './sound.js?v=036f6822449d';
-import { needAccount } from './account.js?v=036f6822449d';
-import { banner } from './ads.js?v=036f6822449d';
-import { errorText } from './engine.js?v=036f6822449d';
+import { h, esc, fmt, round2, storage, signed, fmtMult } from './util.js?v=4aaa06f6ea9c';
+import { icon } from './icons.js?v=4aaa06f6ea9c';
+import { store, on, BetError } from './store.js?v=4aaa06f6ea9c';
+import { sfx } from './sound.js?v=4aaa06f6ea9c';
+import { needAccount } from './account.js?v=4aaa06f6ea9c';
+import { banner } from './ads.js?v=4aaa06f6ea9c';
+import { errorText } from './engine.js?v=4aaa06f6ea9c';
 
 // ---------------------------------------------------------------- toasts
 const toastRoot = document.getElementById('toasts');
@@ -355,7 +355,7 @@ export function promoTicket({ title = 'Promo code', sub = 'Got a code? Cash it i
       el.insertAdjacentHTML('beforeend', '<span class="stamp">Redeemed</span>');
       input.value = '';
       sfx.jackpot();
-      import('./fx.js?v=036f6822449d').then(({ coinRain, burstAt, PALETTES }) => {
+      import('./fx.js?v=4aaa06f6ea9c').then(({ coinRain, burstAt, PALETTES }) => {
         coinRain(120);
         burstAt(el, { count: 90, colors: PALETTES.gold, speed: [5, 15] });
       });

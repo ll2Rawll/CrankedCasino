@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
 const kind = process.env.BROWSER || "chromium";
 const browser = await (kind === "webkit" ? webkit : chromium).launch(
@@ -30,7 +30,7 @@ await p.route("https://chaos.test/**", (r) =>
 );
 try {
   await p.goto("https://chaos.test/qa.html");
-  const result = await p.evaluate(async () => {
+  const result = await p.evaluate(async (browserKind) => {
     const [{ loadChaosArt, chaosRenderer }, { chaosCourse }] =
       await Promise.all([
         import("/js/games/chaos-renderer.js"),
@@ -89,6 +89,23 @@ try {
     for (let i = 0; i < 30; i++) render();
     const spinning = render();
     const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const pixels = () =>
+      ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    // WebKit can vary a few antialiased edge pixels when replaying identical
+    // Canvas transforms. Keep the transform assertion exact; allow only eight
+    // pixels with at most eight channel values of rasterization noise.
+    const samePixels = (before) => {
+      const after = pixels();
+      let changed = 0;
+      for (let i = 0; i < before.length; i += 4) {
+        let delta = 0;
+        for (let ch = 0; ch < 4; ch++)
+          delta = Math.max(delta, Math.abs(before[i + ch] - after[i + ch]));
+        if (delta && (browserKind !== "webkit" || delta > 8 || ++changed > 8))
+          return false;
+      }
+      return true;
+    };
     const frozenStable = same(initial[0], spinning[0]),
       unfrozenRotates = !same(initial[1], spinning[1]);
     renderer.event({
@@ -105,9 +122,16 @@ try {
     render();
     renderer.setPaused(true);
     render();
-    const pausedPixels = canvas.toDataURL();
-    for (let i = 0; i < 30; i++) render();
-    const pauseStable = pausedPixels === canvas.toDataURL();
+    const pausedPixels = pixels(),
+      pausedURL = canvas.toDataURL(),
+      pausedTransforms = JSON.stringify(calls);
+    let pauseTransformsStable = true;
+    for (let i = 0; i < 30; i++) {
+      render();
+      pauseTransformsStable &&= pausedTransforms === JSON.stringify(calls);
+    }
+    const pauseStable = pauseTransformsStable && samePixels(pausedPixels);
+    if (!pauseStable) window.pauseFailure = [pausedURL, canvas.toDataURL()];
     renderer.setPaused(false);
     const thawed = { ...s, tick: 241 };
     const beforeThaw = render(thawed);
@@ -129,9 +153,9 @@ try {
     const bounded = renderer.stats.maxEffects <= 114;
     renderer.setReducedMotion(true);
     render();
-    const reducedPixels = canvas.toDataURL();
+    const reducedPixels = pixels();
     for (let i = 0; i < 30; i++) render();
-    const reducedStable = reducedPixels === canvas.toDataURL();
+    const reducedStable = samePixels(reducedPixels);
     renderer.setReducedMotion(false);
     renderer.reset();
     for (let i = 0; i < 30; i++) render();
@@ -149,8 +173,56 @@ try {
       barrelCalls.length === 16 &&
       Math.abs(barrelCalls[0].matrix[4] - barrelCalls[15].matrix[4]) > 0.001;
     renderer.reset();
+    const stationary = {
+      ...s,
+      targets: s.targets.map((t, i) => ({
+        ...t,
+        angle: 0,
+        spin: 0,
+        vy: 0,
+        frozenUntil: i === 0 ? 240 : 0,
+      })),
+    };
+    const rest = render(stationary),
+      restBase = calls.find((c) => !c.target).matrix,
+      restBarrel = calls.filter((c) => !c.target).at(-1).matrix;
+    for (const t of stationary.targets) renderer.event({ kind: "hit", ...t });
+    renderer.event({ kind: "shot" });
+    const struck = render(stationary),
+      struckBase = calls.find((c) => !c.target).matrix,
+      struckBarrel = calls.filter((c) => !c.target).at(-1).matrix;
+    const targetReacts = !same(rest[1], struck[1]),
+      centersAligned = rest.every(
+        (m, i) => m[12] === struck[i][12] && m[13] === struck[i][13],
+      ),
+      frozenNoTwist = struck[0][1] === 0 && struck[0][4] === 0,
+      shotRecoil =
+        !same(restBarrel, struckBarrel) && restBase[12] === struckBase[12];
+    renderer.setPaused(true);
+    const impactPixels = pixels();
+    for (let i = 0; i < 30; i++) render(stationary);
+    const impactPauseStable = samePixels(impactPixels);
+    renderer.setPaused(false);
+    for (let i = 0; i < 90; i++) render(stationary);
+    const settled = render(stationary),
+      impactSettles = same(rest, settled);
+    for (let i = 0; i < 250; i++)
+      renderer.event({ kind: "hit", id: i, x: 180, y: 320, tier: 2 });
+    render(stationary);
+    const impactsBounded =
+      renderer.stats.maxHitTargets <= 48 &&
+      renderer.stats.maxHitWaves <= 384 &&
+      renderer.stats.maxEffects <= 114;
+    renderer.setReducedMotion(true);
+    const quiet = render(stationary);
+    for (const t of stationary.targets) renderer.event({ kind: "hit", ...t });
+    renderer.event({ kind: "shot" });
+    const quietImpact = render(stationary),
+      reducedImpactStable = same(quiet, quietImpact);
+    renderer.setReducedMotion(false);
+    renderer.reset();
     render();
-    window.fixture = { renderer, s, render };
+    window.fixture = { renderer, s, render, stationary, pixels, samePixels };
     return {
       frozenStable,
       unfrozenRotates,
@@ -160,16 +232,44 @@ try {
       reducedStable,
       directInput,
       flexibleBarrel,
+      targetReacts,
+      centersAligned,
+      frozenNoTwist,
+      shotRecoil,
+      impactPauseStable,
+      impactSettles,
+      impactsBounded,
+      reducedImpactStable,
       stateUnchanged: serialized === JSON.stringify(s),
       inputDelta: delta,
       art: art.map((im) => [im.naturalWidth, im.naturalHeight]),
     };
-  });
+  }, kind);
+  await mkdir("/workspace/scratch/chaos-qa", { recursive: true });
+  if (!result.pauseStable) {
+    const frames = await p.evaluate(() => window.pauseFailure);
+    for (let i = 0; i < frames.length; i++)
+      await writeFile(
+        `/workspace/scratch/chaos-qa/pause-${kind}-${i}.png`,
+        Buffer.from(frames[i].split(",")[1], "base64"),
+      );
+  }
   for (const [key, value] of Object.entries(result))
     if (key !== "art" && key !== "inputDelta") assert.equal(value, true, key);
   await mkdir("/workspace/scratch/chaos-qa", { recursive: true });
   await p.screenshot({
     path: `/workspace/scratch/chaos-qa/materials-${kind}.png`,
+  });
+  await p.evaluate(() => {
+    fixture.renderer.reset();
+    fixture.render(fixture.stationary);
+    for (const t of fixture.stationary.targets)
+      fixture.renderer.event({ kind: "hit", ...t });
+    fixture.renderer.event({ kind: "shot" });
+    for (let i = 0; i < 3; i++) fixture.render(fixture.stationary);
+  });
+  await p.screenshot({
+    path: `/workspace/scratch/chaos-qa/impacts-${kind}.png`,
   });
   await p.evaluate(() => {
     fixture.renderer.event({
@@ -197,9 +297,9 @@ try {
     for (let i = 0; i < 30; i++) render(ended);
     const changed = first !== document.querySelector("canvas").toDataURL();
     renderer.setPaused(true);
-    const last = document.querySelector("canvas").toDataURL();
+    const last = fixture.pixels();
     for (let i = 0; i < 30; i++) render(ended);
-    return changed && last === document.querySelector("canvas").toDataURL();
+    return changed && fixture.samePixels(last);
   });
   assert(collision, "collision settles and respects pause");
   await p.screenshot({
@@ -207,6 +307,7 @@ try {
   });
   await p.evaluate(() => {
     fixture.renderer.destroy();
+    fixture.renderer.event({ kind: "hit", id: 999, x: 0, y: 0 });
     fixture.render();
   });
   assert.deepEqual(errors, []);

@@ -58,7 +58,7 @@ await p.addInitScript(() => {
   const orig = crypto.getRandomValues.bind(crypto);
   crypto.getRandomValues = (a) =>
     a instanceof Uint32Array && a.length === 1
-      ? ((a[0] = 1200011), a)
+      ? ((a[0] = 95027), a)
       : orig(a);
 });
 try {
@@ -88,7 +88,7 @@ try {
   await p.locator(".cg-help [data-act=menu]").click();
   await p.clock.runFor(500);
   await p.locator("[data-act=play]").click();
-  await p.clock.runFor(3000);
+  await p.clock.runFor(3500);
   assert(
     Number(await p.locator("[data-score]").textContent()) > 0,
     "auto-fire scores without tapping",

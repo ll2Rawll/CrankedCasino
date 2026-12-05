@@ -1,5 +1,5 @@
-import { powerIcon } from "./chaos-icons.js?v=036f6822449d";
-import { soloModes } from "./solo-modes.js?v=036f6822449d";
+import { powerIcon } from "./chaos-icons.js?v=4aaa06f6ea9c";
+import { soloModes } from "./solo-modes.js?v=4aaa06f6ea9c";
 import {
   chaosCourse,
   W,
@@ -7,25 +7,25 @@ import {
   HZ,
   POWER,
   VERSION,
-} from "./chaos-course.js?v=036f6822449d";
+} from "./chaos-course.js?v=4aaa06f6ea9c";
 import {
   loadChaosArt,
   chaosRenderer,
-} from "./chaos-renderer.js?v=036f6822449d";
-import { spring } from "./chaos-motion.js?v=036f6822449d";
-import { createChaosAudio } from "./chaos-audio.js?v=036f6822449d";
+} from "./chaos-renderer.js?v=4aaa06f6ea9c";
+import { spring } from "./chaos-motion.js?v=4aaa06f6ea9c";
+import { createChaosAudio } from "./chaos-audio.js?v=4aaa06f6ea9c";
 import {
   unlockAudio,
   soundOn,
   setSound,
   musicOn,
   setMusic,
-} from "../sound.js?v=036f6822449d";
-import { store, on } from "../store.js?v=036f6822449d";
-import { engine, MODE } from "../engine.js?v=036f6822449d";
-import { storage, reducedMotion } from "../util.js?v=036f6822449d";
-import { betInput } from "../ui.js?v=036f6822449d";
-import { duelPanel, duelOutcome } from "./duels.js?v=036f6822449d";
+} from "../sound.js?v=4aaa06f6ea9c";
+import { store, on } from "../store.js?v=4aaa06f6ea9c";
+import { engine, MODE } from "../engine.js?v=4aaa06f6ea9c";
+import { storage, reducedMotion } from "../util.js?v=4aaa06f6ea9c";
+import { betInput } from "../ui.js?v=4aaa06f6ea9c";
+import { duelPanel, duelOutcome } from "./duels.js?v=4aaa06f6ea9c";
 
 // Keep a pending result recoverable on the same page when browser storage is full.
 const pendingMemory = new Map();

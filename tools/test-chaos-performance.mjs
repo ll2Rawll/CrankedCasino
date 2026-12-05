@@ -115,6 +115,8 @@ try {
       maxTargets,
       maxBullets,
       maxEffects: renderer.stats.maxEffects,
+      maxHitTargets: renderer.stats.maxHitTargets,
+      maxHitWaves: renderer.stats.maxHitWaves,
       maxVoices,
       audioDecoded: prepared,
       voicesAfterStop: stopped,
@@ -122,6 +124,12 @@ try {
   }, version);
   assert.equal(result.ticks, 21600);
   assert.equal(result.end, "clock");
+  assert(
+    result.maxEffects <= 114 &&
+      result.maxHitTargets <= 48 &&
+      result.maxHitWaves <= 384,
+    "decorative effects and impact waves stay bounded",
+  );
   assert(
     result.maxTargets <= 24 &&
       result.maxBullets <= 128 &&

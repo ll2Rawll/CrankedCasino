@@ -7,7 +7,7 @@
 //
 // Calls run one at a time, in order, so balance updates always arrive in sequence.
 
-import { CONFIG } from './config.js?v=036f6822449d';
+import { CONFIG } from './config.js?v=4aaa06f6ea9c';
 
 const url = String(CONFIG.supabaseUrl || '')
   .trim()
@@ -39,7 +39,7 @@ const emit = (type, data) => listeners.forEach((fn) => fn(type, data));
 let localApi = null;
 async function rpc(fn, args) {
   if (MODE === 'device') {
-    localApi ||= await import('./engine-local.js?v=036f6822449d');
+    localApi ||= await import('./engine-local.js?v=4aaa06f6ea9c');
     return localApi.call(fn, args);
   }
   const headers = { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' };
@@ -184,11 +184,11 @@ export const engine = {
   beatFinish: (id, run) => call('beatFinish', { action: 'duel', p_id: id, p_run: run }),
   chaosInfo: () => call('chaosInfo', { action: 'info' }, { token: false, queue: false }),
   chaosFinish: (id, run) => call('chaosFinish', { p_id: id, p_run: run }),
-  chaosCreate: (bet, id) => call('cc_chaos_duel_create', { p_bet: bet, p_id: id, p_physics: 2 }),
-  chaosJoin: (id, bet) => call('cc_chaos_duel_join', { p_id: id, p_bet: bet, p_physics: 2 }),
+  chaosCreate: (bet, id) => call('cc_chaos_duel_create', { p_bet: bet, p_id: id, p_physics: 3 }),
+  chaosJoin: (id, bet) => call('cc_chaos_duel_join', { p_id: id, p_bet: bet, p_physics: 3 }),
   pulseInfo: () => call('pulseInfo', { action: 'info' }, { token: false, queue: false }),
   pulseFinish: (id, run) => call('pulseFinish', { p_id: id, p_run: run }),
-  soloLobby: (game) => call('cc_solo_lobby', { p_game: game, ...(game === 'chaos' ? { p_physics: 2 } : {}) }),
+  soloLobby: (game) => call('cc_solo_lobby', { p_game: game, ...(game === 'chaos' ? { p_physics: 3 } : {}) }),
   soloEnter: (offer, bet, id, physics) => call('cc_solo_enter', { p_offer: offer, p_bet: bet, p_id: id, ...(physics ? { p_physics: physics } : {}) }),
   soloGet: (id) => call('cc_solo_get', { p_id: id }),
   soloNext: (id, round, physics) => call('cc_solo_next', { p_id: id, p_round: round, ...(physics ? { p_physics: physics } : {}) }),

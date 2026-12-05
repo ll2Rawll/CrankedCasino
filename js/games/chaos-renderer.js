@@ -1,4 +1,9 @@
-import { POWER_PATHS } from "./chaos-icons.js?v=036f6822449d";
+import {
+  addImpact,
+  impactEnvelope,
+  HIT_LIFE,
+} from "./chaos-feedback.js?v=4aaa06f6ea9c";
+import { POWER_PATHS } from "./chaos-icons.js?v=4aaa06f6ea9c";
 import {
   W,
   H,
@@ -6,12 +11,13 @@ import {
   MUZZLE,
   HZ,
   POWER,
-} from "./chaos-course.js?v=036f6822449d";
+  RADII,
+} from "./chaos-course.js?v=4aaa06f6ea9c";
 import {
   damp,
   boundedPush,
   springStep,
-} from "./chaos-motion.js?v=036f6822449d";
+} from "./chaos-motion.js?v=4aaa06f6ea9c";
 const colors = ["#8fe5cc", "#ffad99", "#c9b2ff", "#9cdaff"];
 
 const powerColors = {
@@ -175,7 +181,18 @@ export function chaosRenderer(canvas, art, reduced = false) {
   });
   const flex = { value: 0, velocity: 0 },
     suspension = { value: 0, velocity: 0 },
+    kick = { value: 0, velocity: 0 },
     rotations = new Map();
+  // Clip the contact light once, not once per hit per frame. In particular,
+  // WebKit otherwise rasterizes many small translucent clip layers during fire.
+  const contactLights = glows.map((im) =>
+    surface(192, 192, (ctx) => {
+      ctx.beginPath();
+      ctx.arc(96, 96, 96 * 0.96, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(im, 96 * 0.3, 96 * 1.05, 96 * 1.4, 96 * 1.4);
+    }),
+  );
   const foam = surface(48, 48, (ctx) => {
     const g = ctx.createRadialGradient(18, 15, 2, 25, 26, 21);
     g.addColorStop(0, "#ffffff");
@@ -272,7 +289,14 @@ export function chaosRenderer(canvas, art, reduced = false) {
     bounces = new Map(),
     lastX = 180,
     ratio = 1;
-  const stats = { frames: 0, drawMs: 0, maxEffects: 0 };
+  const stats = {
+    frames: 0,
+    drawMs: 0,
+    maxEffects: 0,
+    maxHitTargets: 0,
+    maxHitWaves: 0,
+  };
+  let shotAt = -100;
   function resize() {
     const r = canvas.getBoundingClientRect();
     ratio = Math.min(2, devicePixelRatio || 1);
@@ -300,12 +324,32 @@ export function chaosRenderer(canvas, art, reduced = false) {
     );
   }
   function event(e) {
+    if (disposed) return;
     if (e.kind === "shot") {
       recoil = Math.min(2.4, recoil + 0.8);
+      shotAt = time;
+      if (!reduced) kick.velocity = Math.min(175, kick.velocity + 120);
       return;
     }
     if (e.kind === "hit") {
-      hits.set(e.id, time);
+      addImpact(hits, e.id, time);
+      if (!reduced) {
+        const r = RADII[e.tier] || RADII[0];
+        for (let i = 0; i < 2; i++)
+          boundedPush(
+            sparks,
+            {
+              x: e.x + (i - 0.5) * r * 0.26,
+              y: e.y + r * 0.76,
+              vx: (i ? 1 : -1) * (35 + (e.id % 17)),
+              vy: 25 + i * 13,
+              born: time,
+              col: "#edf8ee",
+              fine: true,
+            },
+            48,
+          );
+      }
       return;
     }
     if (e.kind === "bounce") {
@@ -322,6 +366,7 @@ export function chaosRenderer(canvas, art, reduced = false) {
         );
       const col = colors[e.skin];
       ring(e.x, e.y, col, e.r);
+      if (!reduced) ring(e.x, e.y, "#e2f5e6", e.r * 0.58);
       ripple(e.x, e.tier ? 0.9 : 0.5);
       if (!reduced) {
         shakeDirection = Math.sign(e.vx || e.x - lastX || 1);
@@ -331,8 +376,8 @@ export function chaosRenderer(canvas, art, reduced = false) {
           boundedPush(
             fragments,
             {
-              x: e.x,
-              y: e.y,
+              x: e.x + Math.cos(a) * e.r * 0.42,
+              y: e.y + Math.sin(a) * e.r * 0.42,
               vx: Math.cos(a) * (60 + i * 9) + e.vx * 0.2,
               vy: Math.sin(a) * 100 - 65,
               spin: (i % 2 ? 1 : -1) * (3 + i * 0.4),
@@ -412,19 +457,28 @@ export function chaosRenderer(canvas, art, reduced = false) {
     const age = time - rotation.last;
     if (!reduced && !(t.frozenUntil > tick)) rotation.angle += t.spin * age;
     rotation.last = time;
-    const angle = reduced ? t.angle : rotation.angle;
-    const since = time - (bounces.get(t.id) ?? -100),
-      hitAge = time - (hits.get(t.id) ?? -100);
+    const pressure = impactEnvelope(hits.get(t.id), time);
+    const frozen = t.frozenUntil > tick;
+    const twist = reduced || frozen ? 0 : pressure.twist * (t.id % 2 ? 1 : -1);
+    const angle = reduced ? t.angle : rotation.angle + twist;
+    const since = time - (bounces.get(t.id) ?? -100);
     const bounce =
       !reduced && since < 0.35
-        ? Math.exp(-since * 17) * Math.sin(since * 36) * 0.11
+        ? Math.exp(-since * 13) * Math.sin(since * 30) * 0.12
         : 0;
     const tension = !reduced ? Math.min(0.017, Math.abs(t.vy || 0) / 40000) : 0;
-    const impact =
-      !reduced && hitAge < 0.12 ? Math.exp(-hitAge * 30) * 0.018 : 0;
+    const impact = reduced ? 0 : pressure.squash * (frozen ? 0.2 : 1);
+    const limit = Math.min(0.075, 3 / t.r);
+    const squeeze = Math.max(
+      -limit,
+      Math.min(limit, bounce - tension + impact),
+    );
     c.save();
     c.translate(x, y);
-    c.scale(1 + bounce - tension + impact, 1 - bounce + tension - impact);
+    c.scale(
+      1 + squeeze,
+      Math.max(1 - limit, Math.min(1 + limit, 1 / (1 + squeeze))),
+    );
     c.rotate(angle);
     c.drawImage(
       targets,
@@ -438,18 +492,29 @@ export function chaosRenderer(canvas, art, reduced = false) {
       t.r * 2.6,
     );
     if (t.hp < t.maxHP) {
-      c.globalAlpha = (1 - t.hp / t.maxHP) * 0.32;
+      const damage = 1 - t.hp / t.maxHP;
+      c.globalAlpha = damage * 0.33;
       c.strokeStyle = "#e3fffa";
       c.lineWidth = 0.6;
-      c.beginPath();
-      c.moveTo(-t.r * 0.61, -t.r * 0.3);
-      c.quadraticCurveTo(-t.r * 0.3, 0, -t.r * 0.48, t.r * 0.42);
-      c.stroke();
+      for (let j = 0; j < 3; j++) {
+        const xx = (-0.61 + j * 0.11) * t.r;
+        c.beginPath();
+        c.moveTo(xx, -t.r * (0.3 - j * 0.06));
+        c.bezierCurveTo(
+          xx + t.r * 0.26,
+          -t.r * 0.1,
+          xx - t.r * 0.12,
+          t.r * 0.24,
+          xx + t.r * 0.11,
+          t.r * 0.44,
+        );
+        c.stroke();
+      }
       c.globalAlpha = 1;
     }
     c.restore();
     // The soft sky reflection stays in world space as the thin film rotates.
-    c.globalAlpha = 0.4;
+    c.globalAlpha = 0.4 + (reduced ? 0 : pressure.flash * 0.24);
     c.drawImage(
       rimLight,
       x - t.r * 1.04,
@@ -469,24 +534,61 @@ export function chaosRenderer(canvas, art, reduced = false) {
       );
       c.globalAlpha = 1;
     }
-    const hit = time - (hits.get(t.id) ?? -100);
-    if (hit < 0.08) {
-      c.globalAlpha = (1 - hit / 0.08) * 0.24;
-      c.drawImage(glows[t.skin], x - t.r, y - t.r, t.r * 2, t.r * 2);
+    const hit = hits.get(t.id);
+    if (hit && !reduced) {
+      // The ripple stays within the body by construction; it needs no clip.
+      for (
+        let i = Math.max(0, hit.waves.length - 3);
+        i < hit.waves.length;
+        i++
+      ) {
+        const wave = hit.waves[i],
+          p = (time - wave.at) / 0.26;
+        if (p < 0 || p >= 1) continue;
+        c.globalAlpha = (1 - p) * 0.52 * Math.min(1.25, wave.strength);
+        c.strokeStyle = frozen ? "#effcff" : "#e9fff3";
+        c.lineWidth = 0.65 + (1 - p) * 0.45;
+        c.beginPath();
+        c.ellipse(
+          x,
+          y + t.r * (0.72 - p * 1.28),
+          t.r * (0.36 + Math.sin(p * Math.PI) * 0.55),
+          t.r * (0.09 + p * 0.04),
+          0,
+          0,
+          Math.PI * 2,
+        );
+        c.stroke();
+      }
+      if (pressure.flash > 0) {
+        c.globalAlpha = pressure.flash * 0.23;
+        c.drawImage(contactLights[t.skin], x - t.r, y - t.r, t.r * 2, t.r * 2);
+      }
       c.globalAlpha = 1;
     }
     // Upright, high-contrast numbers remain independent of target rotation.
     const size = Math.max(15, (14 * W) / (canvas.width / ratio), t.r * 0.51),
       width = String(t.hp).length * size * 0.64 + 13;
+    c.save();
+    c.translate(x, y);
+    const labelScale = 1 + (reduced ? 0 : pressure.label * 0.075);
+    c.scale(labelScale, labelScale);
     c.fillStyle = contrast ? "#071218" : "#10232bbd";
     c.beginPath();
-    c.roundRect(x - width / 2, y - size * 0.57, width, size * 1.22, 7);
+    c.roundRect(-width / 2, -size * 0.57, width, size * 1.22, 7);
     c.fill();
     c.font = `750 ${size}px Bricolage,system-ui`;
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.fillStyle = "#f1fff9";
-    c.fillText(t.hp, x, y + 1);
+    c.fillText(t.hp, 0, 1);
+    if (pressure.flash > 0) {
+      c.strokeStyle = "#e7fff3";
+      c.globalAlpha = pressure.flash * (reduced ? 0.22 : 0.46);
+      c.lineWidth = 0.8;
+      c.stroke();
+    }
+    c.restore();
   }
   function draw(s, now, alpha = 1, menu = false) {
     if (disposed) return;
@@ -498,6 +600,8 @@ export function chaosRenderer(canvas, art, reduced = false) {
     if (!paused) time += dt;
     const moving = paused ? 0 : dt;
     recoil = damp(recoil, 0, 22, moving);
+    springStep(kick, 0, 12, 0.58, moving);
+    const kickAmount = reduced ? 0 : Math.max(-0.2, Math.min(1.5, kick.value));
     shake = damp(shake, 0, 24, moving);
     light = damp(light, 0, 2.7, moving);
     const speed =
@@ -618,7 +722,10 @@ export function chaosRenderer(canvas, art, reduced = false) {
       const pw = cannonParts.width,
         ph = cannonParts.height / 2;
       c.save();
-      c.translate(x, floor - (reduced ? 0 : suspension.value));
+      c.translate(
+        x,
+        floor - (reduced ? 0 : suspension.value) + kickAmount * 0.1,
+      );
       c.rotate(
         fallDirection *
           (0.055 * settle + 0.07 * Math.exp(-6 * fall) * Math.sin(19 * fall)),
@@ -629,10 +736,10 @@ export function chaosRenderer(canvas, art, reduced = false) {
         : lean +
           (menu ? Math.sin(time * 1.4) * 0.45 : 0) +
           fallDirection * 22 * settle;
-      const squash = reduced ? 1 : 1 - recoil * 0.006 - fall * 0.08;
+      const squash = reduced ? 1 : 1 - kickAmount * 0.012 - fall * 0.08;
       // Affine strips share a curved centerline so the soft barrel bends without stepped edges.
       c.translate(0, -19);
-      c.scale(1, squash);
+      c.scale(1 + Math.max(0, kickAmount) * 0.007, squash);
       c.translate(0, 19);
       const strips = 16;
       for (let i = 0; i < strips; i++) {
@@ -663,6 +770,25 @@ export function chaosRenderer(canvas, art, reduced = false) {
       if (!menu && !s.end && recoil > 0.2) {
         c.globalAlpha = Math.min(0.62, recoil * 0.3);
         c.drawImage(warmGlow, x - 9, muzzle - 13, 18, 18);
+        c.globalAlpha = 1;
+      }
+      const launchAge = time - shotAt;
+      if (!menu && !s.end && !reduced && launchAge < 0.045) {
+        const progress = launchAge / 0.045;
+        c.globalAlpha = (1 - progress) * 0.27;
+        c.strokeStyle = "#f3f9ed";
+        c.lineWidth = 0.7;
+        c.beginPath();
+        c.ellipse(
+          x,
+          muzzle - 3 - progress * 5,
+          3 + progress * 4,
+          1 + progress * 1.2,
+          0,
+          0,
+          Math.PI * 2,
+        );
+        c.stroke();
         c.globalAlpha = 1;
       }
       // Small indicator lamps keep the whimsical chassis grounded in the product design.
@@ -756,10 +882,12 @@ export function chaosRenderer(canvas, art, reduced = false) {
         } else drawTarget(t, alpha, s.tick);
       }
     for (const sh of shells) {
-      if (time - sh.born > 0.024) continue;
+      const age = time - sh.born;
+      if (age > 0.105) continue;
       c.save();
-      c.globalAlpha = 0.22;
-      c.translate(sh.x, sh.y);
+      c.globalAlpha = (1 - age / 0.105) * 0.22;
+      c.translate(sh.x + (sh.vx || 0) * age * 0.15, sh.y);
+      c.scale(1 + age * 2, Math.max(0.3, 1 - age * 5));
       c.rotate(sh.angle);
       c.drawImage(
         targets,
@@ -793,7 +921,9 @@ export function chaosRenderer(canvas, art, reduced = false) {
       c.globalAlpha = Math.min(1, (1.2 - a) * 2);
       c.translate(f.x + f.vx * a, f.y + f.vy * a + 180 * a * a);
       c.rotate(f.angle + f.spin * a);
-      c.scale(Math.cos(a * f.spin) * 0.42 + 0.58, 1);
+      const turn = Math.cos(a * f.spin);
+      c.globalAlpha *= 0.72 + 0.28 * Math.max(0, turn);
+      c.scale(Math.sign(turn || 1) * Math.max(0.14, Math.abs(turn)), 1);
       c.drawImage(
         films[f.skin || 0],
         -f.size * 1.5,
@@ -809,7 +939,7 @@ export function chaosRenderer(canvas, art, reduced = false) {
       c.save();
       c.globalAlpha = 1 - a / 0.22;
       c.strokeStyle = f.col;
-      c.lineWidth = 1;
+      c.lineWidth = f.fine ? 0.7 : 1;
       c.beginPath();
       c.moveTo(f.x + f.vx * a, f.y + f.vy * a);
       c.lineTo(f.x + f.vx * (a + 0.025), f.y + f.vy * (a + 0.025));
@@ -827,15 +957,19 @@ export function chaosRenderer(canvas, art, reduced = false) {
     }
     c.restore();
     // Cleanup is bounded, including stale IDs from destroyed targets.
-    shells = shells.filter((f) => time - f.born < 0.024);
+    shells = shells.filter((f) => time - f.born < 0.105);
     fragments = fragments.filter((f) => time - f.born < 1.2);
     rings = rings.filter((r) => time - r.born < 0.38);
     ripples = ripples.filter((r) => time - r.born < 2);
     sparks = sparks.filter((f) => time - f.born < 0.22);
-    for (const [id, t] of hits) if (time - t > 0.1) hits.delete(id);
+    for (const [id, hit] of hits) if (time - hit.at > HIT_LIFE) hits.delete(id);
     for (const [id, t] of bounces) if (time - t > 0.4) bounces.delete(id);
     for (const [id, v] of rotations)
       if (time - v.last > 0.5) rotations.delete(id);
+    stats.maxHitTargets = Math.max(stats.maxHitTargets, hits.size);
+    let waveCount = 0;
+    for (const hit of hits.values()) waveCount += hit.waves.length;
+    stats.maxHitWaves = Math.max(stats.maxHitWaves, waveCount);
     stats.frames++;
     stats.drawMs = performance.now() - start;
     stats.maxEffects = Math.max(
@@ -853,6 +987,8 @@ export function chaosRenderer(canvas, art, reduced = false) {
     bounces.clear();
     rotations.clear();
     flex.value = flex.velocity = suspension.value = suspension.velocity = 0;
+    kick.value = kick.velocity = 0;
+    shotAt = -100;
     deathAt = -100;
     noticeAt = -100;
     shake = 0;
@@ -902,6 +1038,7 @@ export function chaosRenderer(canvas, art, reduced = false) {
         shadow,
         shade,
         ...glows,
+        ...contactLights,
         warmGlow,
         mintGlow,
         ...Object.values(tokens),

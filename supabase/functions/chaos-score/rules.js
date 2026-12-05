@@ -6,14 +6,14 @@ export const W = 360,
   MUZZLE = 572;
 export const MAX_TICKS = HZ * 180,
   MAX_POINTS = 86400,
-  VERSION = 2;
+  VERSION = 3;
 export const POWER = Object.freeze({
   shield: 1320,
   triple: 840,
   laser: 600,
   freeze: 720,
 });
-export const GRAVITY = 595;
+export const GRAVITY = 476;
 export const RADII = [23, 35, 52];
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const q = (n) => Math.round(n * 10000) / 10000;
@@ -71,11 +71,11 @@ function cannonContact(t, px, x, floor) {
 }
 
 export function chaosCourse(seed = 1, version = VERSION) {
-  if (![1, VERSION].includes(version))
+  if (![1, 2, VERSION].includes(version))
     throw new RangeError("Unsupported Chaos physics");
   const floor = version === 1 ? 616 : FLOOR;
   const muzzle = version === 1 ? 508 : MUZZLE;
-  const gravity = version === 1 ? 700 : GRAVITY;
+  const gravity = version === 1 ? 700 : version === 2 ? 595 : GRAVITY;
   seed = Number.isInteger(seed) && seed > 0 && seed <= 2147483645 ? seed : 1;
   const rng = random(seed),
     commands = [];
@@ -400,7 +400,7 @@ export function replayChaos(seed, run, expectedVersion = run?.version) {
     seed < 1 ||
     seed > 2147483645 ||
     !run ||
-    ![1, VERSION].includes(run.version) ||
+    ![1, 2, VERSION].includes(run.version) ||
     run.version !== expectedVersion ||
     !Number.isInteger(run.ticks) ||
     run.ticks < 0 ||

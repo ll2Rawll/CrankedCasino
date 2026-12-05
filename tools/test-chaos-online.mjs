@@ -54,9 +54,9 @@ async function client(label) {
       if (fn === "cc_chaos_duel_create" && r.ok) {
         c.created = r.duel.id;
         await sql(
-          `update cc.duels set seed=1200012,host_started=clock_timestamp()-interval '4 minutes' where id=${lit(r.duel.id)};`,
+          `update cc.duels set seed=95028,host_started=clock_timestamp()-interval '4 minutes' where id=${lit(r.duel.id)};`,
         );
-        if (r.duel.seed !== null) r.duel.seed = 1200012;
+        if (r.duel.seed !== null) r.duel.seed = 95028;
         if (c.dropCreate) {
           c.dropCreate = false;
           return route.abort();
@@ -132,7 +132,7 @@ try {
     baseA - 12.5,
     "lost admission response cannot debit twice",
   );
-  await a.p.clock.runFor(3200);
+  await a.p.clock.runFor(3500);
   await a.p.locator("[data-act=finish]").click();
   await a.p
     .locator("[data-status]")

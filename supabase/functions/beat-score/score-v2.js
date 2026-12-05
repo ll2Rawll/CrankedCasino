@@ -1,6 +1,6 @@
 // The soundtrack and every chart are performed from this same musical score.
 // Beat values include the authored swing before either renderer sees them.
-import { TRACKS as ORIGINAL_TRACKS } from './charts.js?v=036f6822449d';
+import { TRACKS as ORIGINAL_TRACKS } from './charts.js?v=4aaa06f6ea9c';
 export const MUSIC_VERSION = 2;
 export const TRACKS = ORIGINAL_TRACKS.map((t) => ({ ...t, musicVersion: MUSIC_VERSION }));
 const melodic = {
