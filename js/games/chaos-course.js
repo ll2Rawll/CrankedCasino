@@ -12,4 +12,4 @@ export {
   RADII,
   VERSION,
   GRAVITY,
-} from "../../supabase/functions/chaos-score/rules.js?v=6f6f8d391474";
+} from "../../supabase/functions/chaos-score/rules.js?v=de7aa588939f";

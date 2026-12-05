@@ -58,7 +58,7 @@ await p.addInitScript(() => {
   const orig = crypto.getRandomValues.bind(crypto);
   crypto.getRandomValues = (a) =>
     a instanceof Uint32Array && a.length === 1
-      ? ((a[0] = 95027), a)
+      ? ((a[0] = 514734), a)
       : orig(a);
 });
 try {

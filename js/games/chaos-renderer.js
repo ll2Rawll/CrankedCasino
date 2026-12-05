@@ -2,8 +2,8 @@ import {
   addImpact,
   impactEnvelope,
   HIT_LIFE,
-} from "./chaos-feedback.js?v=6f6f8d391474";
-import { POWER_PATHS } from "./chaos-icons.js?v=6f6f8d391474";
+} from "./chaos-feedback.js?v=de7aa588939f";
+import { POWER_PATHS } from "./chaos-icons.js?v=de7aa588939f";
 import {
   W,
   H,
@@ -13,12 +13,12 @@ import {
   POWER,
   RADII,
   GRAVITY,
-} from "./chaos-course.js?v=6f6f8d391474";
+} from "./chaos-course.js?v=de7aa588939f";
 import {
   damp,
   boundedPush,
   springStep,
-} from "./chaos-motion.js?v=6f6f8d391474";
+} from "./chaos-motion.js?v=de7aa588939f";
 const colors = ["#8fe5cc", "#ffad99", "#c9b2ff", "#9cdaff"];
 
 const powerColors = {

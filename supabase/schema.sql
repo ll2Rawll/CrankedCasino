@@ -3848,18 +3848,18 @@ notify pgrst,'reload schema';
 commit;
 
 
--- Version 4 adds 15% lighter gravity and larger projectiles; preserve accepted versions 1–3.
--- Apply after chaos-v2.sql (version-3 installations are also supported).
+-- Version 5 adds another 20% lighter gravity; preserve accepted versions 1–4.
+-- Apply after chaos-v2.sql (version-3/4 installations are also supported).
 begin;
 alter table cc.duels drop constraint duels_chaos_physics_check;
-alter table cc.duels add constraint duels_chaos_physics_check check(chaos_physics in (1,2,3,4));
+alter table cc.duels add constraint duels_chaos_physics_check check(chaos_physics in (1,2,3,4,5));
 
 create or replace function public.cc_chaos_duel_create(p_token text,p_bet numeric,p_id uuid,p_physics integer) returns jsonb
 language plpgsql volatile security definer set search_path='' as $$
 declare pid uuid:=cc.auth(p_token); d cc.duels; r jsonb; fresh boolean;
 begin
  if pid is null then return cc.err('auth'); end if;
- if p_physics is null or p_physics not in(1,2,3,4) then return cc.err('update_required'); end if;
+ if p_physics is null or p_physics not in(1,2,3,4,5) then return cc.err('update_required'); end if;
  if p_id is null or not cc.valid_bet(p_bet) then return cc.err('bad_bet'); end if;
  perform 1 from cc.players where id=pid for update;
  select * into d from cc.duels where id=p_id;
@@ -3882,7 +3882,7 @@ begin
  if pid is null then return cc.err('auth'); end if;
  select * into d from cc.duels where id=p_id;
  if d.id is null or d.game<>'chaos' then return cc.err('duel_missing'); end if;
- if p_physics is null or p_physics not in(1,2,3,4) or p_physics<d.chaos_physics then return cc.err('update_required'); end if;
+ if p_physics is null or p_physics not in(1,2,3,4,5) or p_physics<d.chaos_physics then return cc.err('update_required'); end if;
  if d.guest_id=pid and d.guest_bet<>p_bet then return cc.err('bad_bet'); end if;
  return public.cc_duel_join(p_token,p_id,p_bet);
 end $$;
@@ -3893,7 +3893,7 @@ declare pid uuid:=cc.auth(p_token); k text; baseline integer; ref integer; sampl
 begin
   if pid is null then return cc.err('auth'); end if;
   if p_game is null or p_game not in ('pulse','hoop','flight','rooster','chaos') then return cc.err('bad_game'); end if;
-  if p_physics is null or p_physics not in(1,2,3,4) then return cc.err('update_required'); end if;
+  if p_physics is null or p_physics not in(1,2,3,4,5) then return cc.err('update_required'); end if;
   perform 1 from cc.players where id=pid for update;
   baseline:=case p_game when 'chaos' then 200 when 'pulse' then 600 when 'hoop' then 10 when 'flight' then 10 else 20 end;
   -- Only this mode's last 20 positive, server-verified scores influence future offers.
@@ -3921,7 +3921,7 @@ language plpgsql volatile security definer set search_path='' as $$
 declare pid uuid:=cc.auth(p_token); p cc.players; o cc.solo_offers; existing cc.solo_series;
 begin
   if pid is null then return cc.err('auth'); end if;
-  if p_physics is null or p_physics not in(1,2,3,4) then return cc.err('update_required'); end if;
+  if p_physics is null or p_physics not in(1,2,3,4,5) then return cc.err('update_required'); end if;
   if p_id is null or not cc.valid_bet(p_bet) then return cc.err('bad_bet'); end if;
   select * into p from cc.players where id=pid for update;
   select * into existing from cc.solo_series where id=p_id;
@@ -3949,7 +3949,7 @@ begin
   perform 1 from cc.players where id=pid for update;
   select * into s from cc.solo_series where id=p_id and player_id=pid for update;
   if s.id is null then return cc.err('solo_missing'); end if;
-  if p_physics is null or p_physics not in(1,2,3,4) or (s.game='chaos' and (s.terms->>'physics')::integer>p_physics) then return cc.err('update_required'); end if;
+  if p_physics is null or p_physics not in(1,2,3,4,5) or (s.game='chaos' and (s.terms->>'physics')::integer>p_physics) then return cc.err('update_required'); end if;
   if p_round is null or p_round<1 then return cc.err('bad_round'); end if;
   -- A retried request never creates the following round, even after the original is settled.
   if p_round<=s.round_index then return cc.solo_reply(s.id,pid); end if;

@@ -2,7 +2,7 @@ import {
   decodeSample,
   gameAudioContext,
   soundOn,
-} from "../sound.js?v=6f6f8d391474";
+} from "../sound.js?v=de7aa588939f";
 const effectURL = new URL(
     "../../assets/chaos/effects.flac?v=48f8a0af73b0",
     import.meta.url,

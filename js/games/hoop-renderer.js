@@ -1,4 +1,4 @@
-import { HS } from './hoop-course.js?v=6f6f8d391474';
+import { HS } from './hoop-course.js?v=de7aa588939f';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

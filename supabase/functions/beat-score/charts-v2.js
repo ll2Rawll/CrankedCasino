@@ -1,6 +1,6 @@
 // Versioned charts follow the actual recorded instrumental score, not an unrelated grid.
-import { TRACKS, PERFORMANCES } from './score-v2.js?v=6f6f8d391474';
-import { LEVELS, chartFor as legacyChart, sectionAt } from './charts.js?v=6f6f8d391474';
+import { TRACKS, PERFORMANCES } from './score-v2.js?v=de7aa588939f';
+import { LEVELS, chartFor as legacyChart, sectionAt } from './charts.js?v=de7aa588939f';
 export { TRACKS, LEVELS, sectionAt };
 export const VERSION = 2;
 const cache = new Map();

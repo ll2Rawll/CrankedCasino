@@ -5,19 +5,19 @@
 // the server hands out the seed that lays out the course, replays the moves, and pays
 // bet × that target's multiplier if the rooster reached it.
 
-import { h, esc, fmt, fmtMult, round2, storage, clamp, reducedMotion } from '../util.js?v=6f6f8d391474';
-import { icon } from '../icons.js?v=6f6f8d391474';
-import { store } from '../store.js?v=6f6f8d391474';
-import { engine, errorText } from '../engine.js?v=6f6f8d391474';
-import { RR, rrHit, rrFront, RR_TARGETS, targetMult } from '../math.js?v=6f6f8d391474';
-import { sfx, haptic } from '../sound.js?v=6f6f8d391474';
-import { burst, PALETTES, coinRain } from '../fx.js?v=6f6f8d391474';
-import { gameFrame, betInput, tryBet, toast, serverRefused, segmented } from '../ui.js?v=6f6f8d391474';
-import { soloModes } from './solo-modes.js?v=6f6f8d391474';
-import { duelPanel, duelOutcome } from './duels.js?v=6f6f8d391474';
-import { scoreLane, onPlatform, chaseLine, LINE_GRACE, HOP_AIR } from './rooster-course.js?v=6f6f8d391474';
-import { landscape } from './rooster-landscape.js?v=6f6f8d391474';
-import { loadArt } from './rooster-art.js?v=6f6f8d391474';
+import { h, esc, fmt, fmtMult, round2, storage, clamp, reducedMotion } from '../util.js?v=de7aa588939f';
+import { icon } from '../icons.js?v=de7aa588939f';
+import { store } from '../store.js?v=de7aa588939f';
+import { engine, errorText } from '../engine.js?v=de7aa588939f';
+import { RR, rrHit, rrFront, RR_TARGETS, targetMult } from '../math.js?v=de7aa588939f';
+import { sfx, haptic } from '../sound.js?v=de7aa588939f';
+import { burst, PALETTES, coinRain } from '../fx.js?v=de7aa588939f';
+import { gameFrame, betInput, tryBet, toast, serverRefused, segmented } from '../ui.js?v=de7aa588939f';
+import { soloModes } from './solo-modes.js?v=de7aa588939f';
+import { duelPanel, duelOutcome } from './duels.js?v=de7aa588939f';
+import { scoreLane, onPlatform, chaseLine, LINE_GRACE, HOP_AIR } from './rooster-course.js?v=de7aa588939f';
+import { landscape } from './rooster-landscape.js?v=de7aa588939f';
+import { loadArt } from './rooster-art.js?v=de7aa588939f';
 
 const HOP_MS = 110;
 // Keep the initial toe-off inside the occupied tile until a tap or swipe resolves.

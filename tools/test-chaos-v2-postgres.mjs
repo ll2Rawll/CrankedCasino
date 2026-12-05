@@ -26,9 +26,9 @@ async function verifyVersion(version) {
     "update_required",
   );
   await sql(
-    `update cc.duels set seed=95028,host_started=clock_timestamp()-interval '5 minutes' where id=${lit(id)};`,
+    `update cc.duels set seed=514735,host_started=clock_timestamp()-interval '5 minutes' where id=${lit(id)};`,
   );
-  const game = chaosCourse(95028, version);
+  const game = chaosCourse(514735, version);
   while (game.s.tick < 420 && !game.s.end) game.step();
   if (!game.s.end) game.end();
   assert(game.s.score > 0);
@@ -75,11 +75,11 @@ async function verifyVersion(version) {
     p_token: b.token,
     p_id: id,
     p_bet: 7,
-    p_physics: 4,
+    p_physics: 5,
   });
   assert(joined.ok);
   assert.equal(joined.duel.physics, version);
-  const empty = chaosCourse(95028, version);
+  const empty = chaosCourse(514735, version);
   empty.end();
   const settled = await post({
     p_token: b.token,
@@ -155,7 +155,7 @@ async function verifyVersion(version) {
     p_token: a.token,
     p_id: sid,
     p_round: 1,
-    p_physics: 4,
+    p_physics: 5,
   });
   assert(started.ok);
   assert.equal(started.series.terms.physics, version);
@@ -195,10 +195,10 @@ async function verifyVersion(version) {
     p_offer: streakOffer.offers.streak.id,
     p_bet: 5,
     p_id: streakId,
-    p_physics: 4,
+    p_physics: 5,
   });
   assert(accepted.ok);
-  const seed = version === 2 ? 2 : 1,
+  const seed = version === 2 || version === 5 ? 2 : 1,
     skilled = pilot(seed, "careful", version);
   assert(skilled.s.score >= accepted.series.terms.targets.at(-1));
   for (let round = 1; round <= 3; round++) {
@@ -206,7 +206,7 @@ async function verifyVersion(version) {
       p_token: a.token,
       p_id: streakId,
       p_round: round,
-      p_physics: 4,
+      p_physics: 5,
     });
     assert(next.ok);
     assert.equal(next.series.terms.physics, version);
@@ -225,19 +225,19 @@ async function verifyVersion(version) {
     assert.equal(completed.series.payout, round === 3 ? 15 : 0);
   }
 }
-for (const version of [2, 3, 4]) await verifyVersion(version);
+for (const version of [2, 3, 4, 5]) await verifyVersion(version);
 console.log(
   JSON.stringify({
     passed: true,
     checks: [
-      "version 2, 3, and 4 admission",
+      "version 2–5 admission",
       "duplicate admission",
       "no stale-client debit",
       "new duel settlement",
       "legacy opponent compatibility",
       "replay version binding",
       "solo version binding",
-      "three-round wins in versions 2, 3, and 4 resumed by the current client",
+      "three-round wins in versions 2–5 resumed by the current client",
     ],
   }),
 );

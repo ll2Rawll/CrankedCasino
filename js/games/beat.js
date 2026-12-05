@@ -5,17 +5,17 @@ import {
   dailyChart,
   parseRoom,
   VERSION,
-} from '../../supabase/functions/beat-score/charts.js?v=6f6f8d391474';
-import { beatRun, replayBeat } from '../../supabase/functions/beat-score/rules.js?v=6f6f8d391474';
-import { beatRenderer, loadBeatArt, beatCovers } from './beat-renderer.js?v=6f6f8d391474';
-import { createBeatAudio } from './beat-audio.js?v=6f6f8d391474';
-import { unlockAudio, soundOn, setSound, musicOn, setMusic } from '../sound.js?v=6f6f8d391474';
-import { engine, MODE, errorText } from '../engine.js?v=6f6f8d391474';
-import { store } from '../store.js?v=6f6f8d391474';
-import { storage, esc, reducedMotion, clamp } from '../util.js?v=6f6f8d391474';
-import { betInput } from '../ui.js?v=6f6f8d391474';
-import { needAccount } from '../account.js?v=6f6f8d391474';
-import { duelPanel, duelOutcome } from './duels.js?v=6f6f8d391474';
+} from '../../supabase/functions/beat-score/charts.js?v=de7aa588939f';
+import { beatRun, replayBeat } from '../../supabase/functions/beat-score/rules.js?v=de7aa588939f';
+import { beatRenderer, loadBeatArt, beatCovers } from './beat-renderer.js?v=de7aa588939f';
+import { createBeatAudio } from './beat-audio.js?v=de7aa588939f';
+import { unlockAudio, soundOn, setSound, musicOn, setMusic } from '../sound.js?v=de7aa588939f';
+import { engine, MODE, errorText } from '../engine.js?v=de7aa588939f';
+import { store } from '../store.js?v=de7aa588939f';
+import { storage, esc, reducedMotion, clamp } from '../util.js?v=de7aa588939f';
+import { betInput } from '../ui.js?v=de7aa588939f';
+import { needAccount } from '../account.js?v=de7aa588939f';
+import { duelPanel, duelOutcome } from './duels.js?v=de7aa588939f';
 
 const memory = new Map();
 const saved = {
