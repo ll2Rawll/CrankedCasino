@@ -7,12 +7,12 @@
 //
 // duelPanel() is the list beside the game; the game asks it to start (post/accept) and hands it
 // the finished run. It never touches the game's canvas.
-import { engine, errorText, MODE } from '../engine.js?v=4aaa06f6ea9c';
-import { store } from '../store.js?v=4aaa06f6ea9c';
-import { tryBet, serverRefused, toast } from '../ui.js?v=4aaa06f6ea9c';
-import { needAccount } from '../account.js?v=4aaa06f6ea9c';
-import { esc, fmt, storage } from '../util.js?v=4aaa06f6ea9c';
-import { sfx } from '../sound.js?v=4aaa06f6ea9c';
+import { engine, errorText, MODE } from '../engine.js?v=6f6f8d391474';
+import { store } from '../store.js?v=6f6f8d391474';
+import { tryBet, serverRefused, toast } from '../ui.js?v=6f6f8d391474';
+import { needAccount } from '../account.js?v=6f6f8d391474';
+import { esc, fmt, storage } from '../util.js?v=6f6f8d391474';
+import { sfx } from '../sound.js?v=6f6f8d391474';
 
 const POLL_MS = 9000;
 const admissionMemory = new Map();

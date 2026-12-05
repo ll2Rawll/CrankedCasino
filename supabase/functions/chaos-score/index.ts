@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
       const snapshot = await rpc("cc_solo_get", { p_token, p_id });
       if (!snapshot.ok) return reply(snapshot);
       const s = snapshot.series;
-      if (s.game !== "chaos" || ![1, 2, VERSION].includes(s.terms.physics))
+      if (s.game !== "chaos" || ![1, 2, 3, VERSION].includes(s.terms.physics))
         return reply(fail("solo_missing"));
       const round = s.rounds.find(
         (r: { number: number }) => r.number === body.p_round,

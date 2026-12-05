@@ -1,14 +1,14 @@
 // Lobby: neon marquee sign, searchlights, a hand of holographic game cards,
 // the cashier (stack, ad rewards, promo ticket), recent action, accounts, FAQ.
 
-import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=4aaa06f6ea9c';
-import { icon } from '../icons.js?v=4aaa06f6ea9c';
-import { store, on } from '../store.js?v=4aaa06f6ea9c';
-import { engine, MODE } from '../engine.js?v=4aaa06f6ea9c';
-import { sfx } from '../sound.js?v=4aaa06f6ea9c';
-import { promoTicket } from '../ui.js?v=4aaa06f6ea9c';
-import { openAccount } from '../account.js?v=4aaa06f6ea9c';
-import { adButton, banner } from '../ads.js?v=4aaa06f6ea9c';
+import { esc, fmt, fmtMult, signed, reducedMotion, timeAgo, clamp } from '../util.js?v=6f6f8d391474';
+import { icon } from '../icons.js?v=6f6f8d391474';
+import { store, on } from '../store.js?v=6f6f8d391474';
+import { engine, MODE } from '../engine.js?v=6f6f8d391474';
+import { sfx } from '../sound.js?v=6f6f8d391474';
+import { promoTicket } from '../ui.js?v=6f6f8d391474';
+import { openAccount } from '../account.js?v=6f6f8d391474';
+import { adButton, banner } from '../ads.js?v=6f6f8d391474';
 
 const GAMES = [
   { id: 'chaos', name: 'Chaos Cum', rank: 'A', suit: '◉', red: false, line: 'Serious aim. Questionable equipment.', tags: ['After-hours arcade', 'Blitz · Streak · 1v1'] },

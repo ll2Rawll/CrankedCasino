@@ -75,7 +75,7 @@ async function verifyVersion(version) {
     p_token: b.token,
     p_id: id,
     p_bet: 7,
-    p_physics: 3,
+    p_physics: 4,
   });
   assert(joined.ok);
   assert.equal(joined.duel.physics, version);
@@ -155,7 +155,7 @@ async function verifyVersion(version) {
     p_token: a.token,
     p_id: sid,
     p_round: 1,
-    p_physics: 3,
+    p_physics: 4,
   });
   assert(started.ok);
   assert.equal(started.series.terms.physics, version);
@@ -195,7 +195,7 @@ async function verifyVersion(version) {
     p_offer: streakOffer.offers.streak.id,
     p_bet: 5,
     p_id: streakId,
-    p_physics: 3,
+    p_physics: 4,
   });
   assert(accepted.ok);
   const seed = version === 2 ? 2 : 1,
@@ -206,7 +206,7 @@ async function verifyVersion(version) {
       p_token: a.token,
       p_id: streakId,
       p_round: round,
-      p_physics: 3,
+      p_physics: 4,
     });
     assert(next.ok);
     assert.equal(next.series.terms.physics, version);
@@ -225,19 +225,19 @@ async function verifyVersion(version) {
     assert.equal(completed.series.payout, round === 3 ? 15 : 0);
   }
 }
-for (const version of [2, 3]) await verifyVersion(version);
+for (const version of [2, 3, 4]) await verifyVersion(version);
 console.log(
   JSON.stringify({
     passed: true,
     checks: [
-      "version 2 and 3 admission",
+      "version 2, 3, and 4 admission",
       "duplicate admission",
       "no stale-client debit",
       "new duel settlement",
       "legacy opponent compatibility",
       "replay version binding",
       "solo version binding",
-      "three-round wins in versions 2 and 3 resumed by the current client",
+      "three-round wins in versions 2, 3, and 4 resumed by the current client",
     ],
   }),
 );

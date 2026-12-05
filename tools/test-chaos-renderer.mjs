@@ -40,8 +40,10 @@ try {
       canvas = document.querySelector("canvas"),
       ctx = canvas.getContext("2d");
     const calls = [],
+      shotCalls = [],
       originalDraw = ctx.drawImage.bind(ctx);
     ctx.drawImage = (im, ...args) => {
+      if (im.width === 48 && im.height === 48) shotCalls.push(args);
       if (im === art[1] || im === art[3])
         calls.push({
           target: im === art[1],
@@ -82,6 +84,7 @@ try {
     let now = 1000;
     const render = (state = s) => {
       calls.length = 0;
+      shotCalls.length = 0;
       renderer.draw(state, (now += 1000 / 60), 1);
       return calls.filter((c) => c.target).map((c) => c.matrix);
     };
@@ -222,6 +225,27 @@ try {
     renderer.setReducedMotion(false);
     renderer.reset();
     render();
+    const shots = [-12, 0, 12].map((offset) => ({
+      x: 180 + offset,
+      y: 350,
+      py: 350,
+      r: 3.75,
+      frozen: true,
+    }));
+    render({ ...s, version: 4, shots });
+    const largerShotsAligned = shots.every((b, i) => {
+      const [x, y, width, height] = shotCalls[i * 3];
+      return (
+        Math.abs((width * 40) / 48 - b.r * 2) < 1e-10 &&
+        width === height &&
+        x + width / 2 === b.x &&
+        y + height / 2 === b.y
+      );
+    });
+    render({ ...s, version: 3, shots: [{ ...shots[0], r: 2.5 }] });
+    const legacyShotsUnchanged = shotCalls[0][2] === 6.2;
+    renderer.reset();
+    render();
     window.fixture = { renderer, s, render, stationary, pixels, samePixels };
     return {
       frozenStable,
@@ -240,6 +264,8 @@ try {
       impactSettles,
       impactsBounded,
       reducedImpactStable,
+      largerShotsAligned,
+      legacyShotsUnchanged,
       stateUnchanged: serialized === JSON.stringify(s),
       inputDelta: delta,
       art: art.map((im) => [im.naturalWidth, im.naturalHeight]),

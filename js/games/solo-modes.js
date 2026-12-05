@@ -1,9 +1,9 @@
-import { engine, errorText, MODE } from '../engine.js?v=4aaa06f6ea9c';
-import { store, on } from '../store.js?v=4aaa06f6ea9c';
-import { betInput, toast } from '../ui.js?v=4aaa06f6ea9c';
-import { needAccount } from '../account.js?v=4aaa06f6ea9c';
-import { esc, fmt, storage } from '../util.js?v=4aaa06f6ea9c';
-import { sfx, unlockAudio } from '../sound.js?v=4aaa06f6ea9c';
+import { engine, errorText, MODE } from '../engine.js?v=6f6f8d391474';
+import { store, on } from '../store.js?v=6f6f8d391474';
+import { betInput, toast } from '../ui.js?v=6f6f8d391474';
+import { needAccount } from '../account.js?v=6f6f8d391474';
+import { esc, fmt, storage } from '../util.js?v=6f6f8d391474';
+import { sfx, unlockAudio } from '../sound.js?v=6f6f8d391474';
 
 const memory = new Map();
 const read = (key) => storage.get(key, null) ?? memory.get(key);
@@ -211,7 +211,7 @@ export function soloModes({ game, title, unit = 'points', host, canStart, onStar
     write(requestKey(name), request);
     lock(true);
     message('Locking your targets and bet…');
-    const r = await engine.soloEnter(request.offer, request.amount, request.id, game === 'chaos' ? 3 : undefined);
+    const r = await engine.soloEnter(request.offer, request.amount, request.id, game === 'chaos' ? 4 : undefined);
     if (dead || name !== store.username) return;
     lock(false);
     if (!absorb(r)) {
@@ -237,7 +237,7 @@ export function soloModes({ game, title, unit = 'points', host, canStart, onStar
     message('Preparing your run…');
     const name = store.username;
     const round = series.round + 1;
-    const r = await engine.soloNext(series.id, round, game === 'chaos' ? 3 : undefined);
+    const r = await engine.soloNext(series.id, round, game === 'chaos' ? 4 : undefined);
     if (dead || name !== store.username) return;
     lock(false);
     if (!absorb(r)) return;

@@ -2,8 +2,8 @@ import {
   addImpact,
   impactEnvelope,
   HIT_LIFE,
-} from "./chaos-feedback.js?v=4aaa06f6ea9c";
-import { POWER_PATHS } from "./chaos-icons.js?v=4aaa06f6ea9c";
+} from "./chaos-feedback.js?v=6f6f8d391474";
+import { POWER_PATHS } from "./chaos-icons.js?v=6f6f8d391474";
 import {
   W,
   H,
@@ -12,12 +12,13 @@ import {
   HZ,
   POWER,
   RADII,
-} from "./chaos-course.js?v=4aaa06f6ea9c";
+  GRAVITY,
+} from "./chaos-course.js?v=6f6f8d391474";
 import {
   damp,
   boundedPush,
   springStep,
-} from "./chaos-motion.js?v=4aaa06f6ea9c";
+} from "./chaos-motion.js?v=6f6f8d391474";
 const colors = ["#8fe5cc", "#ffad99", "#c9b2ff", "#9cdaff"];
 
 const powerColors = {
@@ -828,15 +829,37 @@ export function chaosRenderer(canvas, art, reduced = false) {
       if (s.end && time - deathAt > 0.3) continue;
       const y =
         b.py + (b.y - b.py) * alpha - (s.end ? (time - deathAt) * 1100 : 0);
+      // The opaque sphere occupies 40 of the 48 texture pixels. Match its
+      // visible edge to the authoritative radius, preserving legacy artwork.
+      const size = s.version >= 4 ? b.r * 2.4 : 6.2,
+        scale = size / 6.2;
       c.globalAlpha = 0.26;
-      c.drawImage(b.frozen ? mintGlow : warmGlow, b.x - 5, y - 5, 10, 10);
+      c.drawImage(
+        b.frozen ? mintGlow : warmGlow,
+        b.x - 5 * scale,
+        y - 5 * scale,
+        10 * scale,
+        10 * scale,
+      );
       c.globalAlpha = 1;
-      c.drawImage(foam, b.x - 3.1, y - 3.1, 6.2, 6.2);
+      c.drawImage(foam, b.x - size / 2, y - size / 2, size, size);
       if (!reduced) {
         c.globalAlpha = 0.38;
-        c.drawImage(foam, b.x - 1.4, y + 4, 2.8, 2.8);
+        c.drawImage(
+          foam,
+          b.x - 1.4 * scale,
+          y + 4 * scale,
+          2.8 * scale,
+          2.8 * scale,
+        );
         c.globalAlpha = 0.16;
-        c.drawImage(foam, b.x - 0.8, y + 8, 1.6, 1.6);
+        c.drawImage(
+          foam,
+          b.x - 0.8 * scale,
+          y + 8 * scale,
+          1.6 * scale,
+          1.6 * scale,
+        );
         c.globalAlpha = 1;
       }
     }
@@ -873,7 +896,7 @@ export function chaosRenderer(canvas, art, reduced = false) {
               x: Math.max(t.r, Math.min(W - t.r, xx)),
               y: Math.min(
                 floor - t.r,
-                t.y + t.vy * a + (s.gravity ?? 595) * 0.5 * a * a,
+                t.y + t.vy * a + (s.gravity ?? GRAVITY) * 0.5 * a * a,
               ),
             },
             1,

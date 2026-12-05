@@ -1,4 +1,4 @@
-import { decodeSample, playSample, soundOn } from '../sound.js?v=4aaa06f6ea9c';
+import { decodeSample, playSample, soundOn } from '../sound.js?v=6f6f8d391474';
 
 const SLOT = 0.6;
 const cues = {

@@ -1,5 +1,5 @@
-import { W, H } from './pulse-course.js?v=4aaa06f6ea9c';
-import { clamp01, outCubic, spring, bladeWidth, pulsePose } from './pulse-motion.js?v=4aaa06f6ea9c';
+import { W, H } from './pulse-course.js?v=6f6f8d391474';
+import { clamp01, outCubic, spring, bladeWidth, pulsePose } from './pulse-motion.js?v=6f6f8d391474';
 
 import {
   PULSE_COLORS as colors,
@@ -7,7 +7,7 @@ import {
   DEVICE_H as height,
   pulseMaterials,
   cutInterior,
-} from './pulse-materials.js?v=4aaa06f6ea9c';
+} from './pulse-materials.js?v=6f6f8d391474';
 
 const names = ['', '', '', 'TRIPLE', 'QUAD', 'QUINT'];
 const asset = new URL('../../assets/pulse/targets.webp?v=eb994532877b', import.meta.url);
